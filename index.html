@@ -155,7 +155,7 @@ window.addEventListener('appinstalled',()=>{localStorage.setItem('installChoice'
 
 /* ---------- helpers ---------- */
 function setLang(l){S.lang=l;localStorage.setItem('lang',l);document.documentElement.lang=l;if(S.profile&&S.session){sb.from('profiles').update({language:l}).eq('id',S.session.user.id).then(()=>{});}render()}
-function go(v,tab){S.view=v;if(tab)S.tab=tab;S.msg=null;render();window.scrollTo(0,0)}
+function go(v,tab,keep){S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;render();window.scrollTo(0,0)}
 function msg(type,text){S.msg={type,text}}
 function msgHtml(){return S.msg?`<div class="msg ${S.msg.type}">${esc(S.msg.text)}</div>`:''}
 function footer(){return `<footer>${t('credit')}<br><b>Md Nadim Haider</b></footer>`}
@@ -204,10 +204,10 @@ async function afterBoot(){
   await loadProfile();
   if(S.session&&!S.profile){
     const why=S.profErr||'profile row not found for '+(S.session.user.email||'');
-    await sb.auth.signOut();S.session=null;msg('err',t('err')+': '+why);go('login');return;
+    await sb.auth.signOut();S.session=null;msg('err',t('err')+': '+why);go('login',null,true);return;
   }
   if(S.session&&S.profile){
-    if(S.profile.status==='inactive'){await sb.auth.signOut();S.session=null;S.profile=null;msg('err',t('inactiveMsg'));go('login');return}
+    if(S.profile.status==='inactive'){await sb.auth.signOut();S.session=null;S.profile=null;msg('err',t('inactiveMsg'));go('login',null,true);return}
     await Promise.all([loadNotifs(),loadAdminData()]);
     go('app','home');
   }else go('login');
@@ -227,7 +227,7 @@ async function doRegister(e){
   const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,mobile}}});
   if(error){msg('err',error.message);render();return}
   if(data.session){await afterBoot();return}
-  msg('ok',t('regOk'));go('login');
+  msg('ok',t('regOk'));go('login',null,true);
 }
 async function doReset(){
   const email=($('email')||{}).value?.trim();
