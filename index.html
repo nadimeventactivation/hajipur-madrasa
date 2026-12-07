@@ -174,7 +174,7 @@ async function loadProfile(){
   S.session=session;
   if(!session){S.profile=null;return}
   const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
-  S.profile=data;
+  S.profile=data;S.profErr=error?error.message:null;
   if(data&&data.language&&!localStorage.getItem('lang')){S.lang=data.language}
 }
 async function loadNotifs(){
@@ -202,6 +202,10 @@ async function doInstall(){
 async function skipInstall(){localStorage.setItem('installChoice','skipped');await afterBoot()}
 async function afterBoot(){
   await loadProfile();
+  if(S.session&&!S.profile){
+    const why=S.profErr||'profile row not found for '+(S.session.user.email||'');
+    await sb.auth.signOut();S.session=null;msg('err',t('err')+': '+why);go('login');return;
+  }
   if(S.session&&S.profile){
     if(S.profile.status==='inactive'){await sb.auth.signOut();S.session=null;S.profile=null;msg('err',t('inactiveMsg'));go('login');return}
     await Promise.all([loadNotifs(),loadAdminData()]);
@@ -213,7 +217,7 @@ async function doLogin(e){
   const email=$('email').value.trim(),password=$('pw').value;
   const {error}=await sb.auth.signInWithPassword({email,password});
   S.busy=false;
-  if(error){msg('err',t('badLogin'));render();return}
+  if(error){msg('err',/invalid login/i.test(error.message)?t('badLogin'):error.message);render();return}
   await afterBoot();
 }
 async function doRegister(e){
