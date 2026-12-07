@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>হাজীপুর নূরে মদিনা মাদ্রাসা ও এতিমখানা</title>
+<meta name="theme-color" content="#065f46">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hajipur Madrasa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--em:#065f46;--em2:#047857;--emd:#064e3b;--gold:#c8a24a;--bg:#f4f8f6;--card:#fff;--tx:#10231c;--mut:#5b6f66;--line:#dbe7e1;--red:#b42318}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5}
+#app{min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:16px}
+.grow{flex:1}
+.cover{width:100%;display:block;border-radius:16px;border:1px solid var(--line)}
+.logo{width:96px;height:96px;display:block;margin:-48px auto 8px;background:#fff;border-radius:50%;border:3px solid var(--gold);box-shadow:0 4px 14px rgba(6,95,70,.25);position:relative}
+h1{font-size:22px;text-align:center;margin:4px 0;color:var(--emd);line-height:1.3}
+h2{font-size:18px;margin:0 0 8px;color:var(--emd)}
+.sub{text-align:center;color:var(--mut);margin:0 0 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(6,95,70,.06)}
+.btn{display:block;width:100%;padding:13px 16px;border:0;border-radius:12px;background:var(--em);color:#fff;font-weight:600;font-size:16px;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none;margin-top:10px}
+.btn:active{background:var(--emd)}
+.btn.gold{background:var(--gold);color:#2b2100}
+.btn.ghost{background:#fff;color:var(--em);border:1.5px solid var(--em)}
+.btn.sm{width:auto;display:inline-block;padding:7px 12px;font-size:14px;margin:4px 4px 0 0;border-radius:9px}
+.btn.red{background:var(--red)}
+.btn[disabled]{opacity:.6}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,textarea,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--tx)}
+input:focus,textarea:focus{outline:none;border-color:var(--em2)}
+.top{background:linear-gradient(135deg,var(--emd),var(--em));color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
+.top .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.top img{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--gold)}
+.top b{flex:1;font-size:15px;line-height:1.2}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#e6f4ee;color:var(--em)}
+.pill.gold{background:#fbf3dc;color:#7a5b00}.pill.red{background:#fde8e6;color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{color:var(--mut);display:block;font-size:13px}.stat b{font-size:22px;color:var(--em)}
+.soon{opacity:.75}.soon b{font-size:14px;color:var(--mut)}
+nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:10px 4px;font-weight:600;font-size:12px;font-family:inherit;color:var(--mut);cursor:pointer;position:relative}
+nav button.on{color:var(--em)}
+nav button span{display:block;font-size:20px;line-height:1.2}
+.badge{position:absolute;top:4px;left:55%;background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:0 6px}
+.msg{padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}
+.msg.err{background:#fde8e6;color:var(--red)}.msg.ok{background:#e6f4ee;color:var(--em)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.n.unread{border-left:4px solid var(--gold)}
+.lang{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.lang button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 16px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.lang button.on{background:var(--em);color:#fff;border-color:var(--em)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:16px 8px 20px}
+footer b{color:var(--em)}
+.steps{margin:8px 0 0;padding-left:20px;color:var(--tx);font-size:15px}
+.link{background:none;border:0;color:var(--em2);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;padding:8px;text-decoration:underline}
+.center{text-align:center}
+.spin{text-align:center;padding:60px 0;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin">…</div></div>
+<script>
+const SUPABASE_URL='https://fbuskvqmeqzacwtwiwff.supabase.co';
+const SUPABASE_KEY='sb_publishable_rM8aheu3eXVTFJk097u1mg_HKdybn9G';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* ---------- translations ---------- */
+const TR={
+bn:{
+name:'হাজীপুর নূরে মদিনা মাদ্রাসা ও এতিমখানা',addr:'হাজীপুর, নবীনগর, ব্রাহ্মণবাড়িয়া',
+welcome:'স্বাগতম',intro:'দ্বীনি শিক্ষা, হিফজ ও এতিমদের সেবায় নিবেদিত একটি প্রতিষ্ঠান।',
+install:'অ্যাপ ইনস্টল করুন',cont:'ওয়েব অ্যাপে চালিয়ে যান',lang:'ভাষা',
+iosGuide:'iPhone-এ ইনস্টল করতে:',ios1:'Safari ব্রাউজারে এই লিংক খুলুন',ios2:'নিচের Share (⬆️) বাটন চাপুন',ios3:'"Add to Home Screen" বাছুন',ios4:'Add চাপুন',
+otherGuide:'ইনস্টল করতে ব্রাউজারের মেনু (⋮) থেকে "Install app" বা "Add to Home screen" চাপুন।',
+installed:'অ্যাপ ইনস্টল হয়েছে ✓',
+login:'লগইন',register:'নতুন Public ID খুলুন',email:'ইমেইল',password:'পাসওয়ার্ড',fullname:'পূর্ণ নাম',mobile:'মোবাইল নম্বর',
+forgot:'পাসওয়ার্ড ভুলে গেছেন?',back:'ফিরে যান',haveAcc:'অ্যাকাউন্ট আছে? লগইন',noAcc:'অ্যাকাউন্ট নেই? Public ID খুলুন',
+regOk:'রেজিস্ট্রেশন হয়েছে। ইমেইল যাচাই করতে বলা হলে ইনবক্স দেখুন, তারপর লগইন করুন।',
+resetSent:'পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।',needEmail:'আগে ইমেইল লিখুন।',
+home:'হোম',notifs:'নোটিফিকেশন',users:'ব্যবহারকারী',profile:'প্রোফাইল',logout:'লগআউট',
+admin:'অ্যাডমিন',member:'সদস্য',public:'পাবলিক',active:'সক্রিয়',inactive:'নিষ্ক্রিয়',
+hello:'আসসালামু আলাইকুম',
+collection:'মোট নিয়মিত জমা',donation:'মোট অতিরিক্ত দান',expense:'মোট খরচ',balance:'বর্তমান ব্যালেন্স',
+soon:'শীঘ্রই (Phase 2)',members:'সদস্য',publicUsers:'পাবলিক আইডি',totalUsers:'মোট ব্যবহারকারী',
+infoTitle:'মাদ্রাসার তথ্য',est:'প্রতিষ্ঠিত',phone:'ফোন',contactEmail:'ইমেইল',address:'ঠিকানা',
+pubNote:'আপনি Public ID দিয়ে প্রবেশ করেছেন। মাদ্রাসার সাধারণ তথ্য, শিক্ষার্থী, শিক্ষক, অনুষ্ঠান ও নোটিশ পরে এখানে দেখতে পারবেন।',
+noNotifs:'কোনো নোটিফিকেশন নেই।',markAll:'সব পড়া হয়েছে',
+send:'ঘোষণা পাঠান',sendTitle:'শিরোনাম',sendBody:'বিস্তারিত',sent:'পাঠানো হয়েছে।',sendTo:'সব Admin ও Member পাবেন',
+makeMember:'সদস্য করুন',makePublic:'Public করুন',deactivate:'নিষ্ক্রিয়',activate:'সক্রিয়',
+save:'সংরক্ষণ',saved:'সংরক্ষিত হয়েছে।',editProfile:'প্রোফাইল সম্পাদনা',
+credit:'Design and Development by',loading:'লোড হচ্ছে…',err:'সমস্যা হয়েছে',
+badLogin:'ইমেইল বা পাসওয়ার্ড ভুল।',inactiveMsg:'আপনার অ্যাকাউন্ট নিষ্ক্রিয়। অ্যাডমিনের সাথে যোগাযোগ করুন।',
+photo:'ছবি পরিবর্তন',newpw:'নতুন পাসওয়ার্ড দিন',uploading:'আপলোড হচ্ছে…'
+},
+en:{
+name:'Hajipur Nure Madina Madrasa & Orphanage',addr:'Hajipur, Nabinagar, Brahmanbaria',
+welcome:'Welcome',intro:'An institution devoted to Islamic education, Hifz and the care of orphans.',
+install:'Install App',cont:'Continue to Web App',lang:'Language',
+iosGuide:'To install on iPhone:',ios1:'Open this link in Safari',ios2:'Tap the Share (⬆️) button at the bottom',ios3:'Choose "Add to Home Screen"',ios4:'Tap Add',
+otherGuide:'Open the browser menu (⋮) and tap "Install app" or "Add to Home screen".',
+installed:'App installed ✓',
+login:'Login',register:'Create Public ID',email:'Email',password:'Password',fullname:'Full name',mobile:'Mobile number',
+forgot:'Forgot password?',back:'Back',haveAcc:'Have an account? Login',noAcc:'No account? Create Public ID',
+regOk:'Registered. If asked to verify your email, check your inbox, then log in.',
+resetSent:'Password reset link has been emailed.',needEmail:'Enter your email first.',
+home:'Home',notifs:'Notifications',users:'Users',profile:'Profile',logout:'Logout',
+admin:'Admin',member:'Member',public:'Public',active:'Active',inactive:'Inactive',
+hello:'Assalamu Alaikum',
+collection:'Total Regular Collection',donation:'Total Extra Donation',expense:'Total Expense',balance:'Current Balance',
+soon:'Coming soon (Phase 2)',members:'Members',publicUsers:'Public IDs',totalUsers:'Total users',
+infoTitle:'Madrasa Information',est:'Established',phone:'Phone',contactEmail:'Email',address:'Address',
+pubNote:'You are signed in with a Public ID. General information, students, teachers, events and notices will appear here later.',
+noNotifs:'No notifications.',markAll:'Mark all read',
+send:'Send announcement',sendTitle:'Title',sendBody:'Details',sent:'Sent.',sendTo:'All Admins and Members will receive it',
+makeMember:'Make Member',makePublic:'Make Public',deactivate:'Deactivate',activate:'Activate',
+save:'Save',saved:'Saved.',editProfile:'Edit profile',
+credit:'Design and Development by',loading:'Loading…',err:'Something went wrong',
+badLogin:'Wrong email or password.',inactiveMsg:'Your account is inactive. Contact the admin.',
+photo:'Change photo',newpw:'Set new password',uploading:'Uploading…'
+}};
+
+/* ---------- state ---------- */
+const S={lang:localStorage.getItem('lang')||'bn',view:'boot',session:null,profile:null,settings:null,notifs:[],users:[],stats:null,msg:null,busy:false,tab:'home'};
+const t=k=>TR[S.lang][k]||k;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let deferredPrompt=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(S.view==='welcome')render()});
+window.addEventListener('appinstalled',()=>{localStorage.setItem('installChoice','installed');deferredPrompt=null;});
+
+/* ---------- helpers ---------- */
+function setLang(l){S.lang=l;localStorage.setItem('lang',l);document.documentElement.lang=l;if(S.profile&&S.session){sb.from('profiles').update({language:l}).eq('id',S.session.user.id).then(()=>{});}render()}
+function go(v,tab){S.view=v;if(tab)S.tab=tab;S.msg=null;render();window.scrollTo(0,0)}
+function msg(type,text){S.msg={type,text}}
+function msgHtml(){return S.msg?`<div class="msg ${S.msg.type}">${esc(S.msg.text)}</div>`:''}
+function footer(){return `<footer>${t('credit')}<br><b>Md Nadim Haider</b></footer>`}
+function langBar(){return `<div class="lang"><button class="${S.lang==='bn'?'on':''}" onclick="setLang('bn')">বাংলা</button><button class="${S.lang==='en'?'on':''}" onclick="setLang('en')">English</button></div>`}
+function M(){return S.settings||{}}
+function mName(){return S.lang==='bn'?(M().name_bn||TR.bn.name):(M().name_en||TR.en.name)}
+function fmtDate(d){try{return new Date(d).toLocaleDateString(S.lang==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return d}}
+
+/* ---------- data ---------- */
+async function loadSettings(){
+  const {data}=await sb.from('app_settings').select('value').eq('key','madrasa').maybeSingle();
+  if(data)S.settings=data.value;
+}
+async function loadProfile(){
+  const {data:{session}}=await sb.auth.getSession();
+  S.session=session;
+  if(!session){S.profile=null;return}
+  const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+  S.profile=data;
+  if(data&&data.language&&!localStorage.getItem('lang')){S.lang=data.language}
+}
+async function loadNotifs(){
+  if(!S.profile||S.profile.role==='public'){S.notifs=[];return}
+  const {data}=await sb.from('notifications').select('*').eq('user_id',S.session.user.id).order('created_at',{ascending:false}).limit(100);
+  S.notifs=data||[];
+}
+async function loadAdminData(){
+  if(S.profile?.role!=='admin')return;
+  const {data}=await sb.from('profiles').select('id,email,full_name,mobile,role,status,created_at').order('created_at',{ascending:false});
+  S.users=data||[];
+}
+const unread=()=>S.notifs.filter(n=>!n.is_read).length;
+
+/* ---------- actions ---------- */
+async function doInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const r=await deferredPrompt.userChoice;
+    if(r.outcome==='accepted'){localStorage.setItem('installChoice','installed')}
+    deferredPrompt=null;
+  }
+  render();
+}
+async function skipInstall(){localStorage.setItem('installChoice','skipped');await afterBoot()}
+async function afterBoot(){
+  await loadProfile();
+  if(S.session&&S.profile){
+    if(S.profile.status==='inactive'){await sb.auth.signOut();S.session=null;S.profile=null;msg('err',t('inactiveMsg'));go('login');return}
+    await Promise.all([loadNotifs(),loadAdminData()]);
+    go('app','home');
+  }else go('login');
+}
+async function doLogin(e){
+  e.preventDefault();S.busy=true;
+  const email=$('email').value.trim(),password=$('pw').value;
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  S.busy=false;
+  if(error){msg('err',t('badLogin'));render();return}
+  await afterBoot();
+}
+async function doRegister(e){
+  e.preventDefault();
+  const full_name=$('fn').value.trim(),mobile=$('mb').value.trim(),email=$('email').value.trim(),password=$('pw').value;
+  if(password.length<6){msg('err',t('password')+' ≥ 6');render();return}
+  const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,mobile}}});
+  if(error){msg('err',error.message);render();return}
+  if(data.session){await afterBoot();return}
+  msg('ok',t('regOk'));go('login');
+}
+async function doReset(){
+  const email=($('email')||{}).value?.trim();
+  if(!email){msg('err',t('needEmail'));render();return}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+  msg(error?'err':'ok',error?error.message:t('resetSent'));render();
+}
+async function doLogout(){await sb.auth.signOut();S.session=null;S.profile=null;S.notifs=[];S.users=[];go('login')}
+async function markRead(id){
+  await sb.from('notifications').update({is_read:true}).eq('id',id);
+  const n=S.notifs.find(x=>x.id===id);if(n)n.is_read=true;render();
+}
+async function markAll(){
+  await sb.from('notifications').update({is_read:true}).eq('user_id',S.session.user.id).eq('is_read',false);
+  S.notifs.forEach(n=>n.is_read=true);render();
+}
+async function sendAnnouncement(e){
+  e.preventDefault();
+  const title=$('at').value.trim(),body=$('ab').value.trim();
+  if(!title)return;
+  const {data:targets}=await sb.from('profiles').select('id').in('role',['admin','member']).eq('status','active');
+  const rows=(targets||[]).map(p=>({user_id:p.id,title_bn:title,title_en:title,body_bn:body,body_en:body,type:'announcement',created_by:S.session.user.id}));
+  const {error}=await sb.from('notifications').insert(rows);
+  if(!error){await sb.from('activity_logs').insert({user_id:S.session.user.id,action:'announcement_sent',description:title})}
+  msg(error?'err':'ok',error?error.message:t('sent'));
+  await loadNotifs();render();
+}
+async function setUser(id,patch){
+  const {error}=await sb.from('profiles').update(patch).eq('id',id);
+  if(!error){await sb.from('activity_logs').insert({user_id:S.session.user.id,action:'user_updated',related_table:'profiles',related_id:id,description:JSON.stringify(patch)});}
+  else msg('err',error.message);
+  await loadAdminData();render();
+}
+async function saveProfile(e){
+  e.preventDefault();
+  const patch={full_name:$('fn').value.trim(),mobile:$('mb').value.trim()};
+  const {error}=await sb.from('profiles').update(patch).eq('id',S.session.user.id);
+  if(!error)Object.assign(S.profile,patch);
+  msg(error?'err':'ok',error?error.message:t('saved'));render();
+}
+async function uploadPhoto(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.size>3*1024*1024){msg('err','Max 3MB');render();return}
+  S.msg={type:'ok',text:t('uploading')};render();
+  const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const path=`avatars/${S.session.user.id}-${Date.now()}.${ext}`;
+  const up=await sb.storage.from('public-media').upload(path,f,{upsert:true,contentType:f.type});
+  if(up.error){
+    // Only admins can write to the bucket (RLS). Members/public get a clear message.
+    msg('err',S.profile.role==='admin'?up.error.message:'Photo upload will be enabled in Phase 2.');render();return;
+  }
+  const {data}=sb.storage.from('public-media').getPublicUrl(path);
+  await sb.from('profiles').update({photo_url:data.publicUrl}).eq('id',S.session.user.id);
+  S.profile.photo_url=data.publicUrl;msg('ok',t('saved'));render();
+}
+
+/* ---------- views ---------- */
+function vWelcome(){
+  const done=isStandalone()||localStorage.getItem('installChoice')==='installed';
+  let installBlock='';
+  if(done){installBlock=`<div class="msg ok center">${t('installed')}</div>`}
+  else if(deferredPrompt){installBlock=`<button class="btn gold" onclick="doInstall()">⬇️ ${t('install')}</button>`}
+  else if(isIOS()){installBlock=`<div class="card"><h2>${t('iosGuide')}</h2><ol class="steps"><li>${t('ios1')}</li><li>${t('ios2')}</li><li>${t('ios3')}</li><li>${t('ios4')}</li></ol></div>`}
+  else{installBlock=`<div class="card"><p style="margin:0">${t('otherGuide')}</p></div>`}
+  return `<div class="wrap grow">
+    <img class="cover" src="/cover.jpg" alt="">
+    <img class="logo" src="/logo.png" alt="Logo">
+    <h1>${esc(mName())}</h1>
+    <p class="sub">${esc(S.lang==='bn'?(M().address_bn||TR.bn.addr):(M().address_en||TR.en.addr))}</p>
+    <p class="center" style="margin:8px 0 4px">${esc((S.lang==='bn'?M().intro_bn:M().intro_en)||t('intro'))}</p>
+    ${langBar()}
+    ${installBlock}
+    <button class="btn ${done||deferredPrompt?'':'gold'}" style="${deferredPrompt&&!done?'background:var(--em)':''}" onclick="skipInstall()">${t('cont')} →</button>
+  </div>${footer()}`;
+}
+function vAuth(mode){
+  const isReg=mode==='register';
+  return `<div class="wrap grow">
+    <img class="logo" style="margin-top:12px" src="/logo.png" alt="">
+    <h1>${esc(mName())}</h1>
+    ${langBar()}
+    ${msgHtml()}
+    <form class="card" onsubmit="${isReg?'doRegister(event)':'doLogin(event)'}">
+      <h2>${isReg?t('register'):t('login')}</h2>
+      ${isReg?`<label>${t('fullname')}</label><input id="fn" required autocomplete="name">
+      <label>${t('mobile')}</label><input id="mb" type="tel" required autocomplete="tel">`:''}
+      <label>${t('email')}</label><input id="email" type="email" required autocomplete="email">
+      <label>${t('password')}</label><input id="pw" type="password" required minlength="6" autocomplete="${isReg?'new-password':'current-password'}">
+      <button class="btn" type="submit">${isReg?t('register'):t('login')}</button>
+      ${isReg?'':`<div class="center"><button type="button" class="link" onclick="doReset()">${t('forgot')}</button></div>`}
+    </form>
+    <div class="center"><button class="link" onclick="go('${isReg?'login':'register'}')">${isReg?t('haveAcc'):t('noAcc')}</button></div>
+  </div>${footer()}`;
+}
+function topBar(){
+  const p=S.profile;
+  return `<div class="top"><div class="in"><img src="/logo.png" alt=""><b>${esc(mName())}</b><span class="pill gold">${t(p.role)}</span></div></div>`;
+}
+function navBar(){
+  const p=S.profile;const items=[['home','🏠',t('home')]];
+  if(p.role!=='public')items.push(['notifs','🔔',t('notifs')]);
+  if(p.role==='admin')items.push(['users','👥',t('users')]);
+  items.push(['profile','👤',t('profile')]);
+  const u=unread();
+  return `<nav>${items.map(i=>`<button class="${S.tab===i[0]?'on':''}" onclick="go('app','${i[0]}')"><span>${i[1]}</span>${i[2]}${i[0]==='notifs'&&u?`<em class="badge">${u}</em>`:''}</button>`).join('')}</nav>`;
+}
+function infoCard(){
+  const m=M();
+  return `<div class="card"><h2>${t('infoTitle')}</h2>
+  <div class="row"><span>${t('address')}</span><b>${esc(S.lang==='bn'?(m.address_bn||TR.bn.addr):(m.address_en||TR.en.addr))}</b></div>
+  <div class="row"><span>${t('est')}</span><b>${esc(m.established||'2021-03-01')}</b></div>
+  ${m.phone?`<div class="row"><span>${t('phone')}</span><b><a href="tel:${esc(m.phone)}">${esc(m.phone)}</a></b></div>`:''}
+  ${m.email?`<div class="row"><span>${t('contactEmail')}</span><b>${esc(m.email)}</b></div>`:''}
+  </div>`;
+}
+function vHome(){
+  const p=S.profile;
+  let body=`<div class="card"><div style="font-size:14px;color:var(--mut)">${t('hello')}</div><h2 style="margin:0">${esc(p.full_name||p.email)}</h2></div>`;
+  if(p.role==='admin'){
+    const mem=S.users.filter(u=>u.role==='member').length,pub=S.users.filter(u=>u.role==='public').length;
+    body+=`<div class="grid">
+      <div class="stat"><small>${t('members')}</small><b>${mem}</b></div>
+      <div class="stat"><small>${t('publicUsers')}</small><b>${pub}</b></div>
+      <div class="stat soon"><small>${t('collection')}</small><b>${t('soon')}</b></div>
+      <div class="stat soon"><small>${t('donation')}</small><b>${t('soon')}</b></div>
+      <div class="stat soon"><small>${t('expense')}</small><b>${t('soon')}</b></div>
+      <div class="stat soon"><small>${t('balance')}</small><b>${t('soon')}</b></div></div>
+      <form class="card" onsubmit="sendAnnouncement(event)"><h2>${t('send')}</h2>
+      <p class="sub" style="text-align:left;margin:0">${t('sendTo')}</p>
+      <label>${t('sendTitle')}</label><input id="at" required maxlength="120">
+      <label>${t('sendBody')}</label><textarea id="ab" rows="3" maxlength="1000"></textarea>
+      <button class="btn" type="submit">${t('send')}</button></form>`;
+  }else if(p.role==='member'){
+    body+=`<div class="grid">
+      <div class="stat soon"><small>${t('collection')}</small><b>${t('soon')}</b></div>
+      <div class="stat soon"><small>${t('donation')}</small><b>${t('soon')}</b></div>
+      <div class="stat soon"><small>${t('expense')}</small><b>${t('soon')}</b></div>
+      <div class="stat soon"><small>${t('balance')}</small><b>${t('soon')}</b></div></div>`;
+  }else{
+    body+=`<div class="msg ok">${t('pubNote')}</div>`;
+  }
+  return msgHtml()+body+infoCard();
+}
+function vNotifs(){
+  if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
+  return `<button class="btn ghost sm" onclick="markAll()">${t('markAll')}</button>`+S.notifs.map(n=>{
+    const ti=S.lang==='bn'?(n.title_bn||n.title_en):(n.title_en||n.title_bn),bo=S.lang==='bn'?(n.body_bn||n.body_en):(n.body_en||n.body_bn);
+    return `<div class="card n ${n.is_read?'':'unread'}" onclick="${n.is_read?'':`markRead('${n.id}')`}"><b>${esc(ti)}</b>${bo?`<div>${esc(bo)}</div>`:''}<small style="color:var(--mut)">${fmtDate(n.created_at)}</small></div>`}).join('');
+}
+function vUsers(){
+  return msgHtml()+`<div class="card"><h2>${t('totalUsers')}: ${S.users.length}</h2>`+S.users.map(u=>{
+    const isAdmin=u.role==='admin';
+    return `<div class="row" style="align-items:flex-start"><div style="min-width:0"><b>${esc(u.full_name||'—')}</b><br><small style="color:var(--mut);word-break:break-all">${esc(u.email)}${u.mobile?' · '+esc(u.mobile):''}</small><br>
+    <span class="pill ${isAdmin?'gold':''}">${t(u.role)}</span> <span class="pill ${u.status==='active'?'':'red'}">${t(u.status)}</span></div>
+    <div style="text-align:right">${isAdmin?'':`${u.role==='public'?`<button class="btn sm" onclick="setUser('${u.id}',{role:'member'})">${t('makeMember')}</button>`:`<button class="btn ghost sm" onclick="setUser('${u.id}',{role:'public'})">${t('makePublic')}</button>`}
+    <button class="btn sm ${u.status==='active'?'red':''}" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?t('deactivate'):t('activate')}</button>`}</div></div>`}).join('')+`</div>`;
+}
+function vProfile(){
+  const p=S.profile;
+  return msgHtml()+`<form class="card" onsubmit="saveProfile(event)">
+    <div class="center">${p.photo_url?`<img src="${esc(p.photo_url)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`:`<img src="/logo.png" style="width:96px;height:96px;border-radius:50%;opacity:.6">`}</div>
+    <div class="center"><label class="link" style="display:inline-block">${t('photo')}<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)"></label></div>
+    <h2>${t('editProfile')}</h2>
+    <label>${t('email')}</label><input value="${esc(p.email)}" disabled>
+    <label>${t('fullname')}</label><input id="fn" value="${esc(p.full_name)}" required>
+    <label>${t('mobile')}</label><input id="mb" type="tel" value="${esc(p.mobile)}">
+    <button class="btn" type="submit">${t('save')}</button></form>
+    <div class="card">${langBar()}<button class="btn red" onclick="doLogout()">${t('logout')}</button></div>`;
+}
+function vRecover(){
+  return `<div class="wrap grow"><img class="logo" style="margin-top:12px" src="/logo.png" alt=""><h1>${esc(mName())}</h1>${msgHtml()}
+  <form class="card" onsubmit="doNewPw(event)"><h2>${t('newpw')}</h2><label>${t('password')}</label><input id="pw" type="password" minlength="6" required autocomplete="new-password"><button class="btn" type="submit">${t('save')}</button></form></div>${footer()}`;
+}
+async function doNewPw(e){
+  e.preventDefault();
+  const {error}=await sb.auth.updateUser({password:$('pw').value});
+  if(error){msg('err',error.message);render();return}
+  history.replaceState(null,'',location.pathname);msg('ok',t('saved'));await afterBoot();
+}
+function vApp(){
+  let c='';
+  if(S.tab==='notifs')c=vNotifs();else if(S.tab==='users')c=vUsers();else if(S.tab==='profile')c=vProfile();else c=vHome();
+  return topBar()+`<div class="wrap grow">${c}</div>${footer()}${navBar()}`;
+}
+function render(){
+  const a=$('app');
+  let h='';
+  if(S.view==='welcome')h=vWelcome();
+  else if(S.view==='login')h=vAuth('login');
+  else if(S.view==='register')h=vAuth('register');
+  else if(S.view==='recover')h=vRecover();
+  else if(S.view==='app'&&S.profile)h=vApp();
+  else h=`<div class="spin">${t('loading')}</div>`;
+  a.innerHTML=h;
+  document.title=mName();
+}
+
+/* ---------- boot ---------- */
+(async function(){
+  document.documentElement.lang=S.lang;
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+  render();
+  await loadSettings();
+  if(location.hash.includes('type=recovery'))return;
+  const choice=localStorage.getItem('installChoice');
+  if(!choice&&!isStandalone()){go('welcome');return}
+  await afterBoot();
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){go('recover')}});
+})();
+</script>
+</body>
+</html>
