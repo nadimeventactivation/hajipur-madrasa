@@ -14,7 +14,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--em:#065f46;--em2:#047857;--emd:#064e3b;--gold:#c8a24a;--bg:#f4f8f6;--card:#fff;--tx:#10231c;--mut:#5b6f66;--line:#dbe7e1;--red:#b42318}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -74,7 +73,18 @@ footer b{color:var(--em)}
 <script>
 const SUPABASE_URL='https://fbuskvqmeqzacwtwiwff.supabase.co';
 const SUPABASE_KEY='sb_publishable_rM8aheu3eXVTFJk097u1mg_HKdybn9G';
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let sb=null;
+const LIBS=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.3/dist/umd/supabase.min.js'];
+function loadScript(u){return new Promise((res,rej)=>{const x=document.createElement('script');x.src=u;x.onload=res;x.onerror=()=>rej(new Error('load '+u));document.head.appendChild(x);setTimeout(()=>rej(new Error('timeout '+u)),8000)})}
+async function initSb(){
+  for(const u of LIBS){
+    if(window.supabase)break;
+    try{await loadScript(u)}catch(e){}
+  }
+  if(!window.supabase)throw new Error('Supabase library could not load (network).');
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 
 /* ---------- translations ---------- */
 const TR={
@@ -412,16 +422,22 @@ function render(){
 }
 
 /* ---------- boot ---------- */
+function bootError(e){
+  $('app').innerHTML=`<div class="wrap grow center"><img class="logo" style="margin-top:40px" src="/logo.png" alt=""><h1>${esc(TR[S.lang].name)}</h1><div class="msg err">${esc(TR[S.lang].err)}: ${esc(e&&e.message||e)}</div><button class="btn" onclick="location.reload()">Reload</button></div>`;
+}
 (async function(){
-  document.documentElement.lang=S.lang;
-  if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
-  render();
-  await loadSettings();
-  if(location.hash.includes('type=recovery'))return;
-  const choice=localStorage.getItem('installChoice');
-  if(!choice&&!isStandalone()){go('welcome');return}
-  await afterBoot();
-  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){go('recover')}});
+  try{
+    document.documentElement.lang=S.lang;
+    if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+    render();
+    await initSb();
+    sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){go('recover')}});
+    try{await withTimeout(loadSettings(),5000)}catch(e){}
+    if(location.hash.includes('type=recovery'))return;
+    const choice=localStorage.getItem('installChoice');
+    if(!choice&&!isStandalone()){go('welcome');return}
+    await withTimeout(afterBoot(),10000);
+  }catch(e){bootError(e)}
 })();
 </script>
 </body>
