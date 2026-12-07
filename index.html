@@ -263,7 +263,7 @@ async function setUser(id,patch){
 }
 async function saveProfile(e){
   e.preventDefault();
-  const patch={full_name:$('fn').value.trim(),mobile:$('mb').value.trim()};
+  const patch={mobile:$('mb').value.trim()};if($('fn'))patch.full_name=$('fn').value.trim();
   const {error}=await sb.from('profiles').update(patch).eq('id',S.session.user.id);
   if(!error)Object.assign(S.profile,patch);
   msg(error?'err':'ok',error?error.message:t('saved'));render();
@@ -277,7 +277,7 @@ async function uploadPhoto(inp){
   const up=await sb.storage.from('public-media').upload(path,f,{upsert:true,contentType:f.type});
   if(up.error){
     // Only admins can write to the bucket (RLS). Members/public get a clear message.
-    msg('err',S.profile.role==='admin'?up.error.message:'Photo upload will be enabled in Phase 2.');render();return;
+    msg('err',up.error.message);render();return;
   }
   const {data}=sb.storage.from('public-media').getPublicUrl(path);
   await sb.from('profiles').update({photo_url:data.publicUrl}).eq('id',S.session.user.id);
@@ -345,7 +345,7 @@ function infoCard(){
 }
 function vHome(){
   const p=S.profile;
-  let body=`<div class="card"><div style="font-size:14px;color:var(--mut)">${t('hello')}</div><h2 style="margin:0">${esc(p.full_name||p.email)}</h2></div>`;
+  let body=`<div class="card"><div style="font-size:14px;color:var(--mut)">${t('hello')}</div><h2 style="margin:0">${esc(p.role==='admin'?mName():(p.full_name||p.email))}</h2></div>`;
   if(p.role==='admin'){
     const mem=S.users.filter(u=>u.role==='member').length,pub=S.users.filter(u=>u.role==='public').length;
     body+=`<div class="grid">
@@ -380,19 +380,22 @@ function vNotifs(){
 function vUsers(){
   return msgHtml()+`<div class="card"><h2>${t('totalUsers')}: ${S.users.length}</h2>`+S.users.map(u=>{
     const isAdmin=u.role==='admin';
-    return `<div class="row" style="align-items:flex-start"><div style="min-width:0"><b>${esc(u.full_name||'—')}</b><br><small style="color:var(--mut);word-break:break-all">${esc(u.email)}${u.mobile?' · '+esc(u.mobile):''}</small><br>
+    return `<div class="row" style="align-items:flex-start"><div style="min-width:0"><b>${esc(u.role==='admin'?mName():(u.full_name||'—'))}</b><br><small style="color:var(--mut);word-break:break-all">${esc(u.email)}${u.mobile?' · '+esc(u.mobile):''}</small><br>
     <span class="pill ${isAdmin?'gold':''}">${t(u.role)}</span> <span class="pill ${u.status==='active'?'':'red'}">${t(u.status)}</span></div>
     <div style="text-align:right">${isAdmin?'':`${u.role==='public'?`<button class="btn sm" onclick="setUser('${u.id}',{role:'member'})">${t('makeMember')}</button>`:`<button class="btn ghost sm" onclick="setUser('${u.id}',{role:'public'})">${t('makePublic')}</button>`}
     <button class="btn sm ${u.status==='active'?'red':''}" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?t('deactivate'):t('activate')}</button>`}</div></div>`}).join('')+`</div>`;
 }
 function vProfile(){
-  const p=S.profile;
+  const p=S.profile,isA=p.role==='admin';
+  const big=p.photo_url
+    ?`<img src="${esc(p.photo_url)}" style="width:100%;max-width:340px;aspect-ratio:1/1;object-fit:cover;border-radius:18px;border:3px solid var(--gold);display:block;margin:0 auto;background:#fff">`
+    :`<img src="/logo.png" style="width:100%;max-width:340px;aspect-ratio:1/1;object-fit:contain;border-radius:18px;border:3px solid var(--gold);display:block;margin:0 auto;background:#fff;padding:10px">`;
   return msgHtml()+`<form class="card" onsubmit="saveProfile(event)">
-    <div class="center">${p.photo_url?`<img src="${esc(p.photo_url)}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`:`<img src="/logo.png" style="width:96px;height:96px;border-radius:50%;opacity:.6">`}</div>
+    ${big}
     <div class="center"><label class="link" style="display:inline-block">${t('photo')}<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)"></label></div>
-    <h2>${t('editProfile')}</h2>
+    ${isA?`<h2 class="center" style="margin-top:4px">${esc(mName())}</h2>`:`<h2>${t('editProfile')}</h2>`}
     <label>${t('email')}</label><input value="${esc(p.email)}" disabled>
-    <label>${t('fullname')}</label><input id="fn" value="${esc(p.full_name)}" required>
+    ${isA?'':`<label>${t('fullname')}</label><input id="fn" value="${esc(p.full_name)}" required>`}
     <label>${t('mobile')}</label><input id="mb" type="tel" value="${esc(p.mobile)}">
     <button class="btn" type="submit">${t('save')}</button></form>
     <div class="card">${langBar()}<button class="btn red" onclick="doLogout()">${t('logout')}</button></div>`;
