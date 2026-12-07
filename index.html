@@ -66,6 +66,14 @@ footer b{color:var(--em)}
 .link{background:none;border:0;color:var(--em2);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;padding:8px;text-decoration:underline}
 .center{text-align:center}
 .spin{text-align:center;padding:60px 0;color:var(--mut)}
+.hero{border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#0a3b31,#0f5c4d);border-bottom:4px solid var(--gold);box-shadow:0 6px 18px rgba(6,95,70,.25);margin:4px 0 12px}
+.hero img{display:block;width:100%;height:auto;background:#fff}
+.hero .gt{padding:16px 18px 18px;color:#fff}
+.hero .g1{font-size:22px;font-weight:700;line-height:1.3}
+.hero .g1 span{color:#e3c46d}
+.clock{margin-top:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.clock b{font-size:26px;color:#e3c46d;font-weight:700}
+.clock small{font-size:14px;color:#e8f3ee}
 </style>
 </head>
 <body>
@@ -324,7 +332,7 @@ function vAuth(mode){
 }
 function topBar(){
   const p=S.profile;
-  return `<div class="top"><div class="in"><img src="/logo.png" alt=""><b>${esc(mName())}</b><span class="pill gold">${t(p.role)}</span></div></div>`;
+  return `<div class="top"><div class="in"><img src="/logo.png" alt=""><b>${esc(mName())}</b>${p.role==='admin'?'':`<span class="pill gold">${t(p.role)}</span>`}</div></div>`;
 }
 function navBar(){
   const p=S.profile;const items=[['home','🏠',t('home')]];
@@ -345,7 +353,7 @@ function infoCard(){
 }
 function vHome(){
   const p=S.profile;
-  let body=`<div class="card"><div style="font-size:14px;color:var(--mut)">${t('hello')}</div><h2 style="margin:0">${esc(p.role==='admin'?mName():(p.full_name||p.email))}</h2></div>`;
+  let body=`<div class="hero"><img src="/cover.jpg" alt=""><div class="gt"><div class="g1">${t('hello')},<br><span>${esc(p.role==='admin'?mName():(p.full_name||''))}</span></div><div class="clock"><b id="clk">--:--</b><small id="dt"></small></div></div></div>`;
   if(p.role==='admin'){
     const mem=S.users.filter(u=>u.role==='member').length,pub=S.users.filter(u=>u.role==='public').length;
     body+=`<div class="grid">
@@ -388,14 +396,14 @@ function vUsers(){
 function vProfile(){
   const p=S.profile,isA=p.role==='admin';
   const big=p.photo_url
-    ?`<img src="${esc(p.photo_url)}" style="width:100%;max-width:340px;aspect-ratio:1/1;object-fit:cover;border-radius:18px;border:3px solid var(--gold);display:block;margin:0 auto;background:#fff">`
-    :`<img src="/logo.png" style="width:100%;max-width:340px;aspect-ratio:1/1;object-fit:contain;border-radius:18px;border:3px solid var(--gold);display:block;margin:0 auto;background:#fff;padding:10px">`;
+    ?`<img src="${esc(p.photo_url)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;border:3px solid var(--gold);display:block;background:#fff">`
+    :`<img src="/cover.jpg" style="width:100%;height:auto;border-radius:16px;border:3px solid var(--gold);display:block;background:#fff">`;
   return msgHtml()+`<form class="card" onsubmit="saveProfile(event)">
     ${big}
     <div class="center"><label class="link" style="display:inline-block">${t('photo')}<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)"></label></div>
     ${isA?`<h2 class="center" style="margin-top:4px">${esc(mName())}</h2>`:`<h2>${t('editProfile')}</h2>`}
-    <label>${t('email')}</label><input value="${esc(p.email)}" disabled>
-    ${isA?'':`<label>${t('fullname')}</label><input id="fn" value="${esc(p.full_name)}" required>`}
+    ${isA?'':`<label>${t('email')}</label><input value="${esc(p.email)}" disabled>
+    <label>${t('fullname')}</label><input id="fn" value="${esc(p.full_name)}" required>`}
     <label>${t('mobile')}</label><input id="mb" type="tel" value="${esc(p.mobile)}">
     <button class="btn" type="submit">${t('save')}</button></form>
     <div class="card">${langBar()}<button class="btn red" onclick="doLogout()">${t('logout')}</button></div>`;
@@ -413,7 +421,7 @@ async function doNewPw(e){
 function vApp(){
   let c='';
   if(S.tab==='notifs')c=vNotifs();else if(S.tab==='users')c=vUsers();else if(S.tab==='profile')c=vProfile();else c=vHome();
-  return topBar()+`<div class="wrap grow">${c}</div>${footer()}${navBar()}`;
+  return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}`;
 }
 function render(){
   const a=$('app');
@@ -426,7 +434,16 @@ function render(){
   else h=`<div class="spin">${t('loading')}</div>`;
   a.innerHTML=h;
   document.title=mName();
+  tick();
 }
+
+function tick(){
+  const c=$('clk'),d=$('dt');if(!c&&!d)return;
+  const now=new Date(),loc=S.lang==='bn'?'bn-BD':'en-GB';
+  if(c)c.textContent=now.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit',hour12:true});
+  if(d)d.textContent=now.toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+setInterval(tick,1000);
 
 /* ---------- boot ---------- */
 function bootError(e){
