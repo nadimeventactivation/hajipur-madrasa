@@ -385,6 +385,32 @@ input:focus,textarea:focus{border-color:var(--jade)!important;box-shadow:0 0 0 3
  .mg button .mic{height:72px!important}
  .slider{margin-top:20px!important}
 }
+
+/* Cleaned app-menu styling: remove excess decorative shapes */
+.mgw .lvl,.mgw .lvr{display:none!important}
+.mg{gap:10px!important;margin:12px 0 18px!important}
+.mg button{
+  min-height:116px!important;
+  border-radius:18px!important;
+  border:1px solid #d9e4d8!important;
+  background:linear-gradient(155deg,#fffefa 0%,#f4f7f0 100%)!important;
+  box-shadow:0 4px 12px rgba(7,60,44,.08),inset 0 1px 0 #fff!important;
+  padding:12px 6px 10px!important;
+}
+.mg button:before,.mg button:after{display:none!important;content:none!important}
+.mg button .mic{filter:none!important;max-height:58px!important}
+.mg button span{font-weight:650!important}
+.mg button.wide{
+  min-height:58px!important;
+  border-radius:16px!important;
+  width:100%!important;
+  background:linear-gradient(110deg,#fffefa,#f0f5ed)!important;
+}
+@media(max-width:390px){
+ .mg button{min-height:102px!important}
+ .mg button .mic{max-height:49px!important}
+}
+
 </style>
 
 </head>
@@ -789,7 +815,7 @@ function gridHome(){
   +`<div class="mgw"><img class="lvl" src="${A.leafBL}" alt=""><img class="lvr" src="${A.leafBR}" alt=""><div class="mg">${c.map(x=>`<button onclick="go('app','${x[0]}')">${x[0]==='notices'&&S.nCount?`<em class="bd">${toBn(S.nCount)}</em>`:''}<img class="mic" src="${IMG[x[0]]}" alt=""><span>${x[1]}</span></button>`).join('')}<button class="wide" onclick="go('app','contact')"><img class="mic" src="${A.phone}" alt="" style="height:36px"><span>${t('contact')}</span></button></div></div>`
   +`<div class="pn"><div class="sh"><i class="ci">${ico('mosque',22)}</i><span style="flex:1">${L('নামাজের সময়সূচি','Prayer Times')}</span><button class="mini2" onclick="go('app','prayer')">${L('বিস্তারিত দেখুন','Details')} →</button></div><div class="pg">${PN.map((p,i)=>`<div class="${i===nx.i?'on':''}"><img class="pi" src="${A['p_'+p[0]]}" alt=""><small>${L(p[1],p[2])}</small><b>${f12(pt[p[0]])}</b></div>`).join('')}</div></div>`
   +`<div class="kt">${mi('book',20)}<span>${L('ইসলামিক জ্ঞান','Islamic Knowledge')}</span></div><div class="kg"><div class="kc" onclick="go('app','soon')"><img class="kimg" src="${A.quran}" alt=""><div><b>${L('প্রয়োজনীয় সূরা','Essential Surahs')}</b><small>${L('আরবি, বাংলা অর্থসহ','Arabic with Bangla meaning')}</small><span class="mini">${L('দেখুন','View')} →</span></div></div><div class="kc" onclick="go('app','soon')"><img class="kimg" src="${A.hands}" alt=""><div><b>${L('দৈনন্দিন দোয়া','Daily Duas')}</b><small>${L('আরবি, বাংলা অর্থসহ','Arabic with Bangla meaning')}</small><span class="mini">${L('দেখুন','View')} →</span></div></div></div>`
-  +`<div class="ab" onclick="go('app','info')">${thumb}<div style="flex:1;min-width:0"><b>${L('আমাদের সম্পর্কে','About Us')}</b><p>${esc(h.slice(0,110))}${h.length>110?'…':''}</p><div style="text-align:right"><span class="mini">${L('বিস্তারিত','More')} →</span></div></div></div>`
+
   +`<div class="br"><div class="bx"><div class="sh"><i class="ci">${mi('mega',18)}</i><span>${t('latestNotice')}</span></div>${S.latest?`<div class="nb2" onclick="go('app','notices')"><div style="flex:1;min-width:0">${isNew?'<span class="new">NEW</span> ':''}<b class="nt">${esc(S.latest.title)}</b><small class="nd">${mi('cal',13)} ${fmtDay(S.latest.published_on)}</small></div><span class="chev">›</span></div>`:`<div class="nb2 mut" onclick="go('app','notices')">${t('noNotice')}</div>`}</div>
   <div class="bx"><div class="sh"><i class="ci">${mi('play',18)}</i><span>${L('মাদ্রাসার সার্বিক','At a Glance')}</span></div><div class="sg">${st.map(x=>`<div>${x[2]==='people'?ico('people',22):mi(x[2],22)}<b>${toBn(x[0])}</b><small>${x[1]}</small></div>`).join('')}</div></div></div>`;
 }
