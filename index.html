@@ -454,20 +454,36 @@ function vNotifs(){
     const ti=S.lang==='bn'?(n.title_bn||n.title_en):(n.title_en||n.title_bn),bo=S.lang==='bn'?(n.body_bn||n.body_en):(n.body_en||n.body_bn);
     return `<div class="card n ${n.is_read?'':'unread'}" onclick="${n.is_read?'':`markRead('${n.id}')`}"><b>${esc(ti)}</b>${bo?`<div>${esc(bo)}</div>`:''}<small style="color:var(--mut)">${fmtDate(n.created_at)}</small></div>`}).join('');
 }
-function memberForm(){return S.profile?.role!=='admin'?'':`<form class="card" onsubmit="createMember(event)"><h2>${L('নতুন সদস্য আইডি খুলুন','Create member login')}</h2>${[['full_name',L('নাম','Name'),'text','required'],['mobile',L('মোবাইল','Mobile'),'tel',''],['email',L('ইমেইল','Email'),'email','required'],['password',L('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (8+ characters)'),'text','required minlength="8"']].map(f=>`<label>${f[1]}</label><input name="${f[0]}" type="${f[2]}" ${f[3]} autocomplete="off" autocapitalize="none">`).join('')}<button class="btn" style="margin-top:12px">${L('আইডি খুলুন','Create')}</button></form>`}
-async function createMember(e){
-  e.preventDefault();const form=e.target,b=form.querySelector('button'),o=Object.fromEntries(new FormData(form));b.disabled=true;
+function memberForm(){
+  if(S.profile?.role!=='admin')return '';
+  const m=S.mem||{};
+  const F=[['full_name',L('নাম','Name'),'text','required'],['mobile',L('মোবাইল','Mobile'),'tel',''],['email',L('ইমেইল','Email'),'email','required'],['password',m.id?L('নতুন পাসওয়ার্ড (না বদলালে খালি রাখুন)','New password (blank = keep)'):L('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (8+ characters)'),'text',(m.id?'':'required ')+'minlength="8"']];
+  return `<form class="card" onsubmit="saveMember(event)"><h2>${m.id?L('সদস্য আইডি সম্পাদনা','Edit member'):L('নতুন সদস্য আইডি খুলুন','Create member login')}</h2>${F.map(f=>`<label>${f[1]}</label><input name="${f[0]}" type="${f[2]}" value="${esc(m[f[0]]||'')}" ${f[3]} autocomplete="off" autocapitalize="none">`).join('')}<button class="btn" style="margin-top:12px">${m.id?L('সেভ করুন','Save'):L('আইডি খুলুন','Create')}</button>${m.id?`<button type="button" class="btn ghost" onclick="editLogin()">${L('বাদ দিন','Cancel')}</button>`:''}</form>`
+  +`<div class="card">${(S.users||[]).filter(u=>u.role!=='admin').map(u=>`<div class="row" style="flex-wrap:wrap"><span><b>${esc(u.full_name||u.email)}</b><br><small>${esc(u.email||'')} ${esc(u.mobile||'')}</small></span><span class="pill ${u.status==='active'?'':'red'}">${u.role==='member'?(u.status==='active'?L('সক্রিয়','Active'):L('বন্ধ','Inactive')):L('সদস্য নয়','Not a member')}</span><span><button class="btn sm" onclick="editLogin('${u.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button><button class="btn sm red" onclick="deleteLogin('${u.id}')">${L('মুছুন','Delete')}</button></span></div>`).join('')||L('এখনো কোনো সদস্য আইডি নেই','No member logins yet')}</div>`;
+}
+function editLogin(id){S.mem=id?{...S.users.find(u=>u.id===id)}:null;render();window.scrollTo(0,0)}
+async function deleteLogin(id){
+  const u=S.users.find(x=>x.id===id);
+  if(!confirm((u.full_name||u.email)+': '+L('আইডিটি স্থায়ীভাবে মুছবেন?','Delete this login permanently?')))return;
+  const {error}=await sb.rpc('admin_delete_member',{uid:id});if(error)return alert(error.message);
+  S.mem=null;await loadAdminData();render();
+}
+async function saveMember(e){
+  e.preventDefault();const b=e.target.querySelector('button'),o=Object.fromEntries(new FormData(e.target));b.disabled=true;
   try{
-    // separate client so the admin stays logged in
-    const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'member-create'}});
-    const {data,error}=await tmp.auth.signUp({email:o.email.trim().toLowerCase(),password:o.password,options:{data:{full_name:o.full_name.trim(),mobile:o.mobile.trim()}}});
-    if(error)throw error;
-    if(!data.user||!(data.user.identities||[]).length)throw new Error(L('এই ইমেইলে আগেই আইডি আছে','This email already has an account'));
-    const r=await sb.from('profiles').update({role:'member'}).eq('id',data.user.id).select();
-    if(r.error||!r.data.length)throw new Error(r.error?.message||L('আইডি হয়েছে, কিন্তু Member করা যায়নি','Created, but role was not set'));
-    alert(L('সদস্য আইডি খোলা হয়েছে','Member login created')+(data.session?'':'\n'+L('সদস্যকে ইমেইলে গিয়ে Confirm করতে হবে','The member must confirm by email')));
-    await loadAdminData();render();
-  }catch(err){b.disabled=false;alert(err.message)}
+    o.email=o.email.trim().toLowerCase();let uid=S.mem?.id;
+    if(!uid){
+      // separate client so the admin stays logged in
+      const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'member-create'}});
+      const {data,error}=await tmp.auth.signUp({email:o.email,password:o.password});
+      if(error)throw error;
+      if(!data.user||!(data.user.identities||[]).length)throw new Error(L('এই ইমেইলে আগেই আইডি আছে','This email already has an account'));
+      uid=data.user.id;
+    }
+    const r=await sb.rpc('admin_save_member',{uid,new_email:o.email,new_name:o.full_name.trim(),new_mobile:o.mobile.trim(),new_password:o.password||null});
+    if(r.error)throw r.error;
+    S.mem=null;alert(L('সেভ হয়েছে','Saved'));await loadAdminData();render();
+  }catch(err){b.disabled=false;alert(err.message);await loadAdminData()}
 }
 function vUsers(){
   return msgHtml()+`<div class="card"><h2>${t('totalUsers')}: ${S.users.length}</h2>`+S.users.map(u=>{
@@ -643,7 +659,7 @@ function vHome(){return msgHtml()+homeTop()+gridHome()}
 function vApp(){
   if(!S.profile&&['notifs','users','profile','manage','mod','admin'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+memberForm()+vUsers();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
