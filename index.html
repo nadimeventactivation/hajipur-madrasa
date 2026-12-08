@@ -525,6 +525,7 @@ function vDetail(){const d=S.detail;if(!d)return vHome();const m=MOD[d.k],r=(S.d
 function vLocation(){const q=encodeURIComponent('Hajipur, Nabinagar, Brahmanbaria, Bangladesh');
   return backB()+`<div class="card center"><h2>${t('location')}</h2><p>${esc(S.lang==='bn'?(M().address_bn||TR.bn.addr):(M().address_en||TR.en.addr))}</p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">📍 ${L('Google Maps-এ দেখুন','Open in Google Maps')}</a></div>`}
 ()=>`<button class="link" onclick="history.back()">← ${L('ফিরে যান','Back')}</button>`;
+function backB(){return `<button class="btn sm" style="margin-bottom:8px" onclick="history.back()">← ${S.lang==='bn'?'পেছনে':'Back'}</button>`}
 function vInfo(){return backB()+aboutCards()}
 function aboutCards(){const m=M();
   return `<div class="card"><h2>${t('mInfo')}</h2><p style="margin:0"><b>${esc(mName())}</b><br>${t('est')}: ${esc(m.established||'2021-03-01')}</p></div>`+
