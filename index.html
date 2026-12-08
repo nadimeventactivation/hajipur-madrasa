@@ -536,12 +536,12 @@ function vTeachers(){const l=M().teachers||[];
 function vContact(){return backB()+infoCard()+`<button class="btn" onclick="go('app','location')">📍 ${t('location')}</button>`;}
 function vSoon(){return backB()+`<div class="card center">${t('comingSoon')}</div>`;}
 function openMenu(){S.menu=true;pushSt();render()}
-function mGo(tab){closeMenu();go('app',tab)}
+function mGo(tab){closeMenu();if(tab==='finance')return openFin();go('app',tab)}
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
   const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['notices',t('notice')],['gallery',t('gallery')],['location',t('location')],['contact',t('contact')]];
   if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['manage',t('manage')],['users',t('users')]);
-  if(p&&p.role!=='public')I.push(['soon',t('finance')],['notifs',t('notifs')]);
+  if(p&&p.role!=='public')I.push(['finance',t('finance')],['notifs',t('notifs')]);
   if(p)I.push(['profile',t('profile')]);
   return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
 }
@@ -612,7 +612,7 @@ function vHome(){return msgHtml()+homeTop()+gridHome()}
 function vApp(){
   if(!S.profile&&['notifs','users','profile','manage','mod','admin'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+vUsers();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+vUsers();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
@@ -655,6 +655,68 @@ function tick(){
   set('ncd',L('বাকি ','in ')+toBn(Math.floor(nx.left/60))+L(' ঘণ্টা ',' h ')+toBn(nx.left%60)+L(' মিনিট',' min'));
 }
 setInterval(tick,1000);
+
+/* ---------- Package 2: finance ---------- */
+const today=()=>new Date(Date.now()+216e5).toISOString().slice(0,10);
+const tk=n=>'৳ '+toBn(Number(n||0).toLocaleString('en-IN'));
+const MT=['method',['মাধ্যম','Method'],[['cash','নগদ'],['bank','ব্যাংক'],['mobile','মোবাইল ব্যাংকিং'],['other','অন্যান্য']]];
+const RM=['remarks',['মন্তব্য','Remarks'],'text'],AM=['amount',['টাকার পরিমাণ','Amount'],'number',1],DN=['donor_name',['দাতার নাম (খালি রাখা যাবে)','Donor (optional)'],'text'];
+const FIN={
+ regular_members:{n:['সদস্য','Members'],d:'registered_on',f:[['full_name',['নাম','Name'],'text',1],['mobile',['মোবাইল','Mobile'],'tel'],['address',['ঠিকানা','Address'],'text'],['monthly_amount',['মাসিক টাকা','Monthly amount'],'number',1],['first_payment_date',['প্রথম জমার তারিখ','First payment date'],'date',1]]},
+ contribution_payments:{n:['মাসিক জমা','Monthly deposits'],d:'paid_on',f:[['member_id',['সদস্য','Member'],'member',1],AM,['paid_on',['জমার তারিখ','Paid on'],'date',1],['period_start',['কোন মাসের জমা','For month'],'month',1],MT,RM]},
+ extra_donations:{n:['অতিরিক্ত দান','Donations'],d:'donated_on',f:[DN,AM,['donated_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],MT,RM]},
+ expenses:{n:['খরচ','Expenses'],d:'expense_date',f:[['title',['খরচের বিবরণ','Title'],'text',1],['category_id',['খাত','Category'],'cat',1],AM,['expense_date',['তারিখ','Date'],'date',1],['memo_number',['মেমো নম্বর','Memo no.'],'text'],MT,RM]},
+ zakat_receipts:{n:['যাকাত গ্রহণ','Zakat received'],d:'received_on',f:[DN,AM,['received_on',['তারিখ','Date'],'date',1],MT,RM]},
+ zakat_expenses:{n:['যাকাত ব্যয়','Zakat spent'],d:'spent_on',f:[['beneficiary',['কাকে দেওয়া হলো','Beneficiary'],'text',1],['category',['যাকাতের খাত','Category'],'text',1],AM,['spent_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],RM]}
+};
+const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes(S.profile?.role);
+async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
+async function openFin(k){
+  try{
+    const [s,c,m,p,r]=await Promise.all([sb.from('fund_summary').select('*').single(),sb.from('expense_categories').select('*').eq('is_active',true),allRows('regular_members','registered_on'),allRows('contribution_payments','paid_on'),k&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):null]);
+    if(s.error||c.error)throw s.error||c.error;
+    S.fin={k,sum:s.data,cats:c.data,members:m,pays:p,rows:k==='regular_members'?m:k==='contribution_payments'?p:r||[]};
+    go('app','finance');
+  }catch(e){alert(e.message)}
+}
+function due(m){const a=new Date(m.first_payment_date),b=new Date(today());const n=Math.max(0,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+(b.getDate()>=a.getDate()?1:0));const paid=S.fin.pays.filter(x=>x.member_id===m.id&&x.status==='valid').reduce((s,x)=>s+ +x.amount,0);return Math.max(0,n*m.monthly_amount-paid)}
+function finField([k,lb,ty,rq]){
+  let o=Array.isArray(ty)?ty:ty==='member'?S.fin.members.filter(m=>m.status==='active').map(m=>[m.id,m.serial_no+'. '+m.full_name]):ty==='cat'?S.fin.cats.map(c=>[c.id,L(c.name_bn,c.name_en||c.name_bn)]):null;
+  const lab=`<label>${Array.isArray(lb)?L(...lb):lb}</label>`;
+  if(o)return lab+`<select name="${k}" required>${Array.isArray(ty)?'':'<option value="">—</option>'}${o.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select>`;
+  return lab+`<input name="${k}" type="${ty}" ${ty==='number'?'min="1" step="0.01"':''} ${ty==='date'?`value="${today()}"`:ty==='month'?`value="${today().slice(0,7)}"`:''} ${rq?'required':''}>`;
+}
+async function saveFin(e){
+  e.preventDefault();const b=e.target.querySelector('button'),k=S.fin.k,o={created_by:S.profile.id};
+  new FormData(e.target).forEach((v,n)=>{if(String(v).trim())o[n]=String(v).trim()});
+  if(o.period_start)o.period_start=o.period_start.slice(0,7)+'-01';
+  if(!confirm(L('তথ্য ঠিক আছে? সেভ করব?','Save this entry?')))return;
+  b.disabled=true;const {error}=await sb.from(k).insert(o);
+  if(error){b.disabled=false;return alert(error.message)}
+  openFin(k);
+}
+async function reverseFin(id){
+  const k=S.fin.k,old=S.fin.rows.find(r=>r.id===id),why=(prompt(L('বাতিলের কারণ লিখুন','Reason for reversal'))||'').trim();if(!why)return;
+  const {error}=await sb.from(k).update({status:'reversed'}).eq('id',id);if(error)return alert(error.message);
+  const log=await sb.from('transaction_corrections').insert({table_name:k,record_id:id,action:'reversal',old_data:old,reason:why,created_by:S.profile.id});
+  if(log.error)alert(log.error.message);openFin(k);
+}
+async function saveOpening(fund){
+  const v=prompt(L('শুরুর ব্যালেন্স (টাকা)','Opening balance'));if(v===null||v.trim()===''||isNaN(+v))return;
+  const {error}=await sb.from('opening_balances').update({amount:+v,updated_by:S.profile.id}).eq('fund',fund);if(error)return alert(error.message);openFin();
+}
+function vFinance(){
+  if(!canFin()||!S.fin)return vHome();
+  const {k,sum:s,rows}=S.fin,card=(h,a)=>`<div class="card"><h2>${h}</h2>${a.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}</div>`;
+  if(!k)return backB()+card(L('সাধারণ তহবিল','General fund'),[[L('শুরুর ব্যালেন্স','Opening'),s.opening_general],[L('মাসিক জমা','Deposits'),s.regular_collection],[L('দান','Donations'),s.extra_donation],[L('খরচ','Expenses'),s.total_expense],[L('বর্তমান ব্যালেন্স','Balance'),s.balance_general]])
+    +card(L('যাকাত তহবিল','Zakat fund'),[[L('শুরুর ব্যালেন্স','Opening'),s.opening_zakat],[L('গ্রহণ','Received'),s.zakat_received],[L('ব্যয়','Spent'),s.zakat_spent],[L('বর্তমান ব্যালেন্স','Balance'),s.balance_zakat]])
+    +Object.keys(FIN).map(x=>`<button class="btn" style="margin-top:8px" onclick="openFin('${x}')">${L(...FIN[x].n)}</button>`).join('')
+    +(isAdm()?['general','zakat'].map(f=>`<button class="btn sm" onclick="saveOpening('${f}')">${f==='general'?L('সাধারণ','General'):L('যাকাত','Zakat')} ${L('শুরুর ব্যালেন্স বসান','opening balance')}</button>`).join(''):'');
+  const f=FIN[k],mem=k==='regular_members',name=r=>mem?r.serial_no+'. '+r.full_name:k==='contribution_payments'?(S.fin.members.find(m=>m.id===r.member_id)||{}).full_name:r.title||r.beneficiary||r.donor_name||L('নাম প্রকাশে অনিচ্ছুক','Anonymous');
+  return `<button class="btn sm" onclick="openFin()">← ${L('হিসাব','Finance')}</button><h2>${L(...f.n)}</h2>`
+    +(isAdm()?`<form class="card" onsubmit="saveFin(event)">${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`:'')
+    +`<div class="card">${(mem?rows:rows.slice(0,100)).map(r=>`<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))}</small></span><span style="text-align:right"><b>${mem?L('বকেয়া ','Due ')+tk(due(r)):tk(r.amount)}</b>${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
+}
 
 /* ---------- boot ---------- */
 function bootError(e){
