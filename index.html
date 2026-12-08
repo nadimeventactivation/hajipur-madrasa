@@ -74,6 +74,15 @@ footer b{color:var(--em)}
 .clock{margin-top:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .clock b{font-size:26px;color:#e3c46d;font-weight:700}
 .clock small{font-size:14px;color:#e8f3ee}
+.hero{position:relative}.dots{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;font-weight:700;color:var(--emd);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.gridm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.gridm button{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 4px;font-family:inherit;font-weight:600;font-size:14px;color:var(--emd);line-height:1.3;box-shadow:0 2px 6px rgba(6,95,70,.08);cursor:pointer}
+.gridm span{display:block;font-size:30px;margin-bottom:4px}
+.strip{display:flex;background:linear-gradient(135deg,#0a3b31,#0f5c4d);border-radius:18px;border-bottom:4px solid var(--gold);color:#fff;text-align:center}
+.strip div{flex:1;padding:14px 6px}.strip div+div{border-left:1px solid rgba(255,255,255,.25)}.strip b{display:block;font-size:26px;color:#e3c46d}.strip small{font-size:14px}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.drawer>div{width:78%;max-width:320px;height:100%;background:#fff;padding:calc(16px + env(safe-area-inset-top)) 12px 16px;overflow:auto}
+.drawer button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 10px;font-family:inherit;font-size:16px;font-weight:600;color:var(--emd);border-bottom:1px solid var(--line);cursor:pointer}
 </style>
 </head>
 <body>
@@ -103,15 +112,15 @@ install:'অ্যাপ ইনস্টল করুন',cont:'ওয়েব 
 iosGuide:'iPhone-এ ইনস্টল করতে:',ios1:'Safari ব্রাউজারে এই লিংক খুলুন',ios2:'নিচের Share (⬆️) বাটন চাপুন',ios3:'"Add to Home Screen" বাছুন',ios4:'Add চাপুন',
 otherGuide:'ইনস্টল করতে ব্রাউজারের মেনু (⋮) থেকে "Install app" বা "Add to Home screen" চাপুন।',
 installed:'অ্যাপ ইনস্টল হয়েছে ✓',
-login:'লগইন',register:'নতুন Public ID খুলুন',email:'ইমেইল',password:'পাসওয়ার্ড',fullname:'পূর্ণ নাম',mobile:'মোবাইল নম্বর',
-forgot:'পাসওয়ার্ড ভুলে গেছেন?',back:'ফিরে যান',haveAcc:'অ্যাকাউন্ট আছে? লগইন',noAcc:'অ্যাকাউন্ট নেই? Public ID খুলুন',
+login:'লগইন',register:'নতুন আইডি খুলুন',email:'ইমেইল',password:'পাসওয়ার্ড',fullname:'পূর্ণ নাম',mobile:'মোবাইল নম্বর',
+forgot:'পাসওয়ার্ড ভুলে গেছেন?',back:'ফিরে যান',haveAcc:'অ্যাকাউন্ট আছে? লগইন',noAcc:'অ্যাকাউন্ট নেই? নতুন আইডি খুলুন',
 regOk:'রেজিস্ট্রেশন হয়েছে। ইমেইল যাচাই করতে বলা হলে ইনবক্স দেখুন, তারপর লগইন করুন।',
 resetSent:'পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।',needEmail:'আগে ইমেইল লিখুন।',
 home:'হোম',notifs:'নোটিফিকেশন',users:'ব্যবহারকারী',profile:'প্রোফাইল',logout:'লগআউট',
-admin:'অ্যাডমিন',member:'সদস্য',public:'পাবলিক',active:'সক্রিয়',inactive:'নিষ্ক্রিয়',
-hello:'আসসালামু আলাইকুম',
+admin:'অ্যাডমিন',member:'সদস্য',public:'সাধারণ',active:'সক্রিয়',inactive:'নিষ্ক্রিয়',
+hello:'আসসালামু আলাইকুম',mInfo:'মাদ্রাসা পরিচিতি',teachers:'শিক্ষক প্রোফাইল',students:'শিক্ষার্থী প্রোফাইল',notice:'নোটিশ বোর্ড',gallery:'ছবি ও ভিডিও গ্যালারি',location:'আমাদের অবস্থান',contact:'যোগাযোগ',menu:'মেনু',finance:'আর্থিক সারাংশ',history:'প্রতিষ্ঠার ইতিহাস',mission:'প্রতিষ্ঠার উদ্দেশ্য',edu:'শিক্ষা কার্যক্রম',comingSoon:'এই অংশ শীঘ্রই আসছে।',totalStudents:'মোট শিক্ষার্থী',teachersN:'শিক্ষক',
 collection:'মোট নিয়মিত জমা',donation:'মোট অতিরিক্ত দান',expense:'মোট খরচ',balance:'বর্তমান ব্যালেন্স',
-soon:'শীঘ্রই (Phase 2)',members:'সদস্য',publicUsers:'পাবলিক আইডি',totalUsers:'মোট ব্যবহারকারী',
+soon:'শীঘ্রই (Phase 2)',members:'সদস্য',publicUsers:'সাধারণ আইডি',totalUsers:'মোট ব্যবহারকারী',
 infoTitle:'মাদ্রাসার তথ্য',est:'প্রতিষ্ঠিত',phone:'ফোন',contactEmail:'ইমেইল',address:'ঠিকানা',
 pubNote:'আপনি Public ID দিয়ে প্রবেশ করেছেন। মাদ্রাসার সাধারণ তথ্য, শিক্ষার্থী, শিক্ষক, অনুষ্ঠান ও নোটিশ পরে এখানে দেখতে পারবেন।',
 noNotifs:'কোনো নোটিফিকেশন নেই।',markAll:'সব পড়া হয়েছে',
@@ -123,21 +132,21 @@ badLogin:'ইমেইল বা পাসওয়ার্ড ভুল।',in
 photo:'ছবি পরিবর্তন',newpw:'নতুন পাসওয়ার্ড দিন',uploading:'আপলোড হচ্ছে…'
 },
 en:{
-name:'Hajipur Nure Madina Madrasa & Orphanage',addr:'Hajipur, Nabinagar, Brahmanbaria',
+name:'Hajipur Noore Madina Madrasah & Orphanage',addr:'Hajipur, Nabinagar, Brahmanbaria',
 welcome:'Welcome',intro:'An institution devoted to Islamic education, Hifz and the care of orphans.',
 install:'Install App',cont:'Continue to Web App',lang:'Language',
 iosGuide:'To install on iPhone:',ios1:'Open this link in Safari',ios2:'Tap the Share (⬆️) button at the bottom',ios3:'Choose "Add to Home Screen"',ios4:'Tap Add',
 otherGuide:'Open the browser menu (⋮) and tap "Install app" or "Add to Home screen".',
 installed:'App installed ✓',
-login:'Login',register:'Create Public ID',email:'Email',password:'Password',fullname:'Full name',mobile:'Mobile number',
-forgot:'Forgot password?',back:'Back',haveAcc:'Have an account? Login',noAcc:'No account? Create Public ID',
+login:'Login',register:'Create ID',email:'Email',password:'Password',fullname:'Full name',mobile:'Mobile number',
+forgot:'Forgot password?',back:'Back',haveAcc:'Have an account? Login',noAcc:'No account? Create ID',
 regOk:'Registered. If asked to verify your email, check your inbox, then log in.',
 resetSent:'Password reset link has been emailed.',needEmail:'Enter your email first.',
 home:'Home',notifs:'Notifications',users:'Users',profile:'Profile',logout:'Logout',
-admin:'Admin',member:'Member',public:'Public',active:'Active',inactive:'Inactive',
-hello:'Assalamu Alaikum',
+admin:'Admin',member:'Member',public:'General',active:'Active',inactive:'Inactive',
+hello:'Assalamu Alaikum',mInfo:'About Madrasa',teachers:'Teacher Profiles',students:'Student Profiles',notice:'Notice Board',gallery:'Photo & Video Gallery',location:'Our Location',contact:'Contact',menu:'Menu',finance:'Financial Summary',history:'History',mission:'Our Purpose',edu:'Education',comingSoon:'This section is coming soon.',totalStudents:'Total Students',teachersN:'Teachers',
 collection:'Total Regular Collection',donation:'Total Extra Donation',expense:'Total Expense',balance:'Current Balance',
-soon:'Coming soon (Phase 2)',members:'Members',publicUsers:'Public IDs',totalUsers:'Total users',
+soon:'Coming soon (Phase 2)',members:'Members',publicUsers:'General IDs',totalUsers:'Total users',
 infoTitle:'Madrasa Information',est:'Established',phone:'Phone',contactEmail:'Email',address:'Address',
 pubNote:'You are signed in with a Public ID. General information, students, teachers, events and notices will appear here later.',
 noNotifs:'No notifications.',markAll:'Mark all read',
@@ -353,7 +362,7 @@ function infoCard(){
 }
 function vHome(){
   const p=S.profile;
-  let body=`<div class="hero"><img src="/cover.jpg" alt=""><div class="gt"><div class="g1">${t('hello')},<br><span>${esc(p.role==='admin'?mName():(p.full_name||''))}</span></div><div class="clock"><b id="clk">--:--</b><small id="dt"></small></div></div></div>`;
+  let body=`<div class="hero"><button class="dots" onclick="openMenu()">⋮</button><img src="/cover.jpg" alt=""><div class="gt"><div class="g1">${t('hello')},<br><span>${esc(p.role==='admin'?mName():(p.full_name||''))}</span></div><div class="clock"><b id="clk">--:--</b><small id="dt"></small></div></div></div>`;
   if(p.role==='admin'){
     const mem=S.users.filter(u=>u.role==='member').length,pub=S.users.filter(u=>u.role==='public').length;
     body+=`<div class="grid">
@@ -368,16 +377,8 @@ function vHome(){
       <label>${t('sendTitle')}</label><input id="at" required maxlength="120">
       <label>${t('sendBody')}</label><textarea id="ab" rows="3" maxlength="1000"></textarea>
       <button class="btn" type="submit">${t('send')}</button></form>`;
-  }else if(p.role==='member'){
-    body+=`<div class="grid">
-      <div class="stat soon"><small>${t('collection')}</small><b>${t('soon')}</b></div>
-      <div class="stat soon"><small>${t('donation')}</small><b>${t('soon')}</b></div>
-      <div class="stat soon"><small>${t('expense')}</small><b>${t('soon')}</b></div>
-      <div class="stat soon"><small>${t('balance')}</small><b>${t('soon')}</b></div></div>`;
-  }else{
-    body+=`<div class="msg ok">${t('pubNote')}</div>`;
-  }
-  return msgHtml()+body+infoCard();
+  }else{body+=gridHome();}
+  return msgHtml()+body+(p.role==='admin'?infoCard():'');
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
@@ -418,10 +419,32 @@ async function doNewPw(e){
   if(error){msg('err',error.message);render();return}
   history.replaceState(null,'',location.pathname);msg('ok',t('saved'));await afterBoot();
 }
+function gridHome(){
+  const m=M(),c=[['info','🕌',t('mInfo')],['teachers','👥',t('teachers')],['soon','🎓',t('students')],['soon','🔔',t('notice')],['soon','🖼️',t('gallery')],['soon','📍',t('location')],['contact','📞',t('contact')]];
+  return `<div class="gridm">${c.map(x=>`<button onclick="go('app','${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('')}</div><div class="strip"><div><b>${m.students||45}</b><small>${t('totalStudents')}</small></div><div><b>${(m.teachers||[]).length||4}</b><small>${t('teachersN')}</small></div></div>`;
+}
+const backB=()=>`<button class="link" onclick="go('app','home')">← ${t('home')}</button>`;
+function vInfo(){const m=M();
+  return backB()+`<div class="card"><h2>${t('mInfo')}</h2><p style="margin:0"><b>${esc(mName())}</b><br>${t('est')}: ${esc(m.established||'2021-03-01')}</p></div>`+
+  (m.history?`<div class="card"><h2>${t('history')}</h2><p style="margin:0">${esc(m.history)}</p></div>`:'')+
+  ((m.mission||[]).length?`<div class="card"><h2>${t('mission')}</h2><ul class="steps">${m.mission.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
+  (m.education?`<div class="card"><h2>${t('edu')}</h2><p style="margin:0">${esc(m.education)}</p></div>`:'')+infoCard();}
+function vTeachers(){const l=M().teachers||[];
+  return backB()+`<div class="card"><h2>${t('teachers')}</h2>${l.length?l.map(x=>`<div class="row"><b>${esc(x.name)}</b><span class="pill">${esc(x.role)}</span></div>`).join(''):t('comingSoon')}</div>`;}
+function vContact(){return backB()+infoCard();}
+function vSoon(){return backB()+`<div class="card center">${t('comingSoon')}</div>`;}
+function openMenu(){S.menu=true;render()}
+function mGo(tab){S.menu=false;go('app',tab)}
+function drawer(){
+  if(!S.menu)return '';const p=S.profile,L=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['soon',t('students')],['soon',t('notice')],['soon',t('gallery')],['soon',t('location')],['contact',t('contact')]];
+  if(p.role!=='public'){L.push(['soon',t('finance')],['notifs',t('notifs')])}
+  L.push(['profile',t('profile')]);
+  return `<div class="drawer" onclick="S.menu=false;render()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${L.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}<button style="color:var(--red)" onclick="S.menu=false;doLogout()">${t('logout')}</button></div></div>`;
+}
 function vApp(){
   let c='';
-  if(S.tab==='notifs')c=vNotifs();else if(S.tab==='users')c=vUsers();else if(S.tab==='profile')c=vProfile();else c=vHome();
-  return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}`;
+  if(S.tab==='notifs')c=vNotifs();else if(S.tab==='users')c=vUsers();else if(S.tab==='profile')c=vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='teachers')c=vTeachers();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else c=vHome();
+  return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
   const a=$('app');
