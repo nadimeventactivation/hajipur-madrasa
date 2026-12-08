@@ -454,6 +454,21 @@ function vNotifs(){
     const ti=S.lang==='bn'?(n.title_bn||n.title_en):(n.title_en||n.title_bn),bo=S.lang==='bn'?(n.body_bn||n.body_en):(n.body_en||n.body_bn);
     return `<div class="card n ${n.is_read?'':'unread'}" onclick="${n.is_read?'':`markRead('${n.id}')`}"><b>${esc(ti)}</b>${bo?`<div>${esc(bo)}</div>`:''}<small style="color:var(--mut)">${fmtDate(n.created_at)}</small></div>`}).join('');
 }
+function memberForm(){return S.profile?.role!=='admin'?'':`<form class="card" onsubmit="createMember(event)"><h2>${L('নতুন সদস্য আইডি খুলুন','Create member login')}</h2>${[['full_name',L('নাম','Name'),'text','required'],['mobile',L('মোবাইল','Mobile'),'tel',''],['email',L('ইমেইল','Email'),'email','required'],['password',L('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (8+ characters)'),'text','required minlength="8"']].map(f=>`<label>${f[1]}</label><input name="${f[0]}" type="${f[2]}" ${f[3]} autocomplete="off" autocapitalize="none">`).join('')}<button class="btn" style="margin-top:12px">${L('আইডি খুলুন','Create')}</button></form>`}
+async function createMember(e){
+  e.preventDefault();const form=e.target,b=form.querySelector('button'),o=Object.fromEntries(new FormData(form));b.disabled=true;
+  try{
+    // separate client so the admin stays logged in
+    const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'member-create'}});
+    const {data,error}=await tmp.auth.signUp({email:o.email.trim().toLowerCase(),password:o.password,options:{data:{full_name:o.full_name.trim(),mobile:o.mobile.trim()}}});
+    if(error)throw error;
+    if(!data.user||!(data.user.identities||[]).length)throw new Error(L('এই ইমেইলে আগেই আইডি আছে','This email already has an account'));
+    const r=await sb.from('profiles').update({role:'member'}).eq('id',data.user.id).select();
+    if(r.error||!r.data.length)throw new Error(r.error?.message||L('আইডি হয়েছে, কিন্তু Member করা যায়নি','Created, but role was not set'));
+    alert(L('সদস্য আইডি খোলা হয়েছে','Member login created')+(data.session?'':'\n'+L('সদস্যকে ইমেইলে গিয়ে Confirm করতে হবে','The member must confirm by email')));
+    await loadAdminData();render();
+  }catch(err){b.disabled=false;alert(err.message)}
+}
 function vUsers(){
   return msgHtml()+`<div class="card"><h2>${t('totalUsers')}: ${S.users.length}</h2>`+S.users.map(u=>{
     const isAdmin=u.role==='admin';
@@ -543,7 +558,7 @@ function mGo(tab){closeMenu();if(tab==='finance')return openFin();go('app',tab)}
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
   const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['hafez',L('আমাদের হাফেজ','Our Hafez')],['notices',t('notice')],['gallery',t('gallery')],['location',t('location')],['contact',t('contact')]];
-  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['manage',t('manage')],['users',t('users')]);
+  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['manage',t('manage')],['users',L('সদস্য আইডি','Member IDs')]);
   if(p&&p.role!=='public')I.push(['finance',t('finance')],['notifs',t('notifs')]);
   if(p)I.push(['profile',t('profile')]);
   return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
@@ -628,7 +643,7 @@ function vHome(){return msgHtml()+homeTop()+gridHome()}
 function vApp(){
   if(!S.profile&&['notifs','users','profile','manage','mod','admin'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+vUsers();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+memberForm()+vUsers();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
@@ -678,8 +693,8 @@ const tk=n=>'৳ '+toBn(Number(n||0).toLocaleString('en-IN'));
 const MT=['method',['মাধ্যম','Method'],[['cash','নগদ'],['bank','ব্যাংক'],['mobile','মোবাইল ব্যাংকিং'],['other','অন্যান্য']]];
 const RM=['remarks',['মন্তব্য','Remarks'],'text'],AM=['amount',['টাকার পরিমাণ','Amount'],'number',1],DN=['donor_name',['দাতার নাম (খালি রাখা যাবে)','Donor (optional)'],'text'];
 const FIN={
- regular_members:{n:['সদস্য','Members'],d:'registered_on',f:[['full_name',['নাম','Name'],'text',1],['mobile',['মোবাইল','Mobile'],'tel'],['address',['ঠিকানা','Address'],'text'],['monthly_amount',['মাসিক টাকা','Monthly amount'],'number',1],['first_payment_date',['প্রথম জমার তারিখ','First payment date'],'date',1]]},
- contribution_payments:{n:['মাসিক জমা','Monthly deposits'],d:'paid_on',f:[['member_id',['সদস্য','Member'],'member',1],AM,['paid_on',['জমার তারিখ','Paid on'],'date',1],['period_start',['কোন মাসের জমা','For month'],'month',1],MT,RM]},
+ regular_members:{n:['সদস্য','Members'],d:'registered_on',f:[['full_name',['নাম','Name'],'text',1],['mobile',['মোবাইল','Mobile'],'tel'],['address',['ঠিকানা','Address'],'text'],['monthly_amount',['মাসিক টাকা','Monthly amount'],'number',1],['first_payment_date',['প্রথম অনুদানের তারিখ','First donation date'],'date',1]]},
+ contribution_payments:{n:['মাসিক অনুদান','Monthly donations'],d:'paid_on',f:[['member_id',['সদস্য','Member'],'member',1],AM,['paid_on',['অনুদানের তারিখ','Donated on'],'date',1],['period_start',['কোন মাসের অনুদান','For month'],'month',1],MT,RM]},
  extra_donations:{n:['অতিরিক্ত দান','Donations'],d:'donated_on',f:[DN,AM,['donated_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],MT,RM]},
  expenses:{n:['খরচ','Expenses'],d:'expense_date',f:[['title',['খরচের বিবরণ','Title'],'text',1],['category_id',['খাত','Category'],'cat',1],AM,['expense_date',['তারিখ','Date'],'date',1],['memo_number',['মেমো নম্বর','Memo no.'],'text'],MT,RM]},
  zakat_receipts:{n:['যাকাত গ্রহণ','Zakat received'],d:'received_on',f:[DN,AM,['received_on',['তারিখ','Date'],'date',1],MT,RM]},
@@ -733,7 +748,7 @@ async function saveOpening(fund){
 function vFinance(){
   if(!canFin()||!S.fin)return vHome();
   const {k,sum:s,rows}=S.fin,card=(h,a)=>`<div class="card"><h2>${h}</h2>${a.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}</div>`;
-  if(!k)return backB()+card(L('সাধারণ তহবিল','General fund'),[[L('শুরুর ব্যালেন্স','Opening'),s.opening_general],[L('মাসিক জমা','Deposits'),s.regular_collection],[L('দান','Donations'),s.extra_donation],[L('খরচ','Expenses'),s.total_expense],[L('বর্তমান ব্যালেন্স','Balance'),s.balance_general]])
+  if(!k)return backB()+card(L('সাধারণ তহবিল','General fund'),[[L('শুরুর ব্যালেন্স','Opening'),s.opening_general],[L('মাসিক অনুদান','Monthly donations'),s.regular_collection],[L('অতিরিক্ত দান','Other donations'),s.extra_donation],[L('খরচ','Expenses'),s.total_expense],[L('বর্তমান ব্যালেন্স','Balance'),s.balance_general]])
     +card(L('যাকাত তহবিল','Zakat fund'),[[L('শুরুর ব্যালেন্স','Opening'),s.opening_zakat],[L('গ্রহণ','Received'),s.zakat_received],[L('ব্যয়','Spent'),s.zakat_spent],[L('বর্তমান ব্যালেন্স','Balance'),s.balance_zakat]])
     +Object.keys(FIN).map(x=>`<button class="btn" style="margin-top:8px" onclick="openFin('${x}')">${L(...FIN[x].n)}</button>`).join('')
     +(isAdm()?['general','zakat'].map(f=>`<button class="btn sm" onclick="saveOpening('${f}')">${f==='general'?L('সাধারণ','General'):L('যাকাত','Zakat')} ${L('শুরুর ব্যালেন্স বসান','opening balance')}</button>`).join(''):'');
