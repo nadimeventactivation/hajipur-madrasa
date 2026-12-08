@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Hajipur Madrasa">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--em:#065f46;--em2:#047857;--emd:#064e3b;--gold:#c8a24a;--bg:#f4f8f6;--card:#fff;--tx:#10231c;--mut:#5b6f66;--line:#dbe7e1;--red:#b42318}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -83,6 +83,24 @@ footer b{color:var(--em)}
 .drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
 .drawer>div{width:78%;max-width:320px;height:100%;background:#fff;padding:calc(16px + env(safe-area-inset-top)) 12px 16px;overflow:auto}
 .drawer button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 10px;font-family:inherit;font-size:16px;font-weight:600;color:var(--emd);border-bottom:1px solid var(--line);cursor:pointer}
+.htop{position:relative;background:linear-gradient(180deg,#d4efe2,#f4faf7);border-radius:24px;padding:14px 14px 16px;border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
+.htop .dots{background:rgba(255,255,255,.85);color:var(--em)}.msq{position:absolute;right:-6px;top:30px;width:118px;opacity:.85}
+.bism{text-align:center;color:#d4141c;font:700 22px 'Amiri','Traditional Arabic',serif;margin:2px 0 6px;padding-left:36px}
+.hrow{display:flex;align-items:center;gap:12px;margin-top:4px;padding-right:96px}.hrow img{width:84px;height:84px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 3px 10px rgba(6,95,70,.25)}
+.hname{font-size:21px;font-weight:700;color:#1e3a8a;line-height:1.25}
+.loc{display:inline-block;margin-top:10px;background:var(--em);color:#fff;border-radius:99px;padding:6px 16px;font-size:14px;font-weight:600}
+.slider{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--gold);aspect-ratio:16/9;background:linear-gradient(135deg,#0a3b31,#0f7a55);margin:12px 0}
+.slider>img{width:100%;height:100%;object-fit:cover;display:block}.slider .ph{height:100%;display:flex;align-items:center;justify-content:center}.slider .ph img{width:46%;opacity:.95}
+.slider .cap{position:absolute;left:0;bottom:0;right:30%;padding:22px 14px 12px;color:#fff;font-weight:700;font-size:16px;line-height:1.3;background:linear-gradient(90deg,rgba(6,78,59,.92),transparent)}
+.sa{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:24px;color:var(--emd);cursor:pointer}.sa.l{left:8px}.sa.r{right:8px}
+.sd{position:absolute;bottom:8px;right:12px;display:flex;gap:6px}.sd i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.7)}.sd i.on{background:#e3c46d;width:20px;border-radius:6px}
+.gridm span{color:var(--em2)}.gridm{margin:0 0 12px}
+.nb{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;margin:12px 0}
+.nh{background:linear-gradient(135deg,#0a3b31,#0f5c4d);color:#fff;font-weight:700;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.nh button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:99px;padding:4px 12px;font-family:inherit;font-size:13px;cursor:pointer}
+.nc{padding:14px;color:var(--mut)}
+.stt{text-align:center;margin:14px 0 -14px;position:relative;z-index:1}.stt span{display:inline-block;background:linear-gradient(#f3dd8f,#d9b64e);color:#3b2d00;font-weight:700;padding:5px 22px;border-radius:99px;border:1px solid #b8922e}
+.strip{padding-top:12px}.foot{display:block;width:calc(100% + 32px);margin:14px -16px -4px}
 </style>
 </head>
 <body>
@@ -118,7 +136,7 @@ regOk:'রেজিস্ট্রেশন হয়েছে। ইমেই�
 resetSent:'পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।',needEmail:'আগে ইমেইল লিখুন।',
 home:'হোম',notifs:'নোটিফিকেশন',users:'ব্যবহারকারী',profile:'প্রোফাইল',logout:'লগআউট',
 admin:'অ্যাডমিন',member:'সদস্য',public:'সাধারণ',active:'সক্রিয়',inactive:'নিষ্ক্রিয়',
-hello:'আসসালামু আলাইকুম',mInfo:'মাদ্রাসা পরিচিতি',teachers:'শিক্ষক প্রোফাইল',students:'শিক্ষার্থী প্রোফাইল',notice:'নোটিশ বোর্ড',gallery:'ছবি ও ভিডিও গ্যালারি',location:'আমাদের অবস্থান',contact:'যোগাযোগ',menu:'মেনু',finance:'আর্থিক সারাংশ',history:'প্রতিষ্ঠার ইতিহাস',mission:'প্রতিষ্ঠার উদ্দেশ্য',edu:'শিক্ষা কার্যক্রম',comingSoon:'এই অংশ শীঘ্রই আসছে।',totalStudents:'মোট শিক্ষার্থী',teachersN:'শিক্ষক',
+hello:'আসসালামু আলাইকুম',mInfo:'মাদ্রাসা পরিচিতি',teachers:'শিক্ষক প্রোফাইল',students:'শিক্ষার্থী প্রোফাইল',notice:'নোটিশ বোর্ড',gallery:'ছবি ও ভিডিও গ্যালারি',location:'আমাদের অবস্থান',contact:'যোগাযোগ',menu:'মেনু',finance:'আর্থিক সারাংশ',history:'প্রতিষ্ঠার ইতিহাস',mission:'প্রতিষ্ঠার উদ্দেশ্য',edu:'শিক্ষা কার্যক্রম',comingSoon:'এই অংশ শীঘ্রই আসছে।',totalStudents:'মোট ছাত্র-ছাত্রী',slogan:'জ্ঞান হোক আলো, আখিরাত হোক সফল।',latestNotice:'সর্বশেষ নোটিশ',seeAll:'সব দেখুন',noNotice:'এখনো কোনো নোটিশ নেই।',info3:'মাদ্রাসার সার্বিক তথ্য',orphansN:'এতিম শিক্ষার্থী',settings:'সেটিংস',teachersN:'শিক্ষক',
 collection:'মোট নিয়মিত জমা',donation:'মোট অতিরিক্ত দান',expense:'মোট খরচ',balance:'বর্তমান ব্যালেন্স',
 soon:'শীঘ্রই (Phase 2)',members:'সদস্য',publicUsers:'সাধারণ আইডি',totalUsers:'মোট ব্যবহারকারী',
 infoTitle:'মাদ্রাসার তথ্য',est:'প্রতিষ্ঠিত',phone:'ফোন',contactEmail:'ইমেইল',address:'ঠিকানা',
@@ -144,7 +162,7 @@ regOk:'Registered. If asked to verify your email, check your inbox, then log in.
 resetSent:'Password reset link has been emailed.',needEmail:'Enter your email first.',
 home:'Home',notifs:'Notifications',users:'Users',profile:'Profile',logout:'Logout',
 admin:'Admin',member:'Member',public:'General',active:'Active',inactive:'Inactive',
-hello:'Assalamu Alaikum',mInfo:'About Madrasa',teachers:'Teacher Profiles',students:'Student Profiles',notice:'Notice Board',gallery:'Photo & Video Gallery',location:'Our Location',contact:'Contact',menu:'Menu',finance:'Financial Summary',history:'History',mission:'Our Purpose',edu:'Education',comingSoon:'This section is coming soon.',totalStudents:'Total Students',teachersN:'Teachers',
+hello:'Assalamu Alaikum',mInfo:'About Madrasa',teachers:'Teacher Profiles',students:'Student Profiles',notice:'Notice Board',gallery:'Photo & Video Gallery',location:'Our Location',contact:'Contact',menu:'Menu',finance:'Financial Summary',history:'History',mission:'Our Purpose',edu:'Education',comingSoon:'This section is coming soon.',totalStudents:'Total Students',slogan:'Let knowledge be light, the Hereafter a success.',latestNotice:'Latest Notice',seeAll:'See all',noNotice:'No notices yet.',info3:'Madrasa at a Glance',orphansN:'Orphan Students',settings:'Settings',teachersN:'Teachers',
 collection:'Total Regular Collection',donation:'Total Extra Donation',expense:'Total Expense',balance:'Current Balance',
 soon:'Coming soon (Phase 2)',members:'Members',publicUsers:'General IDs',totalUsers:'Total users',
 infoTitle:'Madrasa Information',est:'Established',phone:'Phone',contactEmail:'Email',address:'Address',
@@ -362,7 +380,7 @@ function infoCard(){
 }
 function vHome(){
   const p=S.profile;
-  let body=`<div class="hero"><button class="dots" onclick="openMenu()">⋮</button><img src="/cover.jpg" alt=""><div class="gt"><div class="g1">${t('hello')},<br><span>${esc(p.role==='admin'?mName():(p.full_name||''))}</span></div><div class="clock"><b id="clk">--:--</b><small id="dt"></small></div></div></div>`;
+  let body=p.role==='admin'?`<div class="hero"><button class="dots" onclick="openMenu()">⋮</button><img src="/cover.jpg" alt=""><div class="gt"><div class="g1">${t('hello')},<br><span>${esc(p.role==='admin'?mName():(p.full_name||''))}</span></div><div class="clock"><b id="clk">--:--</b><small id="dt"></small></div></div></div>`:homeTop();
   if(p.role==='admin'){
     const mem=S.users.filter(u=>u.role==='member').length,pub=S.users.filter(u=>u.role==='public').length;
     body+=`<div class="grid">
@@ -419,9 +437,29 @@ async function doNewPw(e){
   if(error){msg('err',error.message);render();return}
   history.replaceState(null,'',location.pathname);msg('ok',t('saved'));await afterBoot();
 }
+const IC={mosque:'<path d="M3 21V12h4v9M17 21V12h4v9M7 21v-6a5 5 0 0 1 10 0v6M12 7V3"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14c3 0 6 2 6 5"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',bell:'<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-3 5 4"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const slides=()=>{const a=M().slides;return Array.isArray(a)&&a.length?a:null};
+function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;render()}
+setInterval(()=>{if(S.view==='app'&&S.tab==='home'&&slides()&&!S.menu&&S.profile&&S.profile.role!=='admin')slideBy(1)},5000);
+function homeTop(){
+  return `<div class="htop"><button class="dots" onclick="openMenu()">⋯</button>
+  <svg class="msq" viewBox="0 0 120 110"><g fill="#16a06b"><path d="M30 105V70a28 28 0 0 1 56 0v35z"/><rect x="56" y="26" width="3" height="14"/><circle cx="57.5" cy="23" r="3"/><rect x="92" y="40" width="10" height="65"/><path d="M92 40l5-14 5 14z"/><rect x="10" y="62" width="9" height="43"/><path d="M10 62l4.5-12L19 62z"/></g></svg>
+  <div class="bism">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+  <div class="hrow"><img src="/logo.png" alt=""><div class="hname">${esc(mName())}</div></div>
+  <div class="loc">📍 ${esc(S.lang==='bn'?TR.bn.addr:TR.en.addr)}</div></div>`;
+}
+function sliderHtml(){
+  const sl=slides(),n=sl?sl.length:1,i=(S.slide||0)%n,cap=sl?(sl[i].caption||''):t('slogan');
+  return `<div class="slider">${sl?`<img src="${esc(sl[i].url)}" alt="">`:`<div class="ph"><img src="/logo.png" alt=""></div>`}<div class="cap">${esc(cap)}</div>${n>1?`<button class="sa l" onclick="slideBy(-1)">‹</button><button class="sa r" onclick="slideBy(1)">›</button>`:''}<div class="sd">${Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>`;
+}
 function gridHome(){
-  const m=M(),c=[['info','🕌',t('mInfo')],['teachers','👥',t('teachers')],['soon','🎓',t('students')],['soon','🔔',t('notice')],['soon','🖼️',t('gallery')],['soon','📍',t('location')],['contact','📞',t('contact')]];
-  return `<div class="gridm">${c.map(x=>`<button onclick="go('app','${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('')}</div><div class="strip"><div><b>${m.students||45}</b><small>${t('totalStudents')}</small></div><div><b>${(m.teachers||[]).length||4}</b><small>${t('teachersN')}</small></div></div>`;
+  const m=M(),c=[['info','mosque',t('mInfo')],['teachers','people',t('teachers')],['soon','cap',t('students')],['soon','bell',t('notice')],['soon','image',t('gallery')],['soon','pin',t('location')],['contact','phone',t('contact')],['profile','gear',t('settings')]];
+  const st=[[m.students||45,t('totalStudents')],[(m.teachers||[]).length||4,t('teachersN')]];if(m.orphans)st.push([m.orphans,t('orphansN')]);
+  return sliderHtml()+`<div class="gridm">${c.map(x=>`<button onclick="go('app','${x[0]}')"><span>${ico(x[1])}</span>${x[2]}</button>`).join('')}</div>
+  <div class="nb"><div class="nh"><span>📢 ${t('latestNotice')}</span><button onclick="go('app','soon')">${t('seeAll')} →</button></div><div class="nc">${t('noNotice')}</div></div>
+  <div class="stt"><span>${t('info3')}</span></div><div class="strip">${st.map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div>
+  <svg class="foot" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0 38Q100 4 200 30T400 18V90H0z" fill="#0b6b4d"/><path d="M0 52Q120 22 220 46T400 36V90H0z" fill="#065f46"/><g fill="#27b07a"><path d="M175 90V58a25 25 0 0 1 50 0v32z"/><rect x="199" y="22" width="2.5" height="12"/><path d="M110 90V68a14 14 0 0 1 28 0v22zM262 90V68a14 14 0 0 1 28 0v22z"/><rect x="60" y="52" width="8" height="38"/><rect x="332" y="52" width="8" height="38"/></g><path d="M0 60Q200 20 400 56" stroke="#d9b64e" stroke-width="2" fill="none"/></svg>`;
 }
 const backB=()=>`<button class="link" onclick="go('app','home')">← ${t('home')}</button>`;
 function vInfo(){const m=M();
