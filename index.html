@@ -101,6 +101,13 @@ footer b{color:var(--em)}
 .nc{padding:14px;color:var(--mut)}
 .stt{text-align:center;margin:14px 0 -14px;position:relative;z-index:1}.stt span{display:inline-block;background:linear-gradient(#f3dd8f,#d9b64e);color:#3b2d00;font-weight:700;padding:5px 22px;border-radius:99px;border:1px solid #b8922e}
 .strip{padding-top:12px}.foot{display:block;width:calc(100% + 32px);margin:14px -16px -4px}
+.fa{margin-top:18px}.fa svg{display:block;width:100%;height:72px}
+.fa footer{background:#065f46;color:#e8f3ee;padding:6px 8px 22px}.fa footer b{color:#e3c46d}
+html,body{background:linear-gradient(180deg,#dff3e8 0%,#f6fbf8 38%,#e9f6ef 100%) fixed}
+.card,.stat,.nb{border-radius:22px;border:1px solid #cfe6da;box-shadow:0 4px 14px rgba(6,95,70,.08)}
+.btn{background:linear-gradient(135deg,#0a6b4f,#08523d);border-bottom:3px solid var(--gold)}
+.btn.ghost{background:#fff;border:1.5px solid var(--em);color:var(--em)}.btn.red{background:var(--red)}.btn.gold{background:var(--gold)}
+.top .dots{box-shadow:none;width:38px;height:38px}
 </style>
 </head>
 <body>
@@ -136,7 +143,7 @@ regOk:'রেজিস্ট্রেশন হয়েছে। ইমেই�
 resetSent:'পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।',needEmail:'আগে ইমেইল লিখুন।',
 home:'হোম',notifs:'নোটিফিকেশন',users:'ব্যবহারকারী',profile:'প্রোফাইল',logout:'লগআউট',
 admin:'অ্যাডমিন',member:'সদস্য',public:'সাধারণ',active:'সক্রিয়',inactive:'নিষ্ক্রিয়',
-hello:'আসসালামু আলাইকুম',mInfo:'মাদ্রাসা পরিচিতি',teachers:'শিক্ষক প্রোফাইল',students:'শিক্ষার্থী প্রোফাইল',notice:'নোটিশ বোর্ড',gallery:'ছবি ও ভিডিও গ্যালারি',location:'আমাদের অবস্থান',contact:'যোগাযোগ',menu:'মেনু',finance:'আর্থিক সারাংশ',history:'প্রতিষ্ঠার ইতিহাস',mission:'প্রতিষ্ঠার উদ্দেশ্য',edu:'শিক্ষা কার্যক্রম',comingSoon:'এই অংশ শীঘ্রই আসছে।',totalStudents:'মোট ছাত্র-ছাত্রী',slogan:'জ্ঞান হোক আলো, আখিরাত হোক সফল।',latestNotice:'সর্বশেষ নোটিশ',seeAll:'সব দেখুন',noNotice:'এখনো কোনো নোটিশ নেই।',info3:'মাদ্রাসার সার্বিক তথ্য',orphansN:'এতিম শিক্ষার্থী',settings:'সেটিংস',teachersN:'শিক্ষক',
+hello:'আসসালামু আলাইকুম',manage:'ব্যবস্থাপনা',mInfo:'মাদ্রাসা পরিচিতি',teachers:'শিক্ষক প্রোফাইল',students:'শিক্ষার্থী প্রোফাইল',notice:'নোটিশ বোর্ড',gallery:'ছবি ও ভিডিও গ্যালারি',location:'আমাদের অবস্থান',contact:'যোগাযোগ',menu:'মেনু',finance:'আর্থিক সারাংশ',history:'প্রতিষ্ঠার ইতিহাস',mission:'প্রতিষ্ঠার উদ্দেশ্য',edu:'শিক্ষা কার্যক্রম',comingSoon:'এই অংশ শীঘ্রই আসছে।',totalStudents:'মোট ছাত্র-ছাত্রী',slogan:'জ্ঞান হোক আলো, আখিরাত হোক সফল।',latestNotice:'সর্বশেষ নোটিশ',seeAll:'সব দেখুন',noNotice:'এখনো কোনো নোটিশ নেই।',info3:'মাদ্রাসার সার্বিক তথ্য',orphansN:'এতিম শিক্ষার্থী',settings:'সেটিংস',teachersN:'শিক্ষক',
 collection:'মোট নিয়মিত জমা',donation:'মোট অতিরিক্ত দান',expense:'মোট খরচ',balance:'বর্তমান ব্যালেন্স',
 soon:'শীঘ্রই (Phase 2)',members:'সদস্য',publicUsers:'সাধারণ আইডি',totalUsers:'মোট ব্যবহারকারী',
 infoTitle:'মাদ্রাসার তথ্য',est:'প্রতিষ্ঠিত',phone:'ফোন',contactEmail:'ইমেইল',address:'ঠিকানা',
@@ -162,7 +169,7 @@ regOk:'Registered. If asked to verify your email, check your inbox, then log in.
 resetSent:'Password reset link has been emailed.',needEmail:'Enter your email first.',
 home:'Home',notifs:'Notifications',users:'Users',profile:'Profile',logout:'Logout',
 admin:'Admin',member:'Member',public:'General',active:'Active',inactive:'Inactive',
-hello:'Assalamu Alaikum',mInfo:'About Madrasa',teachers:'Teacher Profiles',students:'Student Profiles',notice:'Notice Board',gallery:'Photo & Video Gallery',location:'Our Location',contact:'Contact',menu:'Menu',finance:'Financial Summary',history:'History',mission:'Our Purpose',edu:'Education',comingSoon:'This section is coming soon.',totalStudents:'Total Students',slogan:'Let knowledge be light, the Hereafter a success.',latestNotice:'Latest Notice',seeAll:'See all',noNotice:'No notices yet.',info3:'Madrasa at a Glance',orphansN:'Orphan Students',settings:'Settings',teachersN:'Teachers',
+hello:'Assalamu Alaikum',manage:'Manage',mInfo:'About Madrasa',teachers:'Teacher Profiles',students:'Student Profiles',notice:'Notice Board',gallery:'Photo & Video Gallery',location:'Our Location',contact:'Contact',menu:'Menu',finance:'Financial Summary',history:'History',mission:'Our Purpose',edu:'Education',comingSoon:'This section is coming soon.',totalStudents:'Total Students',slogan:'Let knowledge be light, the Hereafter a success.',latestNotice:'Latest Notice',seeAll:'See all',noNotice:'No notices yet.',info3:'Madrasa at a Glance',orphansN:'Orphan Students',settings:'Settings',teachersN:'Teachers',
 collection:'Total Regular Collection',donation:'Total Extra Donation',expense:'Total Expense',balance:'Current Balance',
 soon:'Coming soon (Phase 2)',members:'Members',publicUsers:'General IDs',totalUsers:'Total users',
 infoTitle:'Madrasa Information',est:'Established',phone:'Phone',contactEmail:'Email',address:'Address',
@@ -190,10 +197,10 @@ window.addEventListener('appinstalled',()=>{localStorage.setItem('installChoice'
 
 /* ---------- helpers ---------- */
 function setLang(l){S.lang=l;localStorage.setItem('lang',l);document.documentElement.lang=l;if(S.profile&&S.session){sb.from('profiles').update({language:l}).eq('id',S.session.user.id).then(()=>{});}render()}
-function go(v,tab,keep){S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;render();window.scrollTo(0,0)}
+function go(v,tab,keep){S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;render();window.scrollTo(0,0);if(v==='app'&&MOD[S.tab])loadMod(S.tab).then(render)}
 function msg(type,text){S.msg={type,text}}
 function msgHtml(){return S.msg?`<div class="msg ${S.msg.type}">${esc(S.msg.text)}</div>`:''}
-function footer(){return `<footer>${t('credit')}<br><b>Md Nadim Haider</b></footer>`}
+function footer(){return `<div class="fa"><svg class="fart" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0 38Q100 4 200 30T400 18V90H0z" fill="#0b6b4d"/><path d="M0 52Q120 22 220 46T400 36V90H0z" fill="#065f46"/><g fill="#27b07a"><path d="M175 90V58a25 25 0 0 1 50 0v32z"/><rect x="199" y="22" width="2.5" height="12"/><path d="M110 90V68a14 14 0 0 1 28 0v22zM262 90V68a14 14 0 0 1 28 0v22z"/><rect x="60" y="52" width="8" height="38"/><rect x="332" y="52" width="8" height="38"/></g><path d="M0 60Q200 20 400 56" stroke="#d9b64e" stroke-width="2" fill="none"/></svg><footer>${t('credit')}<br><b>Md Nadim Haider</b></footer></div>`}
 function langBar(){return `<div class="lang"><button class="${S.lang==='bn'?'on':''}" onclick="setLang('bn')">বাংলা</button><button class="${S.lang==='en'?'on':''}" onclick="setLang('en')">English</button></div>`}
 function M(){return S.settings||{}}
 function mName(){return S.lang==='bn'?(M().name_bn||TR.bn.name):(M().name_en||TR.en.name)}
@@ -243,7 +250,7 @@ async function afterBoot(){
   }
   if(S.session&&S.profile){
     if(S.profile.status==='inactive'){await sb.auth.signOut();S.session=null;S.profile=null;msg('err',t('inactiveMsg'));go('login',null,true);return}
-    await Promise.all([loadNotifs(),loadAdminData()]);
+    await Promise.all([loadNotifs(),loadAdminData(),loadHome()]);
     go('app','home');
   }else go('login');
 }
@@ -359,12 +366,13 @@ function vAuth(mode){
 }
 function topBar(){
   const p=S.profile;
-  return `<div class="top"><div class="in"><img src="/logo.png" alt=""><b>${esc(mName())}</b>${p.role==='admin'?'':`<span class="pill gold">${t(p.role)}</span>`}</div></div>`;
+  return `<div class="top"><div class="in"><button class="dots" style="position:static;flex:none" onclick="openMenu()">⋯</button><img src="/logo.png" alt=""><b>${esc(mName())}</b>${p.role==='admin'?'':`<span class="pill gold">${t(p.role)}</span>`}</div></div>`;
 }
-function navBar(){
+function navBar(){return '';}
+function navBarOld(){
   const p=S.profile;const items=[['home','🏠',t('home')]];
   if(p.role!=='public')items.push(['notifs','🔔',t('notifs')]);
-  if(p.role==='admin')items.push(['users','👥',t('users')]);
+  if(p.role==='admin'){items.push(['manage','🗂️',t('manage')]);items.push(['users','👥',t('users')])}
   items.push(['profile','👤',t('profile')]);
   const u=unread();
   return `<nav>${items.map(i=>`<button class="${S.tab===i[0]?'on':''}" onclick="go('app','${i[0]}')"><span>${i[1]}</span>${i[2]}${i[0]==='notifs'&&u?`<em class="badge">${u}</em>`:''}</button>`).join('')}</nav>`;
@@ -378,7 +386,7 @@ function infoCard(){
   ${m.email?`<div class="row"><span>${t('contactEmail')}</span><b>${esc(m.email)}</b></div>`:''}
   </div>`;
 }
-function vHome(){
+function vAdminDash(){
   const p=S.profile;
   let body=p.role==='admin'?`<div class="hero"><button class="dots" onclick="openMenu()">⋮</button><img src="/cover.jpg" alt=""><div class="gt"><div class="g1">${t('hello')},<br><span>${esc(p.role==='admin'?mName():(p.full_name||''))}</span></div><div class="clock"><b id="clk">--:--</b><small id="dt"></small></div></div></div>`:homeTop();
   if(p.role==='admin'){
@@ -396,7 +404,7 @@ function vHome(){
       <label>${t('sendBody')}</label><textarea id="ab" rows="3" maxlength="1000"></textarea>
       <button class="btn" type="submit">${t('send')}</button></form>`;
   }else{body+=gridHome();}
-  return msgHtml()+body+(p.role==='admin'?infoCard():'');
+  return backB()+msgHtml()+body;
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
@@ -437,9 +445,9 @@ async function doNewPw(e){
   if(error){msg('err',error.message);render();return}
   history.replaceState(null,'',location.pathname);msg('ok',t('saved'));await afterBoot();
 }
-const IC={mosque:'<path d="M3 21V12h4v9M17 21V12h4v9M7 21v-6a5 5 0 0 1 10 0v6M12 7V3"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14c3 0 6 2 6 5"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',bell:'<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-3 5 4"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const IC={mosque:'<path d="M3 21V12h4v9M17 21V12h4v9M7 21v-6a5 5 0 0 1 10 0v6M12 7V3"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14c3 0 6 2 6 5"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',bell:'<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-3 5 4"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-const slides=()=>{const a=M().slides;return Array.isArray(a)&&a.length?a:null};
+const slides=()=>S.slides&&S.slides.length?S.slides:null;
 function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;render()}
 setInterval(()=>{if(S.view==='app'&&S.tab==='home'&&slides()&&!S.menu&&S.profile&&S.profile.role!=='admin')slideBy(1)},5000);
 function homeTop(){
@@ -454,16 +462,19 @@ function sliderHtml(){
   return `<div class="slider">${sl?`<img src="${esc(sl[i].url)}" alt="">`:`<div class="ph"><img src="/logo.png" alt=""></div>`}<div class="cap">${esc(cap)}</div>${n>1?`<button class="sa l" onclick="slideBy(-1)">‹</button><button class="sa r" onclick="slideBy(1)">›</button>`:''}<div class="sd">${Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>`;
 }
 function gridHome(){
-  const m=M(),c=[['info','mosque',t('mInfo')],['teachers','people',t('teachers')],['soon','cap',t('students')],['soon','bell',t('notice')],['soon','image',t('gallery')],['soon','pin',t('location')],['contact','phone',t('contact')],['profile','gear',t('settings')]];
+  const m=M(),c=[['teachers','people',t('teachers')],['students','cap',t('students')],['notices','bell',t('notice')],['gallery','image',t('gallery')],['soon','pin',t('location')],['contact','phone',t('contact')],['profile','gear',t('settings')]];
+  if(S.profile&&S.profile.role==='admin'){c.push(['admin','grid',L('ড্যাশবোর্ড','Dashboard')],['manage','pen',t('manage')],['users','people',t('users')])}
   const st=[[m.students||45,t('totalStudents')],[(m.teachers||[]).length||4,t('teachersN')]];if(m.orphans)st.push([m.orphans,t('orphansN')]);
   return sliderHtml()+`<div class="gridm">${c.map(x=>`<button onclick="go('app','${x[0]}')"><span>${ico(x[1])}</span>${x[2]}</button>`).join('')}</div>
-  <div class="nb"><div class="nh"><span>📢 ${t('latestNotice')}</span><button onclick="go('app','soon')">${t('seeAll')} →</button></div><div class="nc">${t('noNotice')}</div></div>
+  <div class="nb"><div class="nh"><span>📢 ${t('latestNotice')}</span><button onclick="go('app','notices')">${t('seeAll')} →</button></div><div class="nc" onclick="go('app','notices')">${S.latest?`<b style="color:var(--tx)">${esc(S.latest.title)}</b><br><small>${esc(S.latest.published_on)}</small>`:t('noNotice')}</div></div>
+  ${aboutCards()}
   <div class="stt"><span>${t('info3')}</span></div><div class="strip">${st.map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div>
-  <svg class="foot" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0 38Q100 4 200 30T400 18V90H0z" fill="#0b6b4d"/><path d="M0 52Q120 22 220 46T400 36V90H0z" fill="#065f46"/><g fill="#27b07a"><path d="M175 90V58a25 25 0 0 1 50 0v32z"/><rect x="199" y="22" width="2.5" height="12"/><path d="M110 90V68a14 14 0 0 1 28 0v22zM262 90V68a14 14 0 0 1 28 0v22z"/><rect x="60" y="52" width="8" height="38"/><rect x="332" y="52" width="8" height="38"/></g><path d="M0 60Q200 20 400 56" stroke="#d9b64e" stroke-width="2" fill="none"/></svg>`;
+  `;
 }
 const backB=()=>`<button class="link" onclick="go('app','home')">← ${t('home')}</button>`;
-function vInfo(){const m=M();
-  return backB()+`<div class="card"><h2>${t('mInfo')}</h2><p style="margin:0"><b>${esc(mName())}</b><br>${t('est')}: ${esc(m.established||'2021-03-01')}</p></div>`+
+function vInfo(){return backB()+aboutCards()}
+function aboutCards(){const m=M();
+  return `<div class="card"><h2>${t('mInfo')}</h2><p style="margin:0"><b>${esc(mName())}</b><br>${t('est')}: ${esc(m.established||'2021-03-01')}</p></div>`+
   (m.history?`<div class="card"><h2>${t('history')}</h2><p style="margin:0">${esc(m.history)}</p></div>`:'')+
   ((m.mission||[]).length?`<div class="card"><h2>${t('mission')}</h2><ul class="steps">${m.mission.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
   (m.education?`<div class="card"><h2>${t('edu')}</h2><p style="margin:0">${esc(m.education)}</p></div>`:'')+infoCard();}
@@ -474,14 +485,79 @@ function vSoon(){return backB()+`<div class="card center">${t('comingSoon')}</di
 function openMenu(){S.menu=true;render()}
 function mGo(tab){S.menu=false;go('app',tab)}
 function drawer(){
-  if(!S.menu)return '';const p=S.profile,L=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['soon',t('students')],['soon',t('notice')],['soon',t('gallery')],['soon',t('location')],['contact',t('contact')]];
+  if(!S.menu)return '';const p=S.profile,L=[['home',t('home')],['teachers',t('teachers')],['students',t('students')],['notices',t('notice')],['gallery',t('gallery')],['soon',t('location')],['contact',t('contact')]];
   if(p.role!=='public'){L.push(['soon',t('finance')],['notifs',t('notifs')])}
+  if(p.role==='admin')L.push(['admin',S.lang==='bn'?'ড্যাশবোর্ড':'Dashboard'],['manage',t('manage')],['users',t('users')]);
   L.push(['profile',t('profile')]);
   return `<div class="drawer" onclick="S.menu=false;render()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${L.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}<button style="color:var(--red)" onclick="S.menu=false;doLogout()">${t('logout')}</button></div></div>`;
 }
+
+/* ---------- Package 1: teachers / students / notices / gallery ---------- */
+S.data={};S.files={};S.edit=null;S.mod=null;
+const L=(a,b)=>S.lang==='bn'?a:b;
+const MOD={
+teachers:{tbl:'teacher_profiles',lab:['শিক্ষক প্রোফাইল','Teacher Profiles'],ord:'sort_order',
+ v:r=>({t:r.full_name,s:r.designation,b:[r.qualification,r.experience,r.bio].filter(Boolean).join(' · '),i:r.photo_url}),
+ F:[['full_name',['নাম','Name'],'text',1],['designation',['পদবি','Designation'],'text'],['qualification',['শিক্ষাগত যোগ্যতা','Qualification'],'text'],['experience',['অভিজ্ঞতা','Experience'],'text'],['joined_on',['যোগদানের তারিখ','Joined on'],'date'],['bio',['সংক্ষিপ্ত পরিচিতি','Short bio'],'area'],['photo_url',['ছবি','Photo'],'img']]},
+students:{tbl:'student_profiles',lab:['শিক্ষার্থী প্রোফাইল','Student Profiles'],ord:'full_name',
+ v:r=>({t:r.full_name,s:[r.class_name,r.father_name?L('পিতা: ','Father: ')+r.father_name:''].filter(Boolean).join(' · '),b:[r.age?L('বয়স ','Age ')+r.age:'',r.bio,r.other_info].filter(Boolean).join(' · '),i:(r.show_photo||S.profile?.role==='admin')?r.photo_url:null}),
+ F:[['full_name',['নাম','Name'],'text',1],['father_name',['পিতার নাম','Father\'s name'],'text'],['class_name',['শ্রেণি/বিভাগ','Class'],'text'],['age',['বয়স','Age'],'number'],['admitted_on',['ভর্তির তারিখ','Admission date'],'date'],['bio',['সংক্ষিপ্ত পরিচিতি','Short bio'],'area'],['other_info',['অন্যান্য তথ্য','Other info'],'area'],['is_orphan',['এতিম','Orphan'],'bool'],['show_photo',['ছবি প্রকাশের অনুমতি আছে','Photo may be shown'],'bool'],['photo_url',['ছবি','Photo'],'img']]},
+notices:{tbl:'notices',lab:['নোটিশ বোর্ড','Notice Board'],ord:'published_on',desc:1,
+ v:r=>({t:r.title,s:r.published_on,b:r.body}),
+ F:[['title',['শিরোনাম','Title'],'text',1],['published_on',['প্রকাশের তারিখ','Date'],'date'],['body',['বিস্তারিত','Details'],'area']]},
+gallery:{tbl:'gallery_items',lab:['ছবি ও ভিডিও গ্যালারি','Gallery'],ord:'created_at',desc:1,big:1,
+ v:r=>({t:r.title||r.activity,s:[r.activity,r.item_year].filter(Boolean).join(' · '),b:r.caption,i:r.url}),
+ F:[['url',['ছবি','Photo'],'img',1],['title',['শিরোনাম','Title'],'text'],['activity',['কার্যক্রম','Activity'],'text'],['caption',['ক্যাপশন','Caption'],'text'],['item_year',['সাল','Year'],'number'],['is_slide',['হোম স্লাইডারে দেখাবে','Show in home slider'],'bool'],['is_featured',['বিশেষ','Featured'],'bool']]}
+};
+async function loadMod(k){const m=MOD[k];const {data}=await sb.from(m.tbl).select('*').order(m.ord,{ascending:!m.desc});S.data[k]=data||[]}
+async function loadHome(){
+  const [a,b]=await Promise.all([sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('sort_order').limit(8),sb.from('notices').select('id,title,published_on').eq('is_active',true).order('published_on',{ascending:false}).limit(1)]);
+  S.slides=a.data||[];S.latest=(b.data||[])[0]||null;
+}
+function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
+async function upImg(f,folder){const b=await shrink(f),p=`${folder}/${Date.now()}.jpg`;const r=await sb.storage.from('public-media').upload(p,b,{contentType:'image/jpeg'});if(r.error)throw r.error;return sb.storage.from('public-media').getPublicUrl(p).data.publicUrl}
+function card(m,r){const v=m.v(r);return `<div class="card" style="${r.is_active===false?'opacity:.55':''}">${m.big&&v.i?`<img src="${esc(v.i)}" style="width:100%;border-radius:12px;margin-bottom:8px;display:block">`:''}<div style="display:flex;gap:12px;align-items:flex-start">${!m.big&&v.i?`<img src="${esc(v.i)}" style="width:84px;height:84px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);flex:none">`:''}<div style="min-width:0"><b>${esc(v.t||'')}</b>${v.s?`<div style="color:var(--mut);font-size:14px">${esc(v.s)}</div>`:''}${v.b?`<p style="margin:6px 0 0;font-size:15px">${esc(v.b)}</p>`:''}</div></div></div>`}
+function vRead(k){
+  const m=MOD[k],rows=(S.data[k]||[]).filter(r=>r.is_active!==false);
+  let h=backB()+`<h2>${L(...m.lab)}</h2>`;
+  if(k==='teachers'&&!rows.length&&(M().teachers||[]).length)return h+`<div class="card">${M().teachers.map(x=>`<div class="row"><b>${esc(x.name)}</b><span class="pill">${esc(x.role)}</span></div>`).join('')}</div>`;
+  return h+(rows.length?rows.map(r=>card(m,r)).join(''):`<div class="card center">${L('এখনো কিছু যোগ হয়নি।','Nothing added yet.')}</div>`);
+}
+function vManage(){return `<h2>${t('manage')}</h2>`+msgHtml()+Object.keys(MOD).map(k=>`<button class="btn ghost" onclick="openMod('${k}')">${L(...MOD[k].lab)}</button>`).join('')}
+function openMod(k){S.mod=k;S.edit=null;S.files={};loadMod(k).then(()=>go('app','mod'))}
+function addNew(){S.files={};S.edit=S.mod==='notices'?{published_on:new Date().toISOString().slice(0,10)}:{};render()}
+function editRow(id){S.files={};S.edit={...S.data[S.mod].find(r=>r.id===id)};render()}
+async function toggleRow(id,v){await sb.from(MOD[S.mod].tbl).update({is_active:v}).eq('id',id);await loadMod(S.mod);await loadHome();render()}
+async function delRow(id){if(!confirm(L('মুছে ফেলবেন?','Delete this?')))return;const {error}=await sb.from(MOD[S.mod].tbl).delete().eq('id',id);if(error)msg('err',error.message);await loadMod(S.mod);await loadHome();render()}
+function fld(f){const [k,lb,ty,rq]=f,v=S.edit[k],lab=`<label>${L(...lb)}</label>`;
+  if(ty==='area')return lab+`<textarea id="f_${k}" rows="3">${esc(v??'')}</textarea>`;
+  if(ty==='bool')return `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f_${k}" style="width:auto" ${v?'checked':''}> ${L(...lb)}</label>`;
+  if(ty==='img')return lab+(v?`<img src="${esc(v)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-bottom:6px">`:'')+`<input type="file" accept="image/*" onchange="S.files['${k}']=this.files[0]">`;
+  return lab+`<input id="f_${k}" type="${ty==='number'?'number':ty==='date'?'date':'text'}" value="${esc(v??'')}" ${rq&&ty!=='img'?'required':''}>`}
+async function saveMod(e){
+  e.preventDefault();const m=MOD[S.mod],row={};
+  try{
+    for(const f of m.F){const k=f[0],ty=f[2];
+      if(ty==='img'){if(S.files[k])row[k]=await upImg(S.files[k],'media/'+m.tbl);else if(S.edit[k])row[k]=S.edit[k];if(f[3]&&!row[k])throw new Error(L('ছবি দিন','Add a photo'));continue}
+      const el=$('f_'+k);if(ty==='bool')row[k]=el.checked;else if(ty==='number')row[k]=el.value===''?null:Number(el.value);else row[k]=el.value.trim()||null}
+    const q=S.edit.id?sb.from(m.tbl).update(row).eq('id',S.edit.id):sb.from(m.tbl).insert({...row,created_by:S.session.user.id});
+    const {error}=await q;if(error)throw error;
+    await sb.from('activity_logs').insert({user_id:S.session.user.id,action:(S.edit.id?'updated ':'created ')+m.tbl,related_table:m.tbl,related_id:S.edit.id||null,description:row.full_name||row.title||''});
+    S.edit=null;S.files={};await loadMod(S.mod);await loadHome();msg('ok',t('saved'));
+  }catch(err){msg('err',err.message||String(err))}
+  render();
+}
+function vMod(){
+  const m=MOD[S.mod];
+  let h=`<button class="link" onclick="go('app','manage')">← ${t('manage')}</button><h2>${L(...m.lab)}</h2>`+msgHtml();
+  if(S.edit)return h+`<form class="card" onsubmit="saveMod(event)">${m.F.map(fld).join('')}<button class="btn" type="submit">${t('save')}</button><button class="btn ghost" type="button" onclick="S.edit=null;render()">${L('বাতিল','Cancel')}</button></form>`;
+  h+=`<button class="btn" onclick="addNew()">＋ ${L('নতুন যোগ করুন','Add new')}</button>`;
+  return h+(S.data[S.mod]||[]).map(r=>card(m,r)+`<div style="margin:-6px 0 10px"><button class="btn sm" onclick="editRow('${r.id}')">${L('সম্পাদনা','Edit')}</button><button class="btn ghost sm" onclick="toggleRow('${r.id}',${r.is_active===false})">${r.is_active===false?t('activate'):t('deactivate')}</button><button class="btn red sm" onclick="delRow('${r.id}')">${L('মুছুন','Delete')}</button></div>`).join('');
+}
+function vHome(){return msgHtml()+homeTop()+gridHome()}
 function vApp(){
   let c='';
-  if(S.tab==='notifs')c=vNotifs();else if(S.tab==='users')c=vUsers();else if(S.tab==='profile')c=vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='teachers')c=vTeachers();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+vUsers();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
