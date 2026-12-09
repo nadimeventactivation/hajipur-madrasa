@@ -705,7 +705,7 @@ function drawer(){
   if(!S.menu)return '';const p=S.profile;
   const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['hafez',L('আমাদের হাফেজ','Our Hafez')],['notices',t('notice')],['gallery',t('gallery')],['islamic',L('ইসলামিক কনটেন্ট লাইব্রেরি','Islamic Content Library')],['location',t('location')],['contact',t('contact')]];
   if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['manage',t('manage')]);
-  if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:[['finance',t('finance')],['notifs',t('notifs')]]));
+  if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:[['finance',L('মাদ্রাসার আর্থিক বিবরণ','Madrasa Financial Summary')],['notifs',t('notifs')]]));
   if(p)I.push(['profile',t('profile')]);
   return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
 }
@@ -793,8 +793,7 @@ function vMod(){
   return h+(S.data[S.mod]||[]).map(r=>card(m,r)+`<div style="margin:-6px 0 10px"><button class="btn sm" onclick="editRow('${r.id}')">${L('সম্পাদনা','Edit')}</button><button class="btn ghost sm" onclick="toggleRow('${r.id}',${r.is_active===false})">${r.is_active===false?t('activate'):t('deactivate')}</button><button class="btn red sm" onclick="delRow('${r.id}')">${L('মুছুন','Delete')}</button></div>`).join('');
 }
 function vHome(){
-  const memberAccount=S.profile?.role==='member'?`<button class="card" style="width:100%;text-align:left;color:var(--ink);border:1px solid var(--gold);margin-bottom:12px" onclick="openFin()"><div style="font-size:22px;margin-bottom:6px">💳</div><b>${L('আমার সদস্য হিসাব ও মাদ্রাসার আর্থিক বিবরণ','My Member Account & Madrasa Financial Summary')}</b><p style="margin:6px 0 0;color:var(--mut);font-size:13px">${L('মাসিক জমা, বকেয়া, মোট জমা, তহবিলের সারাংশ ও মালামালের হিসাব দেখুন','View monthly payment, due, total paid, fund summary and in-kind stock')}</p></button>`:'';
-  return msgHtml()+memberAccount+homeTop()+gridHome();
+  return msgHtml()+homeTop()+gridHome();
 }
 function vMemberManagement(){
   const cards=[
