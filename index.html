@@ -759,11 +759,12 @@ const today=()=>new Date(Date.now()+216e5).toISOString().slice(0,10);
 const tk=n=>'৳ '+toBn(Number(n||0).toLocaleString('en-IN'));
 const MT=['method',['মাধ্যম','Method'],[['cash','নগদ'],['bank','ব্যাংক'],['mobile','মোবাইল ব্যাংকিং'],['other','অন্যান্য']]];
 const RM=['remarks',['মন্তব্য','Remarks'],'text'],AM=['amount',['টাকার পরিমাণ','Amount'],'number',1],DN=['donor_name',['দাতার নাম (খালি রাখা যাবে)','Donor (optional)'],'text'];
+const FUNDS=[['monthly','মাসিক অনুদান','Monthly donations'],['general','সাধারণ দান','General donations'],['zakat','যাকাত','Zakat']];
 const FIN={
  regular_members:{n:['সদস্য','Members'],d:'registered_on',f:[['member_code',['সদস্য আইডি নম্বর','Member ID'],'text',1],['full_name',['নাম','Name'],'text',1],['mobile',['মোবাইল','Mobile'],'tel'],['address',['ঠিকানা','Address'],'text'],['city',['বর্তমান শহর','City'],'text'],['country',['দেশ','Country'],'text'],['monthly_amount',['মাসিক টাকা','Monthly amount'],'number',1],['first_payment_date',['প্রথম অনুদানের তারিখ','First donation date'],'date',1]]},
  contribution_payments:{n:['মাসিক অনুদান','Monthly donations'],d:'paid_on',f:[['member_id',['সদস্য','Member'],'member',1],AM,['paid_on',['অনুদানের তারিখ','Donated on'],'date',1],['period_start',['কোন মাসের অনুদান','For month'],'month',1],MT,RM]},
  extra_donations:{n:['অতিরিক্ত দান','Donations'],d:'donated_on',f:[DN,AM,['donated_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],MT,RM]},
- expenses:{n:['খরচ','Expenses'],d:'expense_date',f:[['title',['খরচের বিবরণ','Title'],'text',1],['category_id',['খাত','Category'],'cat',1],AM,['expense_date',['তারিখ','Date'],'date',1],['memo_number',['মেমো নম্বর','Memo no.'],'text'],['memo',['মেমো / বিলের ছবি','Memo / bill photo'],'file'],MT,RM]},
+ expenses:{n:['খরচ','Expenses'],d:'expense_date',f:[['fund',['কোন তহবিলের টাকা থেকে খরচ','Paid from fund'],[['','—'],['monthly','মাসিক অনুদান'],['general','সাধারণ দান']]],['title',['খরচের বিবরণ','Title'],'text',1],['category_id',['খাত','Category'],'cat',1],AM,['expense_date',['তারিখ','Date'],'date',1],['memo_number',['মেমো নম্বর','Memo no.'],'text'],['memo',['মেমো / বিলের ছবি','Memo / bill photo'],'file'],MT,RM]},
  zakat_receipts:{n:['যাকাত গ্রহণ','Zakat received'],d:'received_on',f:[DN,AM,['received_on',['তারিখ','Date'],'date',1],MT,RM]},
  zakat_expenses:{n:['যাকাত ব্যয়','Zakat spent'],d:'spent_on',f:[['beneficiary',['কাকে দেওয়া হলো','Beneficiary'],'text',1],['category',['যাকাতের খাত','Category'],'text',1],AM,['spent_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],['memo',['মেমো / বিলের ছবি','Memo / bill photo'],'file'],RM]}
 };
@@ -771,7 +772,7 @@ const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes
 async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 async function openFin(k){
   try{
-    const [s,c,m,p,r]=await Promise.all([sb.from('fund_summary').select('*').single(),sb.from('expense_categories').select('*').eq('is_active',true),allRows('regular_members','registered_on'),allRows('contribution_payments','paid_on'),k&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):null]);
+    const [s,c,m,p,r]=await Promise.all([sb.from('fund_summary_v2').select('*').single(),sb.from('expense_categories').select('*').eq('is_active',true),allRows('regular_members','registered_on'),allRows('contribution_payments','paid_on'),k&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):null]);
     if(s.error||c.error)throw s.error||c.error;
     S.fin={k,sum:s.data,cats:c.data,members:m,pays:p,rows:k==='regular_members'?m:k==='contribution_payments'?p:r||[]};
     go('app','finance');
@@ -801,7 +802,9 @@ async function saveFin(e){
   e.preventDefault();const b=e.target.querySelector('button'),k=S.fin.k,o={created_by:S.profile.id};
   let memo=null;new FormData(e.target).forEach((v,n)=>{if(v instanceof File){if(v.size)memo=v}else if(String(v).trim())o[n]=String(v).trim()});
   if(o.period_start)o.period_start=o.period_start.slice(0,7)+'-01';
-  if(!confirm(L('তথ্য ঠিক আছে? সেভ করব?','Save this entry?')))return;
+  const fk=k==='expenses'?o.fund:k==='zakat_expenses'?'zakat':null;
+  const low=fk&&+o.amount>+S.fin.sum['bal_'+fk];
+  if(!confirm((low?L('সতর্কতা: এই তহবিলে এত টাকা নেই!\n','Warning: not enough money in this fund!\n'):'')+L('তথ্য ঠিক আছে? সেভ করব?','Save this entry?')))return;
   b.disabled=true;const ed=S.fin.edit;
   if(ed){delete o.created_by;FIN[k].f.forEach(x=>{if(!(x[0] in o))o[x[0]]=null})}
   if(memo){try{o.memo_path=await upMemo(memo)}catch(x){b.disabled=false;return alert(x.message)}}
@@ -828,14 +831,13 @@ async function saveOpening(fund){
 function vFinance(){
   if(!canFin()||!S.fin)return vHome();
   const {k,sum:s,rows}=S.fin,card=(h,a)=>`<div class="card"><h2>${h}</h2>${a.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}</div>`;
-  if(!k)return backB()+card(L('সাধারণ তহবিল','General fund'),[[L('শুরুর ব্যালেন্স','Opening'),s.opening_general],[L('মাসিক অনুদান','Monthly donations'),s.regular_collection],[L('অতিরিক্ত দান','Other donations'),s.extra_donation],[L('খরচ','Expenses'),s.total_expense],[L('বর্তমান ব্যালেন্স','Balance'),s.balance_general]])
-    +card(L('যাকাত তহবিল','Zakat fund'),[[L('শুরুর ব্যালেন্স','Opening'),s.opening_zakat],[L('গ্রহণ','Received'),s.zakat_received],[L('ব্যয়','Spent'),s.zakat_spent],[L('বর্তমান ব্যালেন্স','Balance'),s.balance_zakat]])
+  if(!k)return backB()+FUNDS.map(([f,bn,en])=>card(L(bn+' তহবিল',en+' fund'),[[L('শুরুর ব্যালেন্স','Opening'),s['open_'+f]],[L('জমা হয়েছে','Received'),s['in_'+f]],[L('খরচ','Spent'),s['out_'+f]],[L('বর্তমান ব্যালেন্স','Balance'),s['bal_'+f]]])).join('')
     +Object.keys(FIN).map(x=>`<button class="btn" style="margin-top:8px" onclick="openFin('${x}')">${L(...FIN[x].n)}</button>`).join('')
-    +(isAdm()?['general','zakat'].map(f=>`<button class="btn sm" onclick="saveOpening('${f}')">${f==='general'?L('সাধারণ','General'):L('যাকাত','Zakat')} ${L('শুরুর ব্যালেন্স বসান','opening balance')}</button>`).join(''):'');
+    +(isAdm()?FUNDS.map(([f,bn,en])=>`<button class="btn sm" onclick="saveOpening('${f}')">${L(bn,en)} ${L('শুরুর ব্যালেন্স বসান','opening balance')}</button>`).join(''):'');
   const f=FIN[k],mem=k==='regular_members',name=r=>mem?code(r)+' · '+r.full_name:k==='contribution_payments'?(S.fin.members.find(m=>m.id===r.member_id)||{}).full_name:r.title||r.beneficiary||r.donor_name||L('নাম প্রকাশে অনিচ্ছুক','Anonymous');
   return `<button class="btn sm" onclick="openFin()">← ${L('হিসাব','Finance')}</button><h2>${L(...f.n)}</h2>`
     +(isAdm()?`<form class="card" onsubmit="saveFin(event)">${S.fin.edit?`<h2>${L('সদস্য সম্পাদনা','Edit member')}: ${esc(S.fin.edit.full_name)}</h2><button type="button" class="btn sm ghost" onclick="editMember()">${L('এডিট বাদ দিন','Cancel edit')}</button>`:''}${k==='contribution_payments'?`<label>${L('সদস্য আইডি নম্বর','Member ID no.')}</label><input type="text" oninput="pickById(this)"><b id="pk"></b>`:''}${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`:'')
-    +`<div class="card">${(mem?rows:rows.slice(0,100)).map(r=>`<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(due(r)<0?L('অগ্রিম ','Advance ')+tk(-due(r)):L('বকেয়া ','Due ')+tk(due(r)))):tk(r.amount)}</b>${mem&&isAdm()?`<br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${r.memo_path?`<br><button class="btn sm" onclick="showMemo('${r.id}')">🧾 ${L('মেমো','Memo')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
+    +`<div class="card">${(mem?rows:rows.slice(0,100)).map(r=>`<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))+(r.fund?' · '+esc((FUNDS.find(x=>x[0]===r.fund)||[])[1]):'')}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(due(r)<0?L('অগ্রিম ','Advance ')+tk(-due(r)):L('বকেয়া ','Due ')+tk(due(r)))):tk(r.amount)}</b>${mem&&isAdm()?`<br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${r.memo_path?`<br><button class="btn sm" onclick="showMemo('${r.id}')">🧾 ${L('মেমো','Memo')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
 }
 
 /* ---------- boot ---------- */
