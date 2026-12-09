@@ -153,6 +153,25 @@ html,body{background:#0f4a2c fixed}
 .slider{aspect-ratio:16/5}
 .hd div{font-size:28px}
 }
+
+/* Admin dashboard: clear hierarchy and responsive action tiles */
+.ad-hero{display:flex;align-items:center;gap:14px;padding:18px;margin:8px 0 18px;border-radius:20px;background:linear-gradient(125deg,#0c3d24,#17603a);border:1px solid #4d8560;border-bottom:3px solid #d9b64e;color:#fff;box-shadow:0 5px 14px #052d1d30}
+.ad-hero-icon{width:54px;height:54px;flex:none;border-radius:16px;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff35;font-size:27px}
+.ad-hero small{font-size:10px;letter-spacing:1.2px;color:#e8d28a;font-weight:700}
+.ad-hero h2{margin:2px 0;color:#fff!important;font-size:21px}
+.ad-hero p{margin:0;color:#e4f0e8;font-size:13px}
+.ad-section{margin:18px 0 22px}
+.ad-section h3{margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #cfe2d6;color:#145437;font-size:16px;display:flex;align-items:center;gap:8px}
+.ad-section h3:before{content:"";width:4px;height:18px;border-radius:4px;background:#c8a24a}
+.ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ad-tile{min-width:0;min-height:92px;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;background:#fff;border:1px solid #cfe6da;border-radius:16px;box-shadow:0 2px 8px rgba(6,95,70,.06);font-family:inherit;cursor:pointer;color:#123d2a;transition:transform .15s,box-shadow .15s}
+.ad-tile:active{transform:scale(.985);box-shadow:0 1px 4px rgba(6,95,70,.1)}
+.ad-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px;background:#edf6ef;font-size:23px}
+.ad-copy{min-width:0;flex:1}.ad-copy b{display:block;font-size:14px;line-height:1.3;color:#10452e}.ad-copy small{display:block;margin-top:4px;font-size:11px;line-height:1.35;color:#65786d}
+.ad-arrow{font-size:24px;color:#b18a32;line-height:1;flex:none}
+@media(max-width:390px){.ad-grid{grid-template-columns:1fr}.ad-tile{min-height:78px}.ad-hero{padding:14px}.ad-hero h2{font-size:19px}}
+@media(min-width:900px){.ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ad-tile{min-height:105px;padding:15px}}
+
 </style>
 </head>
 <body>
@@ -455,8 +474,12 @@ function infoCard(){
 }
 function vAdminDash(){
   if(S.profile?.role!=='admin')return vHome();
-  const item=(tab,icon,bn,en,descBn,descEn)=>`<button class="card" style="text-align:left;display:block;width:100%;color:var(--ink)" onclick="${tab==='finance'?'S.fv=null;openFin()':`go(\'app\',\'${tab}\')`}"><div style="font-size:24px;margin-bottom:8px">${icon}</div><b>${L(bn,en)}</b><p style="margin:6px 0 0;color:var(--mut);font-size:13px">${L(descBn,descEn)}</p></button>`;
-  return backB()+msgHtml()+`<div class="card"><h2>⚙️ ${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('মাদ্রাসার সকল ব্যবস্থাপনা ও সেটিংস এক জায়গা থেকে পরিচালনা করুন।','Manage madrasa operations and settings from one place.')}</p></div><h3>${L('ম্যানেজমেন্ট','Management')}</h3><div class="grid">${item('membermgmt','👥','সদস্য ব্যবস্থাপনা','Member Management','সদস্য আইডি, তালিকা, টাকা Entry ও বকেয়া','Member IDs, directory, payment entry and dues')}${item('finance','💰','আর্থিক ব্যবস্থাপনা','Financial Management','মাসিক, মোট হিসাব, Fund ও রিপোর্ট','Monthly, total accounts, funds and reports')}${item('islamic','📚','ইসলামিক কনটেন্ট','Islamic Content Management','হাদিস, দোয়া, সূরা ও নামাজ শিক্ষা','Manage Hadith, Duas, Surahs and prayer education')}${item('manage','🗂️','নোটিশ, গ্যালারি ও প্রোফাইল','Notices, Gallery & Profiles','শিক্ষক, শিক্ষার্থী, নোটিশ ও গ্যালারি পরিচালনা','Manage teachers, students, notices and gallery')}${item('edu','🎓','শিক্ষা কার্যক্রম','Education Management','মাদ্রাসার শিক্ষা কার্যক্রম দেখুন ও পরিচালনা','View and manage education information')}${item('users','🔐','Login ও User Management','Login & User Management','সাধারণ ও সদস্য Login পরিচালনা','Manage public and member logins')}</div><h3 style="margin-top:22px">${L('সেটিংস','Settings')}</h3><div class="grid">${item('homecontrol','🏠','হোম পেজ কন্ট্রোল','Home Page Control','হোম পেজের অপশন Show/Hide ও সাজান','Show, hide and arrange home page options')}${item('site','🏫','মাদ্রাসার তথ্য ও পরিচিতি','Madrasa Information','লোগো, ব্যানার ও মূল তথ্য সম্পাদনা','Edit logo, banner and basic information')}</div>`;
+  const item=(tab,icon,bn,en,descBn,descEn)=>`<button class="ad-tile" onclick="${tab==='finance'?'S.fv=null;openFin()':`go(\'app\',\'${tab}\')`}"><span class="ad-icon">${icon}</span><span class="ad-copy"><b>${L(bn,en)}</b><small>${L(descBn,descEn)}</small></span><span class="ad-arrow">›</span></button>`;
+  const section=(titleBn,titleEn,content)=>`<section class="ad-section"><h3>${L(titleBn,titleEn)}</h3><div class="ad-grid">${content}</div></section>`;
+  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><small>${L('মাদ্রাসা পরিচালনা','MADRASA ADMINISTRATION')}</small><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('প্রয়োজনীয় কাজগুলো বিভাগ অনুযায়ী সাজানো হয়েছে।','All administration tools, organized by category.')}</p></div></div>`
+  +section('মূল ব্যবস্থাপনা','CORE MANAGEMENT',item('membermgmt','👥','সদস্য ব্যবস্থাপনা','Member Management','সদস্য আইডি, তালিকা ও মাসিক বকেয়া','Member IDs, directory and monthly dues')+item('finance','💰','আর্থিক ব্যবস্থাপনা','Financial Management','ফান্ড, লেনদেন ও আর্থিক রিপোর্ট','Funds, transactions and financial reports')+item('users','🔐','Login ও User Management','Login & User Management','সাধারণ ও সদস্য Login পরিচালনা','Manage public and member logins'))
+  +section('কনটেন্ট ও কার্যক্রম','CONTENT & ACTIVITIES',item('manage','🗂️','নোটিশ, গ্যালারি ও প্রোফাইল','Notices, Gallery & Profiles','শিক্ষক, শিক্ষার্থী, নোটিশ ও ইভেন্ট','Teachers, students, notices and events')+item('islamic','📚','ইসলামিক কনটেন্ট','Islamic Content','হাদিস, দোয়া, সূরা ও নামাজ শিক্ষা','Hadith, Duas, Surahs and prayer education')+item('edu','🎓','শিক্ষা কার্যক্রম','Education Management','শিক্ষা কার্যক্রম ও তথ্য পরিচালনা','Manage education activities and information'))
+  +section('ওয়েবসাইট সেটিংস','WEBSITE SETTINGS',item('homecontrol','🏠','হোম পেজ কন্ট্রোল','Home Page Control','হোম পেজের অপশন Show/Hide ও সাজান','Show, hide and arrange home page options')+item('site','🏫','মাদ্রাসার তথ্য ও পরিচিতি','Madrasa Information','লোগো, ব্যানার ও মূল তথ্য সম্পাদনা','Edit logo, banner and basic information'));
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
