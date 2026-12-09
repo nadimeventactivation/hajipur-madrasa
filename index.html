@@ -229,7 +229,7 @@ photo:'Change photo',newpw:'Set new password',uploading:'Uploading…'
 }};
 
 /* ---------- state ---------- */
-const S={lang:localStorage.getItem('lang')||'bn',view:'boot',session:null,profile:null,settings:null,notifs:[],users:[],stats:null,msg:null,busy:false,tab:'home',library:[],libraryFilter:'all',libraryStatus:'all',libraryEdit:null,finLoading:false,finError:null};
+const S={lang:localStorage.getItem('lang')||'bn',view:'boot',session:null,profile:null,settings:null,notifs:[],users:[],stats:null,msg:null,busy:false,tab:'home',library:[],libraryFilter:'all',libraryStatus:'all',libraryEdit:null};
 const t=k=>TR[S.lang][k]||k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -266,6 +266,12 @@ async function loadProfile(){
   if(!session){S.profile=null;return}
   const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   S.profile=data;S.profErr=error?error.message:null;
+  // A legacy login may still have role=public even though Admin linked a regular Member ID.
+  // Detect the explicit user_id link and expose the read-only Member finance area.
+  if(data&&data.role==='public'){
+    const linked=await sb.from('regular_members').select('id').eq('user_id',session.user.id).limit(1).maybeSingle();
+    if(!linked.error&&linked.data)S.profile={...data,role:'member'};
+  }
   if(data&&data.language&&!localStorage.getItem('lang')){S.lang=data.language}
 }
 async function loadNotifs(){
@@ -450,7 +456,7 @@ function infoCard(){
 function vAdminDash(){
   if(S.profile?.role!=='admin')return vHome();
   const item=(tab,icon,bn,en,descBn,descEn)=>`<button class="card" style="text-align:left;display:block;width:100%;color:var(--ink)" onclick="${tab==='finance'?'S.fv=null;openFin()':`go(\'app\',\'${tab}\')`}"><div style="font-size:24px;margin-bottom:8px">${icon}</div><b>${L(bn,en)}</b><p style="margin:6px 0 0;color:var(--mut);font-size:13px">${L(descBn,descEn)}</p></button>`;
-  return backB()+msgHtml()+`<div class="card"><h2>⚙️ ${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('হোম পেজ ও ইসলামিক কনটেন্ট পরিচালনা করুন।','Manage home page controls and Islamic content.')}</p></div><h3>${L('কন্ট্রোল প্যানেল','Control Panel')}</h3><div class="grid">${item('homecontrol','🏠','হোম পেজ কন্ট্রোল','Home Page Control','হোম পেজের অপশন Show/Hide ও সাজান','Show, hide and arrange home page options')}${item('islamic','📚','ইসলামিক কনটেন্ট','Islamic Content Management','হাদিস, দোয়া, সূরা ও নামাজ শিক্ষা পরিচালনা','Manage Hadith, Duas, Surahs and prayer education')}</div>`;
+  return backB()+msgHtml()+`<div class="card"><h2>⚙️ ${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('মাদ্রাসার সকল ব্যবস্থাপনা ও সেটিংস এক জায়গা থেকে পরিচালনা করুন।','Manage madrasa operations and settings from one place.')}</p></div><h3>${L('ম্যানেজমেন্ট','Management')}</h3><div class="grid">${item('membermgmt','👥','সদস্য ব্যবস্থাপনা','Member Management','সদস্য আইডি, তালিকা, টাকা Entry ও বকেয়া','Member IDs, directory, payment entry and dues')}${item('finance','💰','আর্থিক ব্যবস্থাপনা','Financial Management','মাসিক, মোট হিসাব, Fund ও রিপোর্ট','Monthly, total accounts, funds and reports')}${item('islamic','📚','ইসলামিক কনটেন্ট','Islamic Content Management','হাদিস, দোয়া, সূরা ও নামাজ শিক্ষা','Manage Hadith, Duas, Surahs and prayer education')}${item('manage','🗂️','নোটিশ, গ্যালারি ও প্রোফাইল','Notices, Gallery & Profiles','শিক্ষক, শিক্ষার্থী, নোটিশ ও গ্যালারি পরিচালনা','Manage teachers, students, notices and gallery')}${item('edu','🎓','শিক্ষা কার্যক্রম','Education Management','মাদ্রাসার শিক্ষা কার্যক্রম দেখুন ও পরিচালনা','View and manage education information')}${item('users','🔐','Login ও User Management','Login & User Management','সাধারণ ও সদস্য Login পরিচালনা','Manage public and member logins')}</div><h3 style="margin-top:22px">${L('সেটিংস','Settings')}</h3><div class="grid">${item('homecontrol','🏠','হোম পেজ কন্ট্রোল','Home Page Control','হোম পেজের অপশন Show/Hide ও সাজান','Show, hide and arrange home page options')}${item('site','🏫','মাদ্রাসার তথ্য ও পরিচিতি','Madrasa Information','লোগো, ব্যানার ও মূল তথ্য সম্পাদনা','Edit logo, banner and basic information')}</div>`;
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
@@ -494,7 +500,7 @@ async function saveMember(e){
     const d={member_code:o.member_code.trim(),full_name:o.full_name.trim(),mobile:o.mobile.trim(),monthly_amount:+o.monthly_amount,city:o.city.trim(),country:o.country.trim(),show_mobile:!!o.show_mobile,show_code:!!o.show_code};
     if(o.photo&&o.photo.size)d.photo_url=await upImg(o.photo,'media/members');
     const ex=await sb.from('regular_members').select('id').eq('user_id',uid).limit(1);if(ex.error)throw ex.error;
-    const w=ex.data.length?await sb.from('regular_members').update(d).eq('id',ex.data[0].id):await sb.from('regular_members').insert({...d,user_id:uid,registered_on:today(),first_payment_date:today(),created_by:S.profile.id});
+    const w=ex.data.length?await sb.from('regular_members').update(d).eq('id',ex.data[0].id):await sb.from('regular_members').insert({...d,user_id:uid,first_payment_date:today(),created_by:S.profile.id});
     if(w.error)throw w.error;
     await loadHome();S.mem=null;alert(L('সেভ হয়েছে','Saved'));await loadAdminData();render();
   }catch(err){b.disabled=false;alert(err.message);await loadAdminData()}
@@ -754,7 +760,7 @@ async function bulkUp(inp,slide){
   await loadMod('gallery');await loadHome();msg(err?'err':'ok',toBn(ok)+' / '+toBn(fs.length)+L('টি ছবি আপলোড হয়েছে. ',' uploaded. ')+err);render();
 }
 function bulkHtml(){return `<div class="card"><label>${L('শিরোনাম (না দিলেও চলবে)','Title (optional)')}</label><input id="bk_t"><label>${L('সাল','Year')}</label><input id="bk_y" type="number">${[[false,L('গ্যালারির ছবি (১–২০টি)','Gallery photos (1–20)')],[true,L('হোম স্লাইডারের ছবি (১–২০টি)','Home slider photos (1–20)')]].map(x=>`<label>${x[1]}</label><input type="file" accept="image/*" multiple onchange="bulkUp(this,${x[0]})">`).join('')}<div id="bk_s"></div></div>`}
-function vManage(){return `<h2>${t('manage')}</h2>`+msgHtml()+`<div class="grid"><button class="btn ghost" onclick="go('app','membermgmt')">👥 ${L('সদস্য ব্যবস্থাপনা','Member Management')}</button><button class="btn ghost" onclick="S.fv=null;openFin()">💰 ${L('আর্থিক ব্যবস্থাপনা','Financial Management')}</button></div><h3>${L('অন্যান্য ব্যবস্থাপনা','Other Management')}</h3>`+Object.keys(MOD).map(k=>`<button class="btn ghost" onclick="openMod('${k}')">${L(...MOD[k].lab)}</button>`).join('')}
+function vManage(){return `<h2>${t('manage')}</h2>`+msgHtml()+Object.keys(MOD).map(k=>`<button class="btn ghost" onclick="openMod('${k}')">${L(...MOD[k].lab)}</button>`).join('')}
 function openMod(k){S.mod=k;S.edit=null;S.files={};loadMod(k).then(()=>go('app','mod'))}
 function addNew(){S.files={};S.edit=S.mod==='notices'?{published_on:new Date().toISOString().slice(0,10)}:{};render()}
 function editRow(id){S.files={};S.edit={...S.data[S.mod].find(r=>r.id===id)};render()}
@@ -786,7 +792,10 @@ function vMod(){
   h+=`<button class="btn" onclick="addNew()">＋ ${L('নতুন যোগ করুন','Add new')}</button>`;
   return h+(S.data[S.mod]||[]).map(r=>card(m,r)+`<div style="margin:-6px 0 10px"><button class="btn sm" onclick="editRow('${r.id}')">${L('সম্পাদনা','Edit')}</button><button class="btn ghost sm" onclick="toggleRow('${r.id}',${r.is_active===false})">${r.is_active===false?t('activate'):t('deactivate')}</button><button class="btn red sm" onclick="delRow('${r.id}')">${L('মুছুন','Delete')}</button></div>`).join('');
 }
-function vHome(){return msgHtml()+homeTop()+gridHome()}
+function vHome(){
+  const memberAccount=S.profile?.role==='member'?`<button class="card" style="width:100%;text-align:left;color:var(--ink);border:1px solid var(--gold);margin-bottom:12px" onclick="openFin()"><div style="font-size:22px;margin-bottom:6px">💳</div><b>${L('আমার সদস্য হিসাব ও মাদ্রাসার আর্থিক বিবরণ','My Member Account & Madrasa Financial Summary')}</b><p style="margin:6px 0 0;color:var(--mut);font-size:13px">${L('মাসিক জমা, বকেয়া, মোট জমা, তহবিলের সারাংশ ও মালামালের হিসাব দেখুন','View monthly payment, due, total paid, fund summary and in-kind stock')}</p></button>`:'';
+  return msgHtml()+memberAccount+homeTop()+gridHome();
+}
 function vMemberManagement(){
   const cards=[
     ['users',L('Member ID তৈরি ও পরিচালনা','Create & Manage Member IDs'),L('নতুন ID তৈরি, Edit ও Login পরিচালনা','Create IDs, edit profiles and manage logins'),'user-plus'],
@@ -872,67 +881,29 @@ const FIN={
 const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes(S.profile?.role);
 async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 async function openFin(k){
-  // Enter the finance route immediately; data errors must never silently send Admin to Home.
-  if(!canFin()){
-    S.finError=L('এই হিসাব দেখার অনুমতি নেই।','You do not have permission to view finance.');
-    S.view='app';S.tab='finance';render();return;
-  }
-  S.view='app';S.tab='finance';S.fv=k==='member_status'?'member_status':null;
-  S.finLoading=true;S.finError=null;S.fin=null;pushSt();render();window.scrollTo(0,0);
   try{
     if(!isAdm()){
-      const {data:m,error:me}=await sb.from('regular_members').select('*').eq('user_id',S.profile.id).maybeSingle();
+      // Use the newest linked member record; limit(1) also tolerates legacy duplicate links.
+      const {data:m,error:me}=await sb.from('regular_members').select('*').eq('user_id',S.profile.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
       if(me)throw me;
-      if(!m)throw new Error(L('আপনার Member ID এখনো সংযুক্ত করা হয়নি। Admin-এর সাথে যোগাযোগ করুন।','No Member ID is linked to your login. Please contact the Admin.'));
-      const [{data:p,error:pe},{data:trans,error:te},{data:rates,error:re}]=await Promise.all([
+      if(!m)throw new Error(L('এই Login-এর সঙ্গে Member ID যুক্ত নেই। Admin Dashboard → Member Management → Create & Manage Member IDs থেকে আপনার Member ID-টি এই Login-এর সঙ্গে যুক্ত/সেভ করতে হবে।','No Member ID is linked to this login. Ask the Admin to open Admin Dashboard → Member Management → Create & Manage Member IDs and save/link your Member ID to this login.'));
+      const [{data:p,error:pe},{data:trans,error:te}]=await Promise.all([
         sb.from('contribution_payments').select('*').eq('member_id',m.id).order('paid_on',{ascending:false}),
-        sb.rpc('member_financial_transparency'),
-        sb.from('member_monthly_rates').select('*').eq('member_id',m.id).order('effective_from')
+        sb.rpc('member_financial_transparency')
       ]);
-      if(pe||te||re)throw pe||te||re;
-      S.fin={k:'member_self',member:m,pays:p||[],trans:trans||{},sum:null,members:[m],rows:p||[],rec:[],use:[],cats:[],rates:rates||[]};
-    }else{
-      const {data:s,error:se}=await sb.from('fund_summary_v2').select('*').single();
-      if(se)throw se;
-      const [{data:c,error:ce},{data:m,error:me},{data:p,error:pe},{data:rates,error:re},{data:r,error:xe},{data:rec,error:rece},{data:use,error:ue}]=await Promise.all([
-        sb.from('expense_categories').select('*').eq('is_active',true),
-        allRows('regular_members','registered_on'),
-        allRows('contribution_payments','paid_on'),
-        sb.from('member_monthly_rates').select('*').order('effective_from'),
-        k&&FIN[k]&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):Promise.resolve({data:[]}),
-        allRows('in_kind_donations','donated_on'),
-        allRows('in_kind_usage','used_on')
-      ]);
-      if(ce||me||pe||re||xe||rece||ue)throw ce||me||pe||re||xe||rece||ue;
-      S.fin={k:k==='member_status'?null:k,rec:rec||[],use:use||[],sum:s,cats:c||[],members:m||[],pays:p||[],rates:rates||[],rows:k==='regular_members'?m:k==='contribution_payments'?p:r||[]};
+      if(pe||te)throw pe||te;
+      S.fin={k:'member_self',member:m,pays:p||[],trans:trans||{},sum:null,members:[m],rows:p||[],rec:[],use:[],cats:[]};
+      go('app','finance');return;
     }
-    S.finLoading=false;S.finError=null;render();
-  }catch(e){
-    S.finLoading=false;S.finError=e?.message||String(e);S.fin=null;render();
-  }
+    const [s,c,m,p,r,rec,use]=await Promise.all([sb.from('fund_summary_v2').select('*').single(),sb.from('expense_categories').select('*').eq('is_active',true),allRows('regular_members','registered_on'),allRows('contribution_payments','paid_on'),k&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):null,allRows('in_kind_donations','donated_on'),allRows('in_kind_usage','used_on')]);
+    if(s.error||c.error)throw s.error||c.error;
+    S.fin={k,rec,use,sum:s.data,cats:c.data,members:m,pays:p,rows:k==='regular_members'?m:k==='contribution_payments'?p:r||[]};
+    go('app','finance');
+  }catch(e){alert(e.message)}
 }
-function rateForMonth(member,ym){
-  const rates=(S.fin?.rates||[]).filter(r=>r.member_id===member.id&&String(r.effective_from).slice(0,7)<=ym).sort((a,b)=>String(a.effective_from).localeCompare(String(b.effective_from)));
-  if(rates.length)return Number(rates[rates.length-1].monthly_amount)||0;
-  return Number(member.monthly_amount)||0;
-}
-function monthsBetween(start,end){
-  const [sy,sm]=String(start).slice(0,7).split('-').map(Number),[ey,em]=String(end).slice(0,7).split('-').map(Number),out=[];
-  if(!sy||!sm||!ey||!em)return out;
-  let y=sy,m=sm;while(y<ey||(y===ey&&m<=em)){out.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m===13){m=1;y++}}
-  return out;
-}
-function due(m){
-  const start=String(m.registered_on||m.first_payment_date||today()).slice(0,7),end=today().slice(0,7);
-  if(m.status==='inactive')return 0;
-  return monthsBetween(start,end).reduce((total,ym)=>{
-    const required=rateForMonth(m,ym);
-    const paid=(S.fin?.pays||[]).filter(x=>x.member_id===m.id&&x.status==='valid'&&String(x.period_start).slice(0,7)===ym).reduce((a,x)=>a+(+x.amount||0),0);
-    return total+Math.max(0,required-paid);
-  },0);
-}
-function monthPaid(memberId){const ym=today().slice(0,7);return (S.fin?.pays||[]).filter(x=>x.member_id===memberId&&x.status==='valid'&&String(x.period_start).slice(0,7)===ym).reduce((a,x)=>a+(+x.amount||0),0)}
-function monthDue(m){const ym=today().slice(0,7),start=String(m.registered_on||m.first_payment_date||today()).slice(0,7);if(m.status!=='active'||start>ym)return 0;return Math.max(0,rateForMonth(m,ym)-monthPaid(m.id))}
+function due(m){const a=new Date(m.first_payment_date),b=new Date(today());const n=Math.max(0,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+(b.getDate()>=a.getDate()?1:0));const paid=S.fin.pays.filter(x=>x.member_id===m.id&&x.status==='valid').reduce((s,x)=>s+ +x.amount,0);return n*m.monthly_amount-paid}
+function monthPaid(memberId){const ym=today().slice(0,7);return (S.fin.pays||[]).filter(x=>x.member_id===memberId&&x.status==='valid'&&String(x.period_start).slice(0,7)===ym).reduce((a,x)=>a+(+x.amount||0),0)}
+function monthDue(m){const ym=today().slice(0,7),start=String(m.first_payment_date||m.registered_on||today()).slice(0,7);if(m.status!=='active'||start>ym)return 0;const required=Number(m.monthly_amount||0);if(!Number.isFinite(required)||required<=0)return 0;return Math.max(0,required-monthPaid(m.id))}
 function pickById(i){/* by admin-given ID */const m=S.fin.members.find(x=>String(code(x)).toLowerCase()===i.value.trim().toLowerCase()&&x.status==='active'),f=i.form;f.member_id.value=m?m.id:'';f.amount.value=m?m.monthly_amount:'';$('pk').textContent=m?m.full_name+' · '+L('মাসিক ','Monthly ')+tk(m.monthly_amount):L('এই আইডি নেই','ID not found')}
 function finField([k,lb,ty,rq]){
   let o=Array.isArray(ty)?ty:ty==='member'?S.fin.members.filter(m=>m.status==='active').map(m=>[m.id,code(m)+' · '+m.full_name]):ty==='kitem'?[['','—'],...stock(S.fin.rec,[]).filter(x=>x.rq>0).map(x=>[x.item+'|'+x.unit,x.item+' ('+x.unit+') — '+L('আছে ','left ')+toBn(+(x.rq-stock(S.fin.rec,S.fin.use).find(y=>y.item===x.item&&y.unit===x.unit).uq).toFixed(2))])]:ty==='cat'?S.fin.cats.map(c=>[c.id,L(c.name_bn,c.name_en||c.name_bn)]):null;
@@ -1033,14 +1004,11 @@ function downloadMemberTransparency(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='madrasa-financial-transparency-'+today()+'.csv';a.click();
 }
 function vFinance(){
-  if(S.finLoading)return backB()+`<div class="card center">${L('আর্থিক হিসাব লোড হচ্ছে…','Loading financial management…')}</div>`;
-  if(S.finError)return backB()+`<div class="card"><h2>${L('আর্থিক ব্যবস্থাপনা খুলতে সমস্যা','Could not open Financial Management')}</h2><p>${esc(S.finError)}</p><button class="btn" onclick="openFin()">${L('আবার চেষ্টা করুন','Try again')}</button></div>`;
-  if(!canFin())return backB()+`<div class="card">${L('এই হিসাব দেখার অনুমতি নেই।','You do not have permission to view finance.')}</div>`;
-  if(!S.fin)return backB()+`<div class="card">${L('আর্থিক তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।','Finance data is unavailable. Please try again.')}</div>`;
+  if(!canFin()||!S.fin)return vHome();
   if(S.fin.k==='member_self'){
     const m=S.fin.member,p=S.fin.pays||[],tr=S.fin.trans||{},paid=p.filter(x=>x.status==='valid').reduce((a,x)=>a+(+x.amount||0),0),mp=monthPaid(m.id),md=monthDue(m),funds=tr.funds||{},entries=tr.entries||[];
     const fcard=(title,obj)=>`<div class="card"><h3>${title}</h3>${Object.entries(obj).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${tk(v)}</b></div>`).join('')}</div>`;
-    return backB()+`<div class="card"><h2>${L('আমার সদস্য হিসাব','My Member Account')}</h2><div class="row"><span>${L('সদস্য আইডি','Member ID')}</span><b>${esc(code(m))}</b></div><div class="row"><span>${L('মাসিক নির্ধারিত টাকা','Monthly amount')}</span><b>${tk(m.monthly_amount)}</b></div><div class="row"><span>${L('এই মাসে জমা','Paid this month')}</span><b>${tk(mp)}</b></div><div class="row"><span>${L('এই মাসে বকেয়া','Due this month')}</span><b style="color:${md>0?'var(--red)':'var(--em)'}">${tk(md)}</b></div><div class="row"><span>${L('এ পর্যন্ত মোট জমা','Total paid to date')}</span><b>${tk(paid)}</b></div><div class="row"><span>${L('সর্বমোট বকেয়া','Total outstanding due')}</span><b style="color:${due(m)>0?'var(--red)':'var(--em)'}">${tk(due(m))}</b></div></div>
+    return backB()+`<div class="card"><h2>${L('আমার সদস্য হিসাব','My Member Account')}</h2><div class="row"><span>${L('সদস্য আইডি','Member ID')}</span><b>${esc(code(m))}</b></div><div class="row"><span>${L('মাসিক নির্ধারিত টাকা','Monthly amount')}</span><b>${tk(m.monthly_amount)}</b></div><div class="row"><span>${L('এই মাসে জমা','Paid this month')}</span><b>${tk(mp)}</b></div><div class="row"><span>${L('এই মাসে বকেয়া','Due this month')}</span><b style="color:${md>0?'var(--red)':'var(--em)'}">${tk(md)}</b></div><div class="row"><span>${L('এ পর্যন্ত মোট জমা','Total paid to date')}</span><b>${tk(paid)}</b></div></div>
     <h2>${L('মাদ্রাসার আর্থিক স্বচ্ছতা','Madrasa Financial Transparency')}</h2>
     ${fcard(L('চলতি মাসের সারাংশ','This Month Summary'),{'মোট সদস্য অনুদান':funds.month_member_in||0,'সাধারণ অনুদান':funds.month_general_in||0,'যাকাত আদায়':funds.month_zakat_in||0,'মোট খরচ':funds.month_expense||0,'যাকাত ব্যয়':funds.month_zakat_out||0})}
     ${fcard(L('সর্বমোট হিসাব','All-time Summary'),{'মোট সদস্য অনুদান':funds.total_member_in||0,'সাধারণ অনুদান':funds.total_general_in||0,'মোট যাকাত':funds.total_zakat_in||0,'সাধারণ তহবিল ব্যয়':funds.total_expense||0,'যাকাত ব্যয়':funds.total_zakat_out||0,'সাধারণ তহবিল ব্যালেন্স':funds.general_balance||0,'যাকাত তহবিল ব্যালেন্স':funds.zakat_balance||0,'Grand Total Balance':funds.grand_balance||0})}
