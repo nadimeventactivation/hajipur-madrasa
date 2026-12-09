@@ -720,14 +720,14 @@ function vTeachers(){const l=M().teachers||[];
 function vContact(){return backB()+infoCard()+`<button class="btn" onclick="go('app','location')">📍 ${t('location')}</button>`;}
 function vSoon(){return backB()+`<div class="card center">${t('comingSoon')}</div>`;}
 function openMenu(){S.menu=true;pushSt();render()}
-function mGo(tab){closeMenu();if(tab==='finance'){S.fv=null;return openFin()}go('app',tab)}
+function mGo(tab){S.menu=false;try{history.replaceState(stObj(),'')}catch(e){}if(tab==='finance'){S.fv=null;openFin().catch(e=>{msg('err',e.message||String(e));go('app','home');});return}go('app',tab)}
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
   const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['hafez',L('আমাদের হাফেজ','Our Hafez')],['notices',t('notice')],['gallery',t('gallery')],['islamic',L('ইসলামিক কনটেন্ট লাইব্রেরি','Islamic Content Library')],['location',t('location')],['contact',t('contact')]];
   if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')]);
   if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:[['finance',L('মাদ্রাসার আর্থিক বিবরণ','Madrasa Financial Summary')],['notifs',t('notifs')]]));
   if(p)I.push(['profile',t('profile')]);
-  return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
+  return `<div class="drawer" onclick="if(event.target===this){S.menu=false;render()}"><div><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button type="button" onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
 }
 
 /* ---------- Package 1: teachers / students / notices / gallery ---------- */
