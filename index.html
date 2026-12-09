@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Hajipur Madrasa">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--em:#065f46;--em2:#047857;--emd:#064e3b;--gold:#c8a24a;--bg:#f4f8f6;--card:#fff;--tx:#10231c;--mut:#5b6f66;--line:#dbe7e1;--red:#b42318}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -324,9 +324,9 @@ async function afterBoot(){
   }
   if(S.session&&S.profile){
     if(S.profile.status==='inactive'){await sb.auth.signOut();S.session=null;S.profile=null;msg('err',t('inactiveMsg'));go('login',null,true);return}
-    await Promise.all([loadNotifs(),loadAdminData(),loadHome()]);
     go('app','home');
-  }else{await loadHome();go('app','home')}
+    await Promise.all([loadNotifs(),loadAdminData(),loadHome()]);render();
+  }else{go('app','home');loadHome().then(render).catch(()=>{})}
 }
 async function doLogin(e){
   e.preventDefault();S.busy=true;
@@ -774,12 +774,21 @@ hafez:{tbl:'hafez_profiles',lab:['আমাদের হাফেজ','Our Hafez
 
 async function loadMod(k){const m=MOD[k];const tb=(k==='students'&&S.profile?.role!=='admin')?'students_public':m.tbl;let q=sb.from(tb).select('*');if(k==='gallery')q=q.eq('kind','photo');const {data}=await q.order(m.ord,{ascending:!m.desc});S.data[k]=data||[]}
 function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,donors:S.donors,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,about:S.about,settings:S.settings,data:d}))}catch(e){}}
-function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');if(o)Object.assign(S,o)}catch(e){}}
+function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');if(o){Object.assign(S,o);S.view='app';S.tab='home'}}catch(e){}}
 async function loadHome(){
   if(!navigator.onLine)return;
-  const [a,b]=await Promise.all([sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),sb.from('notices').select('id,title,published_on').eq('is_active',true).order('published_on',{ascending:false}).limit(1)]);
-  S.slides=a.data||[];S.latest=(b.data||[])[0]||null;const [dn,pay]=await Promise.all([sb.from('donors_public').select('*').order('full_name'),sb.from('app_settings').select('value').eq('key','donate').maybeSingle()]);S.donors=dn.data||[];S.donate=pay.data?.value||{};const hc=await sb.from('app_settings').select('value').eq('key','home_config').maybeSingle();S.homeConfig=hc.data?.value||null;const rm=await sb.from('app_settings').select('value').eq('key','ramadan').maybeSingle();S.ram=rm.data?.value||null;const zk=await sb.from('app_settings').select('value').eq('key','zikir').maybeSingle();S.zikir=Array.isArray(zk.data?.value?.list)&&zk.data.value.list.length?zk.data.value.list:DEFAULT_ZIKIR.map(x=>({...x}));
-  await Promise.all([loadMod('teachers'),loadMod('students'),loadMod('hafez'),loadMod('results'),loadAbout()]);saveSnap();
+  const [a,b,dn,st]=await Promise.all([
+    sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),
+    sb.from('notices').select('id,title,published_on').eq('is_active',true).order('published_on',{ascending:false}).limit(1),
+    sb.from('donors_public').select('*').order('full_name'),
+    sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir']),
+    loadMod('teachers').catch(()=>{}),loadMod('students').catch(()=>{}),loadMod('hafez').catch(()=>{}),loadMod('results').catch(()=>{}),loadAbout().catch(()=>{})
+  ]);
+  if(!a.error)S.slides=a.data||[];
+  if(!b.error)S.latest=(b.data||[])[0]||null;
+  if(!dn.error)S.donors=dn.data||[];
+  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
+  saveSnap();
 }
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
 async function upImg(f,folder){const b=await shrink(f),p=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;const r=await sb.storage.from('public-media').upload(p,b,{contentType:'image/jpeg'});if(r.error)throw r.error;return sb.storage.from('public-media').getPublicUrl(p).data.publicUrl}
@@ -1150,6 +1159,7 @@ function bootError(e){
     if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
     try{history.replaceState({base:1},'')}catch(e){}
     hydrate();render();
+    new MutationObserver(()=>document.querySelectorAll('img:not([loading])').forEach(i=>i.loading='lazy')).observe(document.body,{childList:true,subtree:true});
     useGeo(true);
     addEventListener('offline',()=>render());addEventListener('online',()=>{loadHome().then(render).catch(()=>{})});
     try{await initSb()}catch(e){S.offline=true;render();return}
