@@ -926,7 +926,7 @@ async function showMemo(id){
 async function rng(tb,col,a,b){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').eq('status','valid').gte(col,a).lte(col,b).order(col).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 function openReport(){const t=today();S.rep={a:t.slice(0,8)+'01',b:t};go('app','report')}
 async function runReport(e){
-  e.preventDefault();const f=e.target;S.rep={a:f.a.value,b:f.b.value};f.querySelector('button').disabled=true;
+  e.preventDefault();const f=e.target,ym=f.month.value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym))return alert(L('সঠিক মাস নির্বাচন করুন','Select a valid month'));const [yy,mm]=ym.split('-').map(Number),last=new Date(yy,mm,0).getDate();S.rep={a:`${ym}-01`,b:`${ym}-${String(last).padStart(2,'0')}`};f.querySelector('button').disabled=true;
   try{
     const [c,d,x,zr,ze,ik,mem,iu,irAll,iuAll]=await Promise.all([rng('contribution_payments','paid_on',S.rep.a,S.rep.b),rng('extra_donations','donated_on',S.rep.a,S.rep.b),rng('expenses','expense_date',S.rep.a,S.rep.b),rng('zakat_receipts','received_on',S.rep.a,S.rep.b),rng('zakat_expenses','spent_on',S.rep.a,S.rep.b),rng('in_kind_donations','donated_on',S.rep.a,S.rep.b),allRows('regular_members','registered_on'),rng('in_kind_usage','used_on',S.rep.a,S.rep.b),allRows('in_kind_donations','donated_on'),allRows('in_kind_usage','used_on')]);
     const nm=id=>(mem.find(m=>m.id===id)||{}).full_name||'';const fn=v=>(FUNDS.find(q=>q[0]===v)||[])[1]||v;
@@ -961,8 +961,8 @@ async function fullDataDownload(){
 }
 function vReport(){
   if(!isAdm())return vHome();const r=S.rep||{};
-  return backB()+`<form class="card" onsubmit="runReport(event)"><h2>${L('রিপোর্ট','Report')}</h2><label>${L('শুরু','From')}</label><input name="a" type="date" value="${r.a}" required><label>${L('শেষ','To')}</label><input name="b" type="date" value="${r.b}" required><button class="btn" style="margin-top:12px">${L('দেখুন','Show')}</button></form>`
-  +(r.rows?`<div class="card">${r.sum.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}<p><small>${L('শুরুর ব্যালেন্স এই রিপোর্টে ধরা নেই। মালামালের দাম টাকার তহবিলে যোগ হয়নি।','Opening balances are not included. In-kind value is not added to the money funds.')}</small></p><button class="btn" onclick="csvRep()">⬇ ${L('তারিখ অনুযায়ী ডাটা ডাউনলোড','Download Date-wise Data')}</button><button class="btn gold" onclick="fullDataDownload()">⬇ ${L('সম্পূর্ণ ডাটা ডাউনলোড','Download Full Data')}</button><button class="btn ghost" onclick="window.print()">🖨 ${L('প্রিন্ট / PDF','Print / PDF')}</button></div>`:'');
+  return backB()+`<div class="card"><h2>${L('রিপোর্ট ডাউনলোড','Report Download')}</h2><p>${L('Admin-এর জন্য দুটি ডাউনলোড অপশন','Two download options for Admin')}</p><form onsubmit="runReport(event)"><label>${L('মাস অনুযায়ী রিপোর্ট','Month-wise Report')}</label><input name="month" type="month" value="${r.a?String(r.a).slice(0,7):today().slice(0,7)}" required><button class="btn" style="margin-top:12px">⬇ ${L('মাসের হিসাব দেখুন ও ডাউনলোড করুন','View & Download Month-wise Report')}</button></form></div><div class="card"><h3>${L('সম্পূর্ণ ডাটা','Full Data')}</h3><p>${L('Google Sheet-এর সব Tab একসঙ্গে একটি Excel Workbook (.xlsx) হিসেবে ডাউনলোড করুন।','Download all Google Sheets tabs together in one Excel workbook (.xlsx).')}</p><button class="btn gold" onclick="downloadGoogleSheetXlsx()">⬇ ${L('Full Data Download (.xlsx)','Full Data Download (.xlsx)')}</button></div>`
+  +(r.rows?`<div class="card"><h3>${L('মাসিক রিপোর্টের সারাংশ','Monthly Report Summary')}</h3>${r.sum.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}<p><small>${L('শুরুর ব্যালেন্স এই রিপোর্টে ধরা নেই। মালামালের দাম টাকার তহবিলে যোগ হয়নি।','Opening balances are not included. In-kind value is not added to the money funds.')}</small></p><button class="btn" onclick="csvRep()">⬇ ${L('এই মাসের রিপোর্ট ডাউনলোড','Download This Month Report')}</button><button class="btn ghost" onclick="window.print()">🖨 ${L('প্রিন্ট / PDF','Print / PDF')}</button></div>`:'');
 }
 async function saveFin(e){
   e.preventDefault();const b=e.target.querySelector('button'),k=S.fin.k,o={created_by:S.profile.id};
@@ -997,10 +997,23 @@ async function saveOpening(fund){
   const v=prompt(L('শুরুর ব্যালেন্স (টাকা)','Opening balance'));if(v===null||v.trim()===''||isNaN(+v))return;
   const {error}=await sb.from('opening_balances').update({amount:+v,updated_by:S.profile.id}).eq('fund',fund);if(error)return alert(error.message);openFin();
 }
-function downloadMemberTransparency(){
-  const tr=S.fin?.trans||{},rows=tr.entries||[],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv=[['তারিখ','ধরন','বিবরণ','টাকা'],...rows.map(x=>[x.date,x.type,x.description,x.amount])].map(r=>r.map(q).join(',')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='madrasa-financial-transparency-'+today()+'.csv';a.click();
+function downloadMemberTransparency(monthOnly=false){
+  const tr=S.fin?.trans||{},m=S.fin?.member||{},entries=tr.entries||[],pays=(S.fin?.pays||[]).filter(x=>x.status==='valid'),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  let ym='';if(monthOnly){ym=prompt(L('কোন মাসের রিপোর্ট চান? YYYY-MM লিখুন','Enter report month (YYYY-MM)'));if(ym===null)return;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym))return alert(L('সঠিক মাস লিখুন, যেমন 2026-12','Enter a valid month, e.g. 2026-12'));}
+  const keep=d=>!monthOnly||String(d||'').slice(0,7)===ym,rows=[['বিভাগ','তারিখ','ধরন','বিবরণ','টাকা','পরিমাণ','একক'],
+    ['নিজের সদস্য হিসাব','', 'Member ID',code(m),'','',''],['নিজের সদস্য হিসাব','','Monthly amount','',m.monthly_amount||0,'',''],
+    ...entries.filter(x=>keep(x.date)).map(x=>['মাদ্রাসার দৃশ্যমান হিসাব',x.date,x.type,x.description,x.amount,'','']),
+    ...pays.filter(x=>keep(x.paid_on)).map(x=>['নিজের ব্যক্তিগত জমার ইতিহাস',x.paid_on,'মাসিক অনুদান',String(x.period_start||'').slice(0,7),x.amount,'','']),
+    ...(tr.stock_entries||[]).filter(x=>keep(x.date)).map(x=>['মালামাল গ্রহণ/ব্যবহার',x.date,x.type,x.item,x.value||'',x.qty||'',x.unit||'']),
+    ...(!monthOnly?(tr.stock||[]).map(x=>['বর্তমান মালামাল মজুত','','বর্তমান মজুত',x.item,x.value_remaining||'',x.remaining||'',x.unit||'']):[])];
+  const csv=rows.map(r=>r.map(q).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=`madrasa-member-finance-${monthOnly?ym:'all'}-${today()}.csv`;a.click();URL.revokeObjectURL(a.href);
+}
+function downloadGoogleSheetXlsx(){
+  if(!isAdm())return alert(L('শুধু Admin এই ফাইল ডাউনলোড করতে পারবেন','Admin access required'));
+  const u=prompt(L('Google Sheet-এর সম্পূর্ণ URL Paste করুন','Paste the full Google Sheet URL'));
+  if(!u)return;const m=String(u).match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);if(!m)return alert(L('সঠিক Google Sheet URL দিন','Please enter a valid Google Sheets URL'));
+  const url=`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=xlsx`;
+  window.open(url,'_blank','noopener');
 }
 function vFinance(){
   if(!canFin()||!S.fin)return vHome();
@@ -1013,7 +1026,7 @@ function vFinance(){
     ${fcard(L('সর্বমোট হিসাব','All-time Summary'),{'মোট সদস্য অনুদান':funds.total_member_in||0,'সাধারণ অনুদান':funds.total_general_in||0,'মোট যাকাত':funds.total_zakat_in||0,'সাধারণ তহবিল ব্যয়':funds.total_expense||0,'যাকাত ব্যয়':funds.total_zakat_out||0,'সাধারণ তহবিল ব্যালেন্স':funds.general_balance||0,'যাকাত তহবিল ব্যালেন্স':funds.zakat_balance||0,'Grand Total Balance':funds.grand_balance||0})}
     <div class="card"><h3>📦 ${L('মালামাল ও মজুতের হিসাব','In-kind Donations & Stock')}</h3>${(tr.stock||[]).map(x=>`<div class="row" style="flex-wrap:wrap"><span><b>${esc(x.item)} (${esc(x.unit||'')})</b><br><small>${L('পাওয়া','Received')}: ${toBn(x.received||0)} · ${L('ব্যবহার','Used')}: ${toBn(x.used||0)} · ${L('অবশিষ্ট','Remaining')}: ${toBn(x.remaining||0)}${x.value_remaining?` · ${L('অবশিষ্ট আনুমানিক মূল্য','Estimated remaining value')}: ${tk(x.value_remaining)}`:''}</small></span></div>`).join('')||L('এখনো কোনো মালামালের তথ্য নেই','No in-kind stock recorded yet')}</div>
     <div class="card"><h3>${L('মালামাল গ্রহণ ও ব্যবহারের বিবরণ','In-kind Received & Usage Details')}</h3>${(tr.stock_entries||[]).map(x=>`<div class="row"><span>${esc(x.date||'')}<br><small>${esc(x.type||'')} · ${esc(x.item||'')} (${esc(x.unit||'')})${x.purpose?' · '+esc(x.purpose):''}</small></span><b>${toBn(x.qty||0)}</b></div>`).join('')||L('কোনো বিবরণ নেই','No stock transactions')}</div>
-    <div class="card"><h3>${L('আয়-ব্যয়ের বিবরণ','Income & Expense Details')}</h3>${entries.map(x=>`<div class="row"><span>${esc(x.date||'')}<br><small>${esc(x.type||'')} · ${esc(x.description||'')}</small></span><b>${x.amount<0?'−':''}${tk(Math.abs(+x.amount||0))}</b></div>`).join('')||L('এখনো কোনো লেনদেন নেই','No transactions yet')}<button class="btn ghost" onclick="downloadMemberTransparency()">⬇ ${L('হিসাব ডাউনলোড','Download report')}</button></div>
+    <div class="card"><h3>${L('আয়-ব্যয়ের বিবরণ','Income & Expense Details')}</h3>${entries.map(x=>`<div class="row"><span>${esc(x.date||'')}<br><small>${esc(x.type||'')} · ${esc(x.description||'')}</small></span><b>${x.amount<0?'−':''}${tk(Math.abs(+x.amount||0))}</b></div>`).join('')||L('এখনো কোনো লেনদেন নেই','No transactions yet')}<button class="btn ghost" onclick="downloadMemberTransparency(false)">⬇ ${L('সব দৃশ্যমান হিসাব ডাউনলোড','Download All Visible Accounts')}</button><button class="btn ghost" onclick="downloadMemberTransparency(true)">⬇ ${L('মাস অনুযায়ী হিসাব ডাউনলোড','Download Month-wise Report')}</button></div>
     <div class="card"><h3>${L('আমার ব্যক্তিগত জমার ইতিহাস','My Personal Payment History')}</h3>${p.map(x=>`<div class="row"><span>${fmtDate(x.paid_on)}<br><small>${esc(String(x.period_start||'').slice(0,7))}</small></span><b>${tk(x.amount)}</b></div>`).join('')||L('এখনো কোনো জমার তথ্য নেই','No payments recorded yet')}</div>`;
   }
   const {k,sum:s,rows}=S.fin,card=(h,a)=>`<div class="card"><h2>${h}</h2>${a.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}</div>`;
