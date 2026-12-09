@@ -472,15 +472,25 @@ function infoCard(){
   ${m.email?`<div class="row"><span>${t('contactEmail')}</span><b>${esc(m.email)}</b></div>`:''}
   </div>`;
 }
+const ENT={in:[['contribution_payments','💰 টাকা · মাসিক অনুদান','Money · Monthly donation'],['extra_donations','💰 টাকা · সাধারণ দান','Money · General donation'],['zakat_receipts','💰 টাকা · যাকাত','Money · Zakat'],['in_kind_donations','📦 মালামাল দান','In-kind donation']],out:[['expenses','💸 টাকা খরচ (মাসিক / সাধারণ তহবিল)','Money expense'],['zakat_expenses','💸 যাকাত ব্যয়','Zakat expense'],['in_kind_usage','📦 মালামাল ব্যবহার','Stock usage']]};
+async function openEntry(grp){S.ent={grp,k:ENT[grp][0][0]};await openFin(S.ent.k,true);if(S.fin&&S.fin.k===S.ent.k)go('app','entry')}
+function vEntry(){
+  if(!isAdm()||!S.ent||!S.fin)return vHome();
+  const g=S.ent.grp,k=S.ent.k,f=FIN[k];
+  return backB()+msgHtml()+`<h2>${g==='in'?L('দান / জমা এন্ট্রি','Donation / Receipt Entry'):L('খরচ এন্ট্রি','Expense Entry')}</h2><div class="card"><label>${L('কী এন্ট্রি দেবেন?','What do you want to record?')}</label><select onchange="S.ent.k=this.value;S.fin.k=this.value;S.fin.edit=null;render()">${ENT[g].map(x=>`<option value="${x[0]}" ${x[0]===k?'selected':''}>${L(x[1],x[2])}</option>`).join('')}</select></div>`
+  +`<form class="card" onsubmit="saveFin(event)">${k==='contribution_payments'?`<label>${L('সদস্য আইডি নম্বর','Member ID no.')}</label><input type="text" oninput="pickById(this)"><b id="pk"></b>`:''}${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`
+  +(g==='in'?`<div class="card"><h3>${L('শুরুর ব্যালেন্স','Opening balance')}</h3>${FUNDS.map(([x,bn,en])=>`<button class="btn sm" onclick="saveOpening('${x}')">${L(bn,en)}</button>`).join('')}</div>`:'');
+}
 function vAdminDash(){
   if(S.profile?.role!=='admin')return vHome();
-  const item=(tab,icon,bn,en,descBn,descEn)=>`<button class="ad-tile" onclick="${tab==='finance'?'S.fv=null;openFin()':`go(\'app\',\'${tab}\')`}"><span class="ad-icon">${icon}</span><span class="ad-copy"><b>${L(bn,en)}</b><small>${L(descBn,descEn)}</small></span><span class="ad-arrow">›</span></button>`;
-  const section=(titleBn,titleEn,content)=>`<section class="ad-section"><h3>${L(titleBn,titleEn)}</h3><div class="ad-grid">${content}</div></section>`;
-  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><small>${L('মাদ্রাসা পরিচালনা','MADRASA ADMINISTRATION')}</small><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('প্রয়োজনীয় কাজগুলো বিভাগ অনুযায়ী সাজানো হয়েছে।','All administration tools, organized by category.')}</p></div></div>`
-  +section('মূল ব্যবস্থাপনা','CORE MANAGEMENT',item('membermgmt','👥','সদস্য ব্যবস্থাপনা','Member Management','সদস্য আইডি, তালিকা ও মাসিক বকেয়া','Member IDs, directory and monthly dues')+item('finance','💰','আর্থিক ব্যবস্থাপনা','Financial Management','ফান্ড, লেনদেন ও আর্থিক রিপোর্ট','Funds, transactions and financial reports')+item('users','🔐','Login ও User Management','Login & User Management','সাধারণ ও সদস্য Login পরিচালনা','Manage public and member logins'))
-  +section('কনটেন্ট ও কার্যক্রম','CONTENT & ACTIVITIES',item('manage','🗂️','নোটিশ, গ্যালারি ও প্রোফাইল','Notices, Gallery & Profiles','শিক্ষক, শিক্ষার্থী, নোটিশ ও ইভেন্ট','Teachers, students, notices and events')+item('islamic','📚','ইসলামিক কনটেন্ট','Islamic Content','হাদিস, দোয়া, সূরা ও নামাজ শিক্ষা','Hadith, Duas, Surahs and prayer education'))
-  +section('মাদ্রাসা ও শিক্ষা ব্যবস্থাপনা','MADRASA & EDUCATION MANAGEMENT',item('edu','🎓','শিক্ষা কার্যক্রম','Education Management','শিক্ষা কার্যক্রম ও তথ্য পরিচালনা','Manage education activities and information')+item('site','🏫','মাদ্রাসার তথ্য ও পরিচিতি','Madrasa Information','লোগো, ব্যানার ও মূল তথ্য সম্পাদনা','Edit logo, banner and basic information'))
-  +section('ওয়েবসাইট সেটিংস','WEBSITE SETTINGS',item('homecontrol','🏠','হোম পেজ কন্ট্রোল','Home Page Control','হোম পেজের অপশন Show/Hide ও সাজান','Show, hide and arrange home page options'));
+  const go_=a=>a==='finance'?'S.fv=null;openFin()':a==='entryin'?"openEntry('in')":a==='entryout'?"openEntry('out')":`go('app','${a}')`;
+  const item=(a,icon,bn,en,dBn,dEn)=>`<button class="ad-tile" onclick="${go_(a)}"><span class="ad-icon">${icon}</span><span class="ad-copy"><b>${L(bn,en)}</b><small>${L(dBn,dEn)}</small></span><span class="ad-arrow">›</span></button>`;
+  const section=(tb,te,c)=>`<section class="ad-section"><h3>${L(tb,te)}</h3><div class="ad-grid">${c}</div></section>`;
+  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2></div></div>`
+  +section('এন্ট্রি','ENTRY',item('entryin','💰','দান / জমা এন্ট্রি','Donation / Receipt','মাসিক, সাধারণ, যাকাত ও মালামাল','Monthly, general, zakat and in-kind')+item('entryout','💸','খরচ এন্ট্রি','Expense Entry','টাকা, যাকাত ব্যয় ও মালামাল ব্যবহার','Money, zakat and stock usage'))
+  +section('ব্যবস্থাপনা','MANAGEMENT',item('membermgmt','👥','সদস্য ব্যবস্থাপনা','Members','আইডি ও লগইন, তালিকা, মাসিক বকেয়া','IDs & logins, list, monthly dues')+item('finance','📒','আর্থিক হিসাব','Accounts','ব্যালেন্স, সব এন্ট্রি ও রিপোর্ট (শুধু দেখা)','Balances, all entries and reports (view only)'))
+  +section('কনটেন্ট','CONTENT',item('manage','🗂️','নোটিশ, গ্যালারি ও প্রোফাইল','Notices, Gallery & Profiles','শিক্ষক, শিক্ষার্থী, নোটিশ, ছবি','Teachers, students, notices, photos')+item('islamic','📚','ইসলামিক কনটেন্ট','Islamic Content','হাদিস, দোয়া, সূরা, নামাজ শিক্ষা','Hadith, duas, surahs, prayer'))
+  +section('ওয়েবসাইট','WEBSITE',item('site','🏫','মাদ্রাসার তথ্য','Madrasa Info','লোগো, ব্যানার, পরিচিতি','Logo, banner, about')+item('homecontrol','🏠','হোম পেজ কন্ট্রোল','Home Control','অপশন Show/Hide ও সাজান','Show/hide and arrange'));
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
@@ -742,7 +752,7 @@ function mGo(tab){closeMenu();if(tab==='finance'){S.fv=null;return openFin()}go(
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
   const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['hafez',L('আমাদের হাফেজ','Our Hafez')],['notices',t('notice')],['gallery',t('gallery')],['islamic',L('ইসলামিক কনটেন্ট লাইব্রেরি','Islamic Content Library')],['location',t('location')],['contact',t('contact')]];
-  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['manage',t('manage')]);
+  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')]);
   if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:[['finance',L('মাদ্রাসার আর্থিক বিবরণ','Madrasa Financial Summary')],['notifs',t('notifs')]]));
   if(p)I.push(['profile',t('profile')]);
   return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
@@ -846,17 +856,16 @@ function vMemberManagement(){
   const cards=[
     ['users',L('Member ID তৈরি ও পরিচালনা','Create & Manage Member IDs'),L('নতুন ID তৈরি, Edit ও Login পরিচালনা','Create IDs, edit profiles and manage logins'),'user-plus'],
     ['finance:regular_members',L('সকল সদস্য','All Members'),L('সদস্য তালিকা, পরিচিতি ও মাসিক নির্ধারিত টাকা','Member directory and monthly amount'),'users'],
-    ['finance:contribution_payments',L('টাকা Entry','Payment Entry'),L('Member ID দিয়ে টাকা জমা ও Payment History','Record payments by Member ID'),'wallet'],
     ['finance:member_status',L('এই মাসের Paid / Due','Monthly Paid / Due'),L('কে কত দিয়েছেন এবং কার কত বাকি—শুধু Admin','Admin-only monthly payment status'),'clipboard-list']
   ];
   return backB()+`<h2>${L('সদস্য ব্যবস্থাপনা','Member Management')}</h2><div class="grid">${cards.map(([tab,title,desc,ic])=>`<button class="card" style="text-align:left;display:block;width:100%;color:var(--ink)" onclick="${tab.startsWith('finance:')?`openFin('${tab.split(':')[1]}')`:`go('app','${tab}')`}"><b>${title}</b><p style="margin:6px 0 0;color:var(--mut);font-size:14px">${desc}</p></button>`).join('')}</div>`;
 }
 
 function vApp(){
-  if(!S.profile&&['notifs','users','profile','manage','mod','admin'].includes(S.tab))S.tab='home';
-  if(S.profile?.role!=='admin'&&['users','manage','mod','admin','homecontrol','site','membermgmt'].includes(S.tab))S.tab='home';
+  if(!S.profile&&['notifs','users','profile','manage','mod','admin','entry'].includes(S.tab))S.tab='home';
+  if(S.profile?.role!=='admin'&&['users','manage','mod','admin','homecontrol','site','membermgmt','entry'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
@@ -925,7 +934,7 @@ const FIN={
 };
 const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes(S.profile?.role);
 async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
-async function openFin(k){
+async function openFin(k,stay){
   try{
     // Monthly Paid / Due is a dashboard view, not a finance table.
     const monthlyStatusView = k==='member_status';
@@ -964,7 +973,7 @@ async function openFin(k){
     const [s,c,m,p,r,rec,use]=await Promise.all([sb.from('fund_summary_v2').select('*').single(),sb.from('expense_categories').select('*').eq('is_active',true),allRows('regular_members','registered_on'),allRows('contribution_payments','paid_on'),k&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):null,allRows('in_kind_donations','donated_on'),allRows('in_kind_usage','used_on')]);
     if(s.error||c.error)throw s.error||c.error;
     S.fin={k,rec,use,sum:s.data,cats:c.data,members:m,pays:p,rows:k==='regular_members'?m:k==='contribution_payments'?p:r||[]};
-    go('app','finance');
+    if(!stay)go('app','finance');
   }catch(e){alert(e.message)}
 }
 function due(m){const a=new Date(m.first_payment_date),b=new Date(today());const n=Math.max(0,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+(b.getDate()>=a.getDate()?1:0));const paid=S.fin.pays.filter(x=>x.member_id===m.id&&x.status==='valid').reduce((s,x)=>s+ +x.amount,0);return n*m.monthly_amount-paid}
@@ -1034,7 +1043,7 @@ async function saveFin(e){
   if(ed){delete o.created_by;FIN[k].f.forEach(x=>{if(!(x[0] in o))o[x[0]]=null})}
   const {error}=ed?await sb.from(k).update(o).eq('id',ed.id):await sb.from(k).insert(o);
   if(error){b.disabled=false;return alert(error.message)}
-  openFin(k);
+  if(S.tab==='entry'){await openFin(k,true);msg('ok',L('সেভ হয়েছে','Saved'));render();window.scrollTo(0,0)}else openFin(k);
 }
 function editMember(id){S.fin.edit=id?S.fin.rows.find(r=>r.id===id):null;render();window.scrollTo(0,0)}
 async function toggleMember(id){
@@ -1050,7 +1059,7 @@ async function reverseFin(id){
 }
 async function saveOpening(fund){
   const v=prompt(L('শুরুর ব্যালেন্স (টাকা)','Opening balance'));if(v===null||v.trim()===''||isNaN(+v))return;
-  const {error}=await sb.from('opening_balances').update({amount:+v,updated_by:S.profile.id}).eq('fund',fund);if(error)return alert(error.message);openFin();
+  const {error}=await sb.from('opening_balances').update({amount:+v,updated_by:S.profile.id}).eq('fund',fund);if(error)return alert(error.message);if(S.tab==='entry'){await openFin(S.ent.k,true);render()}else openFin();
 }
 function downloadMemberTransparency(monthOnly=false,selectedMonth=''){
   const tr=S.fin?.trans||{},m=S.fin?.member||{},entries=tr.entries||[],pays=(S.fin?.pays||[]).filter(x=>x.status==='valid'),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -1116,9 +1125,8 @@ function vFinance(){
     const ym=today().slice(0,7);
     return bk+`<h2>${L('সকল সদস্যের মাসিক হিসাব','All Members — Monthly Status')}</h2><p class="muted">${L('মাস: ','Month: ')}${ym} · ${L('সক্রিয় সদস্য: ','Active members: ')}${activeMembers.length}</p><div class="card"><div class="row"><b>${L('সদস্য','Member')}</b><b>${L('জমা / বাকি','Paid / Due')}</b></div>${activeMembers.map(m=>{const paid=monthPaid(m.id),due=monthDue(m);return `<div class="row"><span><b>${esc(code(m))} · ${esc(m.full_name)}</b><br><small>${L('নির্ধারিত','Expected')}: ${tk(m.monthly_amount)}</small></span><span style="text-align:right"><b>${tk(paid)}</b><br><small style="color:${due>0?'var(--red)':'var(--em)'}">${L('বাকি','Due')}: ${tk(due)}</small></span></div>`}).join('')||`<p>${L('এখনো কোনো সক্রিয় সদস্য পাওয়া যায়নি। আগে Member ID তৈরি করুন।','No active members found. Create Member IDs first.')}</p>`}</div>`;
   }
-  if(!k&&!S.fv)return backB()+`<div class="card"><h2>💼 ${L('আর্থিক ব্যবস্থাপনা','Financial Management')}</h2><p class="muted">${L('প্রতিটি ধরনের আয়, অনুদান, মালামাল ও ব্যয়ের এন্ট্রি আলাদা বিভাগে সাজানো আছে।','Record each income, donation, stock movement and expense in its own section.')}</p><button class="btn gold" style="margin:8px 0;padding:18px" onclick="S.fv='entry';render()">＋ ${L('নতুন এন্ট্রি যোগ করুন','Add New Entry')}</button><button class="btn" style="padding:18px" onclick="openFin('all_entries')">📋 ${L('সব এন্ট্রি দেখুন','View All Entries')}</button><button class="btn" style="padding:18px;margin-top:8px" onclick="openFin('all_expenses')">🧾 ${L('সব খরচ দেখুন','View All Expenses')}</button><button class="btn ghost" style="margin-top:8px" onclick="S.fv='all';render()">📒 ${L('সব তহবিল ও ব্যালেন্স দেখুন','View All Funds & Balances')}</button></div>${isAdm()?`<div class="card" style="margin-top:14px"><h3>📊 ${L('রিপোর্ট ডাউনলোড','Report Download')}</h3><p>${L('মাস অনুযায়ী অথবা সম্পূর্ণ ডাটা ডাউনলোড করুন।','Download month-wise reports or the complete dataset.')}</p><button class="btn" onclick="openReport()">⬇ ${L('Report Download','Report Download')}</button></div>`:''}`;
+  if(!k&&!S.fv)return backB()+`<div class="card"><h2>💼 ${L('আর্থিক হিসাব','Financial Accounts')}</h2><p class="muted">${L('এখানে শুধু হিসাব দেখা যাবে। নতুন এন্ট্রি ড্যাশবোর্ড থেকে দিন।','View only. Add new entries from the Dashboard.')}</p><button class="btn" style="padding:18px" onclick="openFin('all_entries')">📋 ${L('সব এন্ট্রি দেখুন','View All Entries')}</button><button class="btn" style="padding:18px;margin-top:8px" onclick="openFin('all_expenses')">🧾 ${L('সব খরচ দেখুন','View All Expenses')}</button><button class="btn ghost" style="margin-top:8px" onclick="S.fv='all';render()">📒 ${L('সব তহবিল ও ব্যালেন্স দেখুন','View All Funds & Balances')}</button></div>${isAdm()?`<div class="card" style="margin-top:14px"><h3>📊 ${L('রিপোর্ট ডাউনলোড','Report Download')}</h3><p>${L('মাস অনুযায়ী অথবা সম্পূর্ণ ডাটা ডাউনলোড করুন।','Download month-wise reports or the complete dataset.')}</p><button class="btn" onclick="openReport()">⬇ ${L('Report Download','Report Download')}</button></div>`:''}`;
   if(!k&&S.fv==='all')return bk+`<div class="card"><h2>${L('Grand Total — সব তহবিল মিলিয়ে','Grand Total — All Funds')}</h2><div class="row"><span>${L('মোট বর্তমান ব্যালেন্স','Combined current balance')}</span><b>${tk(FUNDS.reduce((a,[f])=>a+(+s['bal_'+f]||0),0))}</b></div><small>${L('যাকাতের ব্যালেন্স আলাদা তহবিল হিসেবেও নিচে দেখানো হয়েছে।','Zakat is also shown separately below.')}</small></div>`+FUNDS.map(([f,bn,en])=>card(L(bn+' তহবিল',en+' fund'),[[L('শুরুর ব্যালেন্স','Opening'),s['open_'+f]],[L('জমা হয়েছে','Received'),s['in_'+f]],[L('খরচ','Spent'),s['out_'+f]],[L('বর্তমান ব্যালেন্স','Balance'),s['bal_'+f]]])).join('')
-    +`<div class="card"><h2>📦 ${L('মালামালের হিসাব','In-kind stock')}</h2>${stock(S.fin.rec,S.fin.use).map(x=>`<div class="row" style="flex-wrap:wrap"><b>${esc(x.item)} (${esc(x.unit)})</b><small>${L('পাওয়া ','Got ')}${toBn(x.rq)} · ${L('লেগেছে ','Used ')}${toBn(x.uq)} · ${L('আছে ','Left ')}${toBn(+x.left.toFixed(2))}${x.hasV?` · ${L('মজুতের দাম ','Value left ')}${tk(Math.round(x.lv))}`:''}</small></div>`).join('')||L('এখনো কোনো মালামাল নেই','No in-kind items yet')}</div>`
     +`<div class="card"><h2>📦 ${L('মালামালের হিসাব','In-kind stock')}</h2>${stock(S.fin.rec,S.fin.use).map(x=>`<div class="row" style="flex-wrap:wrap"><b>${esc(x.item)} (${esc(x.unit)})</b><small>${L('পাওয়া ','Got ')}${toBn(x.rq)} · ${L('লেগেছে ','Used ')}${toBn(x.uq)} · ${L('আছে ','Left ')}${toBn(+x.left.toFixed(2))}${x.hasV?` · ${L('মজুতের দাম ','Value left ')}${tk(Math.round(x.lv))}`:''}</small></div>`).join('')||L('এখনো কোনো মালামাল নেই','No in-kind items yet')}</div>`
 ;
   if(!k&&S.fv==='entry')return bk+`<h2>＋ ${L('নতুন এন্ট্রি যোগ করুন','Add New Entry')}</h2>
@@ -1143,7 +1151,7 @@ function vFinance(){
   if(!k)return bk+(isAdm()?`<button class="btn gold" style="margin-top:8px" onclick="S.fv='member_status';render()">👥 ${L('সকল সদস্য ও এই মাসের জমার অবস্থা','All members & this month payment status')}</button>`:'')+Object.keys(FIN).map(x=>`<button class="btn" style="margin-top:8px" onclick="openFin('${x}')">${L(...FIN[x].n)}</button>`).join('');
   const f=FIN[k],mem=k==='regular_members',name=r=>mem?code(r)+' · '+r.full_name:k==='contribution_payments'?(S.fin.members.find(m=>m.id===r.member_id)||{}).full_name:r.item||r.title||r.beneficiary||r.donor_name||L('নাম প্রকাশে অনিচ্ছুক','Anonymous');
   const showMemberEdit=mem&&isAdm()&&!!S.fin.edit;
-  const showEntryForm=isAdm()&&(!mem||showMemberEdit);
+  const showEntryForm=showMemberEdit;
   return `<button class="btn sm" onclick="openFin()">← ${L('হিসাব','Finance')}</button><h2>${L(...f.n)}</h2>`
     +(showEntryForm?`<form class="card" onsubmit="saveFin(event)">${showMemberEdit?`<h2>${L('সদস্য সম্পাদনা','Edit member')}: ${esc(S.fin.edit.full_name)}</h2><button type="button" class="btn sm ghost" onclick="editMember()">${L('বাতিল','Cancel')}</button>`:''}${k==='contribution_payments'?`<label>${L('সদস্য আইডি নম্বর','Member ID no.')}</label><input type="text" oninput="pickById(this)"><b id="pk"></b>`:''}${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`:'')
     +`<div class="card">${mem?`<div class="row"><b>${L('সদস্য তালিকা','Member List')}</b><small>${rows.length} ${L('জন','members')}</small></div>`:''}${(mem?rows:rows.slice(0,100)).map(r=>{const mp=mem?monthPaid(r.id):0,md=mem?monthDue(r):0;return `<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))+(r.fund?' · '+esc((FUNDS.find(x=>x[0]===r.fund)||[])[1]):'')}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(md>0?L('বকেয়া','Due'):L('পরিশোধিত','Paid'))):(k==='in_kind_donations'||k==='in_kind_usage'?esc(toBn(r.qty||'')+' '+(r.unit||'')+(r.estimated_value?' · '+tk(r.estimated_value):'')):tk(r.amount))}</b>${mem&&isAdm()?`<br><small>${L('এই মাসে জমা','Paid this month')}: ${tk(mp)} · ${L('বাকি','Due')}: ${tk(md)}</small><br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`}).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
