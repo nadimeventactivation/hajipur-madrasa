@@ -448,25 +448,7 @@ function infoCard(){
   </div>`;
 }
 function vAdminDash(){
-  const p=S.profile;
-  let body=p.role==='admin'?`<div class="hero"><button class="dots" onclick="openMenu()">⋮</button><img src="/cover.jpg" alt=""><div class="gt"><div class="g1">${t('hello')},<br><span>${esc(p.role==='admin'?mName():(p.full_name||''))}</span></div><div class="clock"><b id="clk">--:--</b><small id="dt"></small></div></div></div>`:homeTop();
-  if(p.role==='admin'){
-    const mem=S.users.filter(u=>u.role==='member').length,pub=S.users.filter(u=>u.role==='public').length;
-    body+=`<div class="grid">
-      <div class="stat"><small>${t('members')}</small><b>${mem}</b></div>
-      <div class="stat"><small>${t('publicUsers')}</small><b>${pub}</b></div>
-      <div class="stat soon"><small>${t('collection')}</small><b>${t('soon')}</b></div>
-      <div class="stat soon"><small>${t('donation')}</small><b>${t('soon')}</b></div>
-      <div class="stat soon"><small>${t('expense')}</small><b>${t('soon')}</b></div>
-      <div class="stat soon"><small>${t('balance')}</small><b>${t('soon')}</b></div></div>
-      <form class="card" onsubmit="sendAnnouncement(event)"><h2>${t('send')}</h2>
-      <p class="sub" style="text-align:left;margin:0">${t('sendTo')}</p>
-      <label>${t('sendTitle')}</label><input id="at" required maxlength="120">
-      <label>${t('sendBody')}</label><textarea id="ab" rows="3" maxlength="1000"></textarea>
-      <button class="btn" type="submit">${t('send')}</button></form>`;
-  }else{body+=gridHome();}
-  body+=`<button class="btn ghost" onclick="go('app','homecontrol')">🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</button><button class="btn ghost" onclick="go('app','islamic')">📚 ${L('ইসলামিক কনটেন্ট পরিচালনা','Manage Islamic Content')}</button>`;
-  return backB()+msgHtml()+body;
+  return backB()+msgHtml()+`<div class="grid" style="margin-top:14px"><button class="btn ghost" onclick="go('app','homecontrol')">🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</button><button class="btn ghost" onclick="go('app','islamic')">📚 ${L('ইসলামিক কনটেন্ট পরিচালনা','Manage Islamic Content')}</button></div>`;
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
@@ -710,8 +692,8 @@ function mGo(tab){closeMenu();if(tab==='finance'){S.fv=null;return openFin()}go(
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
   const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['hafez',L('আমাদের হাফেজ','Our Hafez')],['notices',t('notice')],['gallery',t('gallery')],['islamic',L('ইসলামিক কনটেন্ট লাইব্রেরি','Islamic Content Library')],['location',t('location')],['contact',t('contact')]];
-  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['site',L('আমাদের সম্পর্কে এডিট','Edit About')],['manage',t('manage')],['users',L('সদস্য আইডি','Member IDs')]);
-  if(p&&p.role!=='public')I.push(['finance',t('finance')],['notifs',t('notifs')]);
+  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['homecontrol',L('হোম পেজ কন্ট্রোল','Home Page Control')],['site',L('আমাদের সম্পর্কে এডিট','Edit About')],['manage',t('manage')],['users',L('সদস্য আইডি','Member IDs')]);
+  if(p&&p.role!=='public')I.push(['finance',p.role==='admin'?L('আর্থিক ব্যবস্থাপনা','Financial Management'):t('finance')],['notifs',t('notifs')]);
   if(p)I.push(['profile',t('profile')]);
   return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
 }
@@ -874,6 +856,13 @@ const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes
 async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 async function openFin(k){
   try{
+    if(!isAdm()){
+      const {data:m,error:me}=await sb.from('regular_members').select('*').eq('user_id',S.profile.id).maybeSingle();
+      if(me)throw me;if(!m)throw new Error(L('আপনার Member ID এখনো সংযুক্ত করা হয়নি। Admin-এর সাথে যোগাযোগ করুন।','No Member ID is linked to your login. Please contact the Admin.'));
+      const {data:p,error:pe}=await sb.from('contribution_payments').select('*').eq('member_id',m.id).order('paid_on',{ascending:false});if(pe)throw pe;
+      S.fin={k:'member_self',member:m,pays:p||[],sum:null,members:[m],rows:p||[],rec:[],use:[],cats:[]};
+      go('app','finance');return;
+    }
     const [s,c,m,p,r,rec,use]=await Promise.all([sb.from('fund_summary_v2').select('*').single(),sb.from('expense_categories').select('*').eq('is_active',true),allRows('regular_members','registered_on'),allRows('contribution_payments','paid_on'),k&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):null,allRows('in_kind_donations','donated_on'),allRows('in_kind_usage','used_on')]);
     if(s.error||c.error)throw s.error||c.error;
     S.fin={k,rec,use,sum:s.data,cats:c.data,members:m,pays:p,rows:k==='regular_members'?m:k==='contribution_payments'?p:r||[]};
@@ -881,6 +870,8 @@ async function openFin(k){
   }catch(e){alert(e.message)}
 }
 function due(m){const a=new Date(m.first_payment_date),b=new Date(today());const n=Math.max(0,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+(b.getDate()>=a.getDate()?1:0));const paid=S.fin.pays.filter(x=>x.member_id===m.id&&x.status==='valid').reduce((s,x)=>s+ +x.amount,0);return n*m.monthly_amount-paid}
+function monthPaid(memberId){const ym=today().slice(0,7);return (S.fin.pays||[]).filter(x=>x.member_id===memberId&&x.status==='valid'&&String(x.period_start).slice(0,7)===ym).reduce((a,x)=>a+(+x.amount||0),0)}
+function monthDue(m){return Math.max(0,(+m.monthly_amount||0)-monthPaid(m.id))}
 function pickById(i){/* by admin-given ID */const m=S.fin.members.find(x=>String(code(x)).toLowerCase()===i.value.trim().toLowerCase()&&x.status==='active'),f=i.form;f.member_id.value=m?m.id:'';f.amount.value=m?m.monthly_amount:'';$('pk').textContent=m?m.full_name+' · '+L('মাসিক ','Monthly ')+tk(m.monthly_amount):L('এই আইডি নেই','ID not found')}
 function finField([k,lb,ty,rq]){
   let o=Array.isArray(ty)?ty:ty==='member'?S.fin.members.filter(m=>m.status==='active').map(m=>[m.id,code(m)+' · '+m.full_name]):ty==='kitem'?[['','—'],...stock(S.fin.rec,[]).filter(x=>x.rq>0).map(x=>[x.item+'|'+x.unit,x.item+' ('+x.unit+') — '+L('আছে ','left ')+toBn(+(x.rq-stock(S.fin.rec,S.fin.use).find(y=>y.item===x.item&&y.unit===x.unit).uq).toFixed(2))])]:ty==='cat'?S.fin.cats.map(c=>[c.id,L(c.name_bn,c.name_en||c.name_bn)]):null;
@@ -928,10 +919,19 @@ function csvRep(){
   const sk=[[],['মালামাল মজুত (এখন পর্যন্ত)'],['জিনিস','একক','পাওয়া','লেগেছে','আছে','আছে-র দাম'],...S.rep.stock.map(x=>[x.item,x.unit,x.rq,x.uq,x.left,x.hasV?Math.round(x.lv):''])],t=[h,...S.rep.rows,...sk].map(r=>r.map(q).join(',')).join('\r\n'),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}));a.download=`hisab-${S.rep.a}-${S.rep.b}.csv`;a.click();
 }
+async function fullDataDownload(){
+  try{
+    const [c,d,x,zr,ze,ik,mem,iu]=await Promise.all([allRows('contribution_payments','paid_on'),allRows('extra_donations','donated_on'),allRows('expenses','expense_date'),allRows('zakat_receipts','received_on'),allRows('zakat_expenses','spent_on'),allRows('in_kind_donations','donated_on'),allRows('regular_members','registered_on'),allRows('in_kind_usage','used_on')]);
+    const valid=a=>a.filter(r=>r.status==='valid'),nm=id=>(mem.find(m=>m.id===id)||{}).full_name||'',fn=v=>(FUNDS.find(q=>q[0]===v)||[])[1]||v;
+    const rows=[...valid(c).map(r=>['মাসিক অনুদান (জমা)',r.paid_on,nm(r.member_id),+r.amount,r.method,r.remarks]),...valid(d).map(r=>['সাধারণ দান (জমা)',r.donated_on,r.donor_name||'নাম প্রকাশে অনিচ্ছুক',+r.amount,r.method,r.remarks]),...valid(x).map(r=>['খরচ - '+fn(r.fund)+' তহবিল',r.expense_date,r.title,-r.amount,r.method,r.remarks,r.memo_path?'আছে':'']),...valid(zr).map(r=>['যাকাত গ্রহণ',r.received_on,r.donor_name||'নাম প্রকাশে অনিচ্ছুক',+r.amount,r.method,r.remarks]),...valid(ze).map(r=>['যাকাত ব্যয়',r.spent_on,r.beneficiary+' ('+r.category+')',-r.amount,'',r.remarks,r.memo_path?'আছে':'']),...valid(ik).map(r=>['মালামাল পাওয়া',r.donated_on,r.item+' - '+(r.donor_name||''),'','',r.remarks,r.memo_path?'আছে':'',r.estimated_value||'',(r.qty||'')+' '+(r.unit||'')]),...valid(iu).map(r=>['মালামাল ব্যবহার',r.used_on,r.item+' - '+(r.purpose||''),'','',r.remarks,r.memo_path?'আছে':'','',(r.qty||'')+' '+(r.unit||'')])].map(r=>{while(r.length<9)r.push('');return r}).sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+    const st=stock(valid(ik),valid(iu)),h=['ধরন','তারিখ','নাম/বিবরণ','টাকা','মাধ্যম','মন্তব্য','মেমো','আনুমানিক দাম','পরিমাণ'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',extra=[[],['মালামাল মজুত (বর্তমান)'],['জিনিস','একক','পাওয়া','লেগেছে','আছে','আছে-র দাম'],...st.map(v=>[v.item,v.unit,v.rq,v.uq,v.left,v.hasV?Math.round(v.lv):''])],csv=[h,...rows,...extra].map(r=>r.map(q).join(',')).join('\r\n'),a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='madrasa-full-financial-data-'+today()+'.csv';a.click();
+  }catch(e){alert(e.message)}
+}
 function vReport(){
   if(!isAdm())return vHome();const r=S.rep||{};
   return backB()+`<form class="card" onsubmit="runReport(event)"><h2>${L('রিপোর্ট','Report')}</h2><label>${L('শুরু','From')}</label><input name="a" type="date" value="${r.a}" required><label>${L('শেষ','To')}</label><input name="b" type="date" value="${r.b}" required><button class="btn" style="margin-top:12px">${L('দেখুন','Show')}</button></form>`
-  +(r.rows?`<div class="card">${r.sum.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}<p><small>${L('শুরুর ব্যালেন্স এই রিপোর্টে ধরা নেই। মালামালের দাম টাকার তহবিলে যোগ হয়নি।','Opening balances are not included. In-kind value is not added to the money funds.')}</small></p><button class="btn" onclick="csvRep()">⬇ ${L('এক্সেল (CSV) ডাউনলোড','Download Excel (CSV)')}</button><button class="btn ghost" onclick="window.print()">🖨 ${L('প্রিন্ট / PDF','Print / PDF')}</button></div>`:'');
+  +(r.rows?`<div class="card">${r.sum.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}<p><small>${L('শুরুর ব্যালেন্স এই রিপোর্টে ধরা নেই। মালামালের দাম টাকার তহবিলে যোগ হয়নি।','Opening balances are not included. In-kind value is not added to the money funds.')}</small></p><button class="btn" onclick="csvRep()">⬇ ${L('তারিখ অনুযায়ী ডাটা ডাউনলোড','Download Date-wise Data')}</button><button class="btn gold" onclick="fullDataDownload()">⬇ ${L('সম্পূর্ণ ডাটা ডাউনলোড','Download Full Data')}</button><button class="btn ghost" onclick="window.print()">🖨 ${L('প্রিন্ট / PDF','Print / PDF')}</button></div>`:'');
 }
 async function saveFin(e){
   e.preventDefault();const b=e.target.querySelector('button'),k=S.fin.k,o={created_by:S.profile.id};
@@ -968,14 +968,19 @@ async function saveOpening(fund){
 }
 function vFinance(){
   if(!canFin()||!S.fin)return vHome();
+  if(S.fin.k==='member_self'){
+    const m=S.fin.member,p=S.fin.pays||[],paid=p.filter(x=>x.status==='valid').reduce((a,x)=>a+(+x.amount||0),0),mp=monthPaid(m.id),md=monthDue(m);
+    return backB()+`<div class="card"><h2>${L('আমার সদস্য হিসাব','My Member Account')}</h2><div class="row"><span>${L('সদস্য আইডি','Member ID')}</span><b>${esc(code(m))}</b></div><div class="row"><span>${L('মাসিক নির্ধারিত টাকা','Monthly amount')}</span><b>${tk(m.monthly_amount)}</b></div><div class="row"><span>${L('এই মাসে জমা','Paid this month')}</span><b>${tk(mp)}</b></div><div class="row"><span>${L('এই মাসে বকেয়া','Due this month')}</span><b style="color:${md>0?'var(--red)':'var(--em)'}">${tk(md)}</b></div><div class="row"><span>${L('এ পর্যন্ত মোট জমা','Total paid to date')}</span><b>${tk(paid)}</b></div></div><div class="card"><h2>${L('আমার জমার ইতিহাস','My payment history')}</h2>${p.map(x=>`<div class="row"><span>${fmtDate(x.paid_on)}<br><small>${esc(String(x.period_start||'').slice(0,7))}</small></span><b>${tk(x.amount)}</b></div>`).join('')||L('এখনো কোনো জমার তথ্য নেই','No payments recorded yet')}</div>`;
+  }
   const {k,sum:s,rows}=S.fin,card=(h,a)=>`<div class="card"><h2>${h}</h2>${a.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}</div>`;
   const bk=`<button class="btn sm" onclick="S.fv=null;render()">← ${L('পেছনে','Back')}</button>`;
+  if(!k&&S.fv==='member_status')return bk+`<h2>${L('সকল সদস্যের মাসিক হিসাব','All Members — Monthly Status')}</h2><div class="card"><div class="row"><b>${L('সদস্য','Member')}</b><b>${L('জমা / বাকি','Paid / Due')}</b></div>${S.fin.members.filter(m=>m.status==='active').map(m=>{const paid=monthPaid(m.id),due=monthDue(m);return `<div class="row"><span><b>${esc(code(m))} · ${esc(m.full_name)}</b><br><small>${L('নির্ধারিত','Expected')}: ${tk(m.monthly_amount)}</small></span><span style="text-align:right"><b>${tk(paid)}</b><br><small style="color:${due>0?'var(--red)':'var(--em)'}">${L('বাকি','Due')}: ${tk(due)}</small></span></div>`}).join('')}</div>`;
   if(!k&&!S.fv)return backB()+`<button class="btn" style="margin:8px 0;padding:22px" onclick="S.fv='all';render()">📒 ${L('সব হিসাব','All accounts')}</button><button class="btn" style="padding:22px" onclick="S.fv='entry';render()">✍ ${L('এন্ট্রি ও তালিকা','Entries')}</button>`;
-  if(!k&&S.fv==='all')return bk+FUNDS.map(([f,bn,en])=>card(L(bn+' তহবিল',en+' fund'),[[L('শুরুর ব্যালেন্স','Opening'),s['open_'+f]],[L('জমা হয়েছে','Received'),s['in_'+f]],[L('খরচ','Spent'),s['out_'+f]],[L('বর্তমান ব্যালেন্স','Balance'),s['bal_'+f]]])).join('')
+  if(!k&&S.fv==='all')return bk+`<div class="card"><h2>${L('Grand Total — সব তহবিল মিলিয়ে','Grand Total — All Funds')}</h2><div class="row"><span>${L('মোট বর্তমান ব্যালেন্স','Combined current balance')}</span><b>${tk(FUNDS.reduce((a,[f])=>a+(+s['bal_'+f]||0),0))}</b></div><small>${L('যাকাতের ব্যালেন্স আলাদা তহবিল হিসেবেও নিচে দেখানো হয়েছে।','Zakat is also shown separately below.')}</small></div>`+FUNDS.map(([f,bn,en])=>card(L(bn+' তহবিল',en+' fund'),[[L('শুরুর ব্যালেন্স','Opening'),s['open_'+f]],[L('জমা হয়েছে','Received'),s['in_'+f]],[L('খরচ','Spent'),s['out_'+f]],[L('বর্তমান ব্যালেন্স','Balance'),s['bal_'+f]]])).join('')
     +`<div class="card"><h2>📦 ${L('মালামালের হিসাব','In-kind stock')}</h2>${stock(S.fin.rec,S.fin.use).map(x=>`<div class="row" style="flex-wrap:wrap"><b>${esc(x.item)} (${esc(x.unit)})</b><small>${L('পাওয়া ','Got ')}${toBn(x.rq)} · ${L('লেগেছে ','Used ')}${toBn(x.uq)} · ${L('আছে ','Left ')}${toBn(+x.left.toFixed(2))}${x.hasV?` · ${L('মজুতের দাম ','Value left ')}${tk(Math.round(x.lv))}`:''}</small></div>`).join('')||L('এখনো কোনো মালামাল নেই','No in-kind items yet')}</div>`
     +`<div class="card"><h2>📦 ${L('মালামালের হিসাব','In-kind stock')}</h2>${stock(S.fin.rec,S.fin.use).map(x=>`<div class="row" style="flex-wrap:wrap"><b>${esc(x.item)} (${esc(x.unit)})</b><small>${L('পাওয়া ','Got ')}${toBn(x.rq)} · ${L('লেগেছে ','Used ')}${toBn(x.uq)} · ${L('আছে ','Left ')}${toBn(+x.left.toFixed(2))}${x.hasV?` · ${L('মজুতের দাম ','Value left ')}${tk(Math.round(x.lv))}`:''}</small></div>`).join('')||L('এখনো কোনো মালামাল নেই','No in-kind items yet')}</div>`
-    +(isAdm()?`<button class="btn" style="margin-top:8px" onclick="openReport()">📊 ${L('রিপোর্ট ও এক্সেল','Report & Excel')}</button>`:'');
-  if(!k)return bk+Object.keys(FIN).map(x=>`<button class="btn" style="margin-top:8px" onclick="openFin('${x}')">${L(...FIN[x].n)}</button>`).join('')
+    +(isAdm()?`<button class="btn" style="margin-top:8px" onclick="openReport()">📊 ${L('এই মাসের হিসাব ও রিপোর্ট','This Month Summary & Report')}</button>`:'');
+  if(!k)return bk+(isAdm()?`<button class="btn gold" style="margin-top:8px" onclick="S.fv='member_status';render()">👥 ${L('সকল সদস্য ও এই মাসের জমার অবস্থা','All members & this month payment status')}</button>`:'')+Object.keys(FIN).map(x=>`<button class="btn" style="margin-top:8px" onclick="openFin('${x}')">${L(...FIN[x].n)}</button>`).join('')
     +(isAdm()?FUNDS.map(([f,bn,en])=>`<button class="btn sm" onclick="saveOpening('${f}')">${L(bn,en)} ${L('শুরুর ব্যালেন্স বসান','opening balance')}</button>`).join(''):'');
   const f=FIN[k],mem=k==='regular_members',name=r=>mem?code(r)+' · '+r.full_name:k==='contribution_payments'?(S.fin.members.find(m=>m.id===r.member_id)||{}).full_name:r.item||r.title||r.beneficiary||r.donor_name||L('নাম প্রকাশে অনিচ্ছুক','Anonymous');
   return `<button class="btn sm" onclick="openFin()">← ${L('হিসাব','Finance')}</button><h2>${L(...f.n)}</h2>`
