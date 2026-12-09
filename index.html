@@ -427,7 +427,7 @@ function vAuth(mode){
 }
 function topBar(){
   const p=S.profile||{};
-  return `<div class="top"><div class="in"><button class="dots" style="position:static;flex:none" onclick="openMenu()">⋯</button><img src="/logo.png" alt=""><b>${esc(mName())}</b>${(!p.role||p.role==='admin')?'':`<span class="pill gold">${t(p.role)}</span>`}</div></div>`;
+  return `<div class="top"><div class="in"><button class="dots" style="position:static;flex:none" onclick="openMenu()">⋯</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><b>${esc(mName())}</b>${(!p.role||p.role==='admin')?'':`<span class="pill gold">${t(p.role)}</span>`}</div></div>`;
 }
 function navBar(){return '';}
 function navBarOld(){
@@ -534,7 +534,7 @@ function vProfile(){
     <div class="card">${langBar()}<button class="btn red" onclick="doLogout()">${t('logout')}</button></div>`;
 }
 function vRecover(){
-  return `<div class="wrap grow"><img class="logo" style="margin-top:12px" src="/logo.png" alt=""><h1>${esc(mName())}</h1>${msgHtml()}
+  return `<div class="wrap grow"><img class="logo" style="margin-top:12px" src="${esc(M().logo_url||'/logo.png')}" alt=""><h1>${esc(mName())}</h1>${msgHtml()}
   <form class="card" onsubmit="doNewPw(event)"><h2>${t('newpw')}</h2><label>${t('password')}</label><input id="pw" type="password" minlength="6" required autocomplete="new-password"><button class="btn" type="submit">${t('save')}</button></form></div>${footer()}`;
 }
 async function doNewPw(e){
@@ -599,9 +599,29 @@ function vRamadan(){
 }
 async function saveRamadan(e){e.preventDefault();const v={start:e.target.start.value},{error}=await sb.from('app_settings').upsert({key:'ramadan',value:v,is_public:true});if(error)return alert(error.message);S.ram=v;render()}
 const SF=[['name_bn','মাদ্রাসার নাম (বাংলা)','text'],['name_en','Madrasa name (English)','text'],['address_bn','ঠিকানা (বাংলা)','text'],['address_en','Address (English)','text'],['phone','ফোন','tel'],['email','ইমেইল','email'],['established','প্রতিষ্ঠার তারিখ','text'],['map_url','Google Maps লিংক','url'],['history','ইতিহাস / পরিচিতি','area'],['education','শিক্ষা কার্যক্রম','area'],['mission','লক্ষ্য ও উদ্দেশ্য (প্রতি লাইনে একটি)','area'],['students','মোট শিক্ষার্থী (সংখ্যা)','number']];
+function aboutSecs(){return (S.about||[]).map(x=>`<div class="card"><h2>${esc(x.title)}</h2>${x.image_url?`<img src="${esc(x.image_url)}" alt="" style="max-width:100%;border-radius:12px">`:''}<p style="white-space:pre-wrap">${esc(x.body||'')}</p></div>`).join('')}
+function vInfo(){return vInfo0()+aboutSecs()}
+async function loadAbout(){const r=await sb.from('about_sections').select('*').order('sort_order').order('created_at');if(!r.error)S.about=r.data}
+function vAbout(){
+  const e=S.abEdit||{};
+  return `<form class="card" onsubmit="saveAbout(event)"><h2>${e.id?L('সম্পাদনা','Edit'):L('নতুন অংশ যোগ করুন','Add a new section')}</h2><label>${L('শিরোনাম (যেমন: আমাদের ইতিহাস)','Title')}</label><input name="title" required value="${esc(e.title||'')}"><label>${L('বিস্তারিত (যত লম্বা খুশি)','Details (any length)')}</label><textarea name="body" rows="8">${esc(e.body||'')}</textarea><label>${L('ছবি (ঐচ্ছিক)','Photo (optional)')}</label><input name="img" type="file" accept="image/*"><label>${L('ক্রম নম্বর (ছোট নম্বর আগে দেখাবে)','Order')}</label><input name="sort_order" type="number" value="${e.sort_order??((S.about||[]).length+1)}"><button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button>${e.id?`<button type="button" class="btn ghost" onclick="S.abEdit=null;render()">${L('বাদ দিন','Cancel')}</button>`:''}</form>`
+  +`<div class="card"><h2>${L('এখন যা আছে','Current sections')}</h2>${(S.about||[]).map(x=>`<div class="row" style="flex-wrap:wrap"><span><b>${esc(x.title)}</b><br><small>${L('ক্রম ','Order ')}${toBn(x.sort_order)}${x.is_active?'':' · '+L('লুকানো','Hidden')}</small></span><span><button class="btn sm" onclick="S.abEdit=S.about.find(y=>y.id==='${x.id}');render();scrollTo(0,0)">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="toggleAbout('${x.id}')">${x.is_active?L('লুকান','Hide'):L('দেখান','Show')}</button><button class="btn sm red" onclick="delAbout('${x.id}')">${L('মুছুন','Delete')}</button></span></div>`).join('')||L('এখনো কিছু যোগ করা হয়নি','Nothing added yet')}</div>`;
+}
+async function saveAbout(e){
+  e.preventDefault();const f=e.target,b=f.querySelector('button'),ed=S.abEdit;b.disabled=true;
+  try{
+    const o={title:f.title.value.trim(),body:f.body.value,sort_order:+f.sort_order.value||0};
+    if(f.img.files[0])o.image_url=await upImg(f.img.files[0],'media/about');
+    const r=ed?await sb.from('about_sections').update(o).eq('id',ed.id):await sb.from('about_sections').insert({...o,created_by:S.session.user.id});
+    if(r.error)throw r.error;
+    S.abEdit=null;await loadAbout();saveSnap();render();
+  }catch(err){b.disabled=false;alert(err.message)}
+}
+async function toggleAbout(id){const x=S.about.find(y=>y.id===id),r=await sb.from('about_sections').update({is_active:!x.is_active}).eq('id',id);if(r.error)return alert(r.error.message);await loadAbout();render()}
+async function delAbout(id){const x=S.about.find(y=>y.id===id);if(!confirm(x.title+' — '+L('মুছে ফেলবেন?','Delete?')))return;const r=await sb.from('about_sections').delete().eq('id',id);if(r.error)return alert(r.error.message);await loadAbout();saveSnap();render()}
 function vSite(){
   if(S.profile?.role!=='admin')return vHome();const m=M();
-  return `<form class="card" onsubmit="saveSite(event)"><h2>${L('সাইট সেটিংস','Site Settings')}</h2>${SF.map(([k,lb,ty])=>{const v=k==='mission'?(m.mission||[]).join('\n'):(m[k]??'');return `<label>${lb}</label>`+(ty==='area'?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" type="${ty}" value="${esc(v)}">`)}).join('')}<label>${L('লোগো (নতুন দিলে বদলাবে)','Logo')}</label><input name="logo" type="file" accept="image/*"><label>${L('হোম ব্যানার (স্লাইড না থাকলে এটি দেখাবে)','Home banner')}</label><input name="banner" type="file" accept="image/*"><button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
+  return vAbout()+`<form class="card" onsubmit="saveSite(event)"><h2>${L('মাদ্রাসার মূল তথ্য ও লোগো','Basic info & logo')}</h2>${SF.map(([k,lb,ty])=>{const v=k==='mission'?(m.mission||[]).join('\n'):(m[k]??'');return `<label>${lb}</label>`+(ty==='area'?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" type="${ty}" value="${esc(v)}">`)}).join('')}<label>${L('লোগো (নতুন দিলে বদলাবে)','Logo')}</label><input name="logo" type="file" accept="image/*"><label>${L('হোম ব্যানার (স্লাইড না থাকলে এটি দেখাবে)','Home banner')}</label><input name="banner" type="file" accept="image/*"><button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
 }
 async function saveSite(e){
   e.preventDefault();const f=e.target,b=f.querySelector('button'),o={};b.disabled=true;
@@ -632,7 +652,7 @@ function vLocation(){const q=encodeURIComponent('Hajipur, Nabinagar, Brahmanbari
   return backB()+`<div class="card center"><h2>${t('location')}</h2><p>${esc(S.lang==='bn'?(M().address_bn||TR.bn.addr):(M().address_en||TR.en.addr))}</p><a class="btn" target="_blank" rel="noopener" href="${esc(M().map_url||'https://maps.app.goo.gl/BeoB4uXfL5L9y5x18')}">📍 ${L('Google Maps-এ দেখুন','Open in Google Maps')}</a></div>`}
 ()=>`<button class="link" onclick="history.back()">← ${L('ফিরে যান','Back')}</button>`;
 function backB(){return `<button class="btn sm" style="margin-bottom:8px" onclick="history.back()">← ${S.lang==='bn'?'পেছনে':'Back'}</button>`}
-function vInfo(){return backB()+aboutCards()}
+function vInfo0(){return backB()+aboutCards()}
 function aboutCards(){const m=M();
   return `<div class="card"><h2>${t('mInfo')}</h2><p style="margin:0"><b>${esc(mName())}</b><br>${t('est')}: ${esc(m.established||'2021-03-01')}</p></div>`+
   (m.history?`<div class="card"><h2>${t('history')}</h2><p style="margin:0">${esc(m.history)}</p></div>`:'')+
@@ -647,7 +667,7 @@ function mGo(tab){closeMenu();if(tab==='finance'){S.fv=null;return openFin()}go(
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
   const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['hafez',L('আমাদের হাফেজ','Our Hafez')],['notices',t('notice')],['gallery',t('gallery')],['location',t('location')],['contact',t('contact')]];
-  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['site',L('সাইট সেটিংস','Site Settings')],['manage',t('manage')],['users',L('সদস্য আইডি','Member IDs')]);
+  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['site',L('আমাদের সম্পর্কে এডিট','Edit About')],['manage',t('manage')],['users',L('সদস্য আইডি','Member IDs')]);
   if(p&&p.role!=='public')I.push(['finance',t('finance')],['notifs',t('notifs')]);
   if(p)I.push(['profile',t('profile')]);
   return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
@@ -678,13 +698,13 @@ hafez:{tbl:'hafez_profiles',lab:['আমাদের হাফেজ','Our Hafez
 };
 
 async function loadMod(k){const m=MOD[k];const tb=(k==='students'&&S.profile?.role!=='admin')?'students_public':m.tbl;const {data}=await sb.from(tb).select('*').order(m.ord,{ascending:!m.desc});S.data[k]=data||[]}
-function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,donors:S.donors,donate:S.donate,zikir:S.zikir,ram:S.ram,settings:S.settings,data:d}))}catch(e){}}
+function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,donors:S.donors,donate:S.donate,zikir:S.zikir,ram:S.ram,about:S.about,settings:S.settings,data:d}))}catch(e){}}
 function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');if(o)Object.assign(S,o)}catch(e){}}
 async function loadHome(){
   if(!navigator.onLine)return;
   const [a,b]=await Promise.all([sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),sb.from('notices').select('id,title,published_on').eq('is_active',true).order('published_on',{ascending:false}).limit(1)]);
   S.slides=a.data||[];S.latest=(b.data||[])[0]||null;const [dn,pay]=await Promise.all([sb.from('donors_public').select('*').order('full_name'),sb.from('app_settings').select('value').eq('key','donate').maybeSingle()]);S.donors=dn.data||[];S.donate=pay.data?.value||{};const rm=await sb.from('app_settings').select('value').eq('key','ramadan').maybeSingle();S.ram=rm.data?.value||null;const zk=await sb.from('app_settings').select('value').eq('key','zikir').maybeSingle();S.zikir=zk.data?.value?.list||[];
-  await Promise.all([loadMod('teachers'),loadMod('students'),loadMod('hafez'),loadMod('results')]);saveSnap();
+  await Promise.all([loadMod('teachers'),loadMod('students'),loadMod('hafez'),loadMod('results'),loadAbout()]);saveSnap();
 }
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
 async function upImg(f,folder){const b=await shrink(f),p=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;const r=await sb.storage.from('public-media').upload(p,b,{contentType:'image/jpeg'});if(r.error)throw r.error;return sb.storage.from('public-media').getPublicUrl(p).data.publicUrl}
