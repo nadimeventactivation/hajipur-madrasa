@@ -146,6 +146,13 @@ html,body{background:#0f4a2c fixed}
 .lite{background:#eef6e8;color:#103d24;border-radius:14px;padding:10px;text-align:center;cursor:pointer}
 .facts{display:flex;gap:6px}.facts>div{flex:1}.facts b{display:block;font-size:22px}
 .fa{margin-top:10px}
+@media (min-width:900px){
+.wrap{max-width:1100px!important;width:100%;margin:0 auto;padding:20px}
+.wrap>.card,.wrap>form{max-width:760px;margin-left:auto;margin-right:auto}
+.tiles{gap:14px}.tiles button{padding:22px 6px;font-size:17px}
+.slider{aspect-ratio:16/5}
+.hd div{font-size:28px}
+}
 </style>
 </head>
 <body>
@@ -353,21 +360,33 @@ async function saveProfile(e){
   msg(error?'err':'ok',error?error.message:t('saved'));render();
 }
 async function uploadPhoto(inp){
-  const f=inp.files[0];if(!f)return;
-  if(f.size>3*1024*1024){msg('err','Max 3MB');render();return}
-  S.msg={type:'ok',text:t('uploading')};render();
-  const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const path=`avatars/${S.session.user.id}-${Date.now()}.${ext}`;
-  const up=await sb.storage.from('public-media').upload(path,f,{upsert:true,contentType:f.type});
-  if(up.error){
-    // Only admins can write to the bucket (RLS). Members/public get a clear message.
-    msg('err',up.error.message);render();return;
-  }
-  const {data}=sb.storage.from('public-media').getPublicUrl(path);
-  await sb.from('profiles').update({photo_url:data.publicUrl}).eq('id',S.session.user.id);
-  S.profile.photo_url=data.publicUrl;msg('ok',t('saved'));render();
+  const f=inp.files[0];inp.value='';if(!f)return;
+  if(f.size>20*1048576)return alert(L('ছবি ২০ MB-এর বেশি','Photo is over 20 MB'));
+  let img;try{img=await createImageBitmap(f)}catch(e){return alert(L('এই ছবিটি খোলা যাচ্ছে না','Cannot open this image'))}
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000e;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:16px';
+  d.innerHTML=`<p>${L('ছবি টেনে সরান, নিচের দণ্ডে বড়-ছোট করুন','Drag to move, slide to zoom')}</p><canvas width="800" height="800" style="width:min(80vw,320px);height:min(80vw,320px);touch-action:none;border:3px solid #e6c66a"></canvas><input type="range" min="1" max="4" step="0.01" value="1" style="width:min(80vw,320px)"><button class="btn">${L('ছবি সেভ করুন','Save photo')}</button><button class="btn ghost">${L('বাতিল','Cancel')}</button>`;
+  document.body.appendChild(d);
+  const c=d.querySelector('canvas'),z=d.querySelector('input'),[ok,no]=d.querySelectorAll('button'),g=c.getContext('2d'),base=800/Math.min(img.width,img.height);
+  let x=0,y=0,last=null;
+  const draw=()=>{const k=base*z.value,w=img.width*k,h=img.height*k,mx=(w-800)/2,my=(h-800)/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));g.drawImage(img,(800-w)/2+x,(800-h)/2+y,w,h)};
+  z.oninput=draw;c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>last=null;
+  c.onpointermove=e=>{if(!last)return;const r=800/c.clientWidth;x+=(e.clientX-last.clientX)*r;y+=(e.clientY-last.clientY)*r;last=e;draw()};
+  no.onclick=()=>d.remove();
+  ok.onclick=async()=>{
+    ok.disabled=true;
+    try{
+      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),path=`avatars/${S.session.user.id}-${Date.now()}.jpg`;
+      const up=await sb.storage.from('public-media').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+      const url=sb.storage.from('public-media').getPublicUrl(path).data.publicUrl;
+      const w=await sb.from('profiles').update({photo_url:url}).eq('id',S.session.user.id);if(w.error)throw w.error;
+      S.profile.photo_url=url;
+      const m=await sb.rpc('set_my_photo',{url});
+      if(m.error)alert(m.error.message);else await loadHome();
+      d.remove();msg('ok',t('saved'));render();
+    }catch(e){ok.disabled=false;alert(e.message)}
+  };
+  draw();
 }
-
 /* ---------- views ---------- */
 function vWelcome(){
   const done=isStandalone()||localStorage.getItem('installChoice')==='installed';
@@ -457,11 +476,11 @@ function vNotifs(){
 function memberForm(){
   if(S.profile?.role!=='admin')return '';
   const m=S.mem?{...(S.donorRow||{}),...S.mem}:{country:'বাংলাদেশ'};
-  const F=[['monthly_amount',L('মাসিক কত টাকা দেবেন','Monthly amount'),'number','required min="1"'],['city',L('বর্তমান শহর','City'),'text',''],['country',L('দেশ','Country'),'text',''],['full_name',L('নাম','Name'),'text','required'],['mobile',L('মোবাইল','Mobile'),'tel',''],['email',L('ইমেইল','Email'),'email','required'],['password',m.id?L('নতুন পাসওয়ার্ড (না বদলালে খালি রাখুন)','New password (blank = keep)'):L('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (8+ characters)'),'text',(m.id?'':'required ')+'minlength="8"']];
+  const F=[['member_code',L('সদস্য আইডি নম্বর','Member ID'),'text','required'],['monthly_amount',L('মাসিক কত টাকা দেবেন','Monthly amount'),'number','required min="1"'],['city',L('বর্তমান শহর','City'),'text',''],['country',L('দেশ','Country'),'text',''],['full_name',L('নাম','Name'),'text','required'],['mobile',L('মোবাইল','Mobile'),'tel',''],['email',L('ইমেইল','Email'),'email','required'],['password',m.id?L('নতুন পাসওয়ার্ড (না বদলালে খালি রাখুন)','New password (blank = keep)'):L('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (8+ characters)'),'text',(m.id?'':'required ')+'minlength="8"']];
   return `<form class="card" onsubmit="saveMember(event)"><h2>${m.id?L('সদস্য আইডি সম্পাদনা','Edit member'):L('নতুন সদস্য আইডি খুলুন','Create member login')}</h2>${F.map(f=>`<label>${f[1]}</label><input name="${f[0]}" type="${f[2]}" value="${esc(m[f[0]]||'')}" ${f[3]} autocomplete="off" autocapitalize="none">`).join('')}<label>${L('ছবি','Photo')}</label><input name="photo" type="file" accept="image/*"><label><input type="checkbox" name="show_mobile" ${m.show_mobile===false?'':'checked'} style="width:auto"> ${L('মোবাইল নম্বর সবাই দেখবে','Show mobile publicly')}</label><button class="btn" style="margin-top:12px">${m.id?L('সেভ করুন','Save'):L('আইডি খুলুন','Create')}</button>${m.id?`<button type="button" class="btn ghost" onclick="editLogin()">${L('বাদ দিন','Cancel')}</button>`:''}</form>`
   +`<div class="card">${(S.users||[]).filter(u=>u.role!=='admin').map(u=>`<div class="row" style="flex-wrap:wrap"><span><b>${esc(u.full_name||u.email)}</b><br><small>${esc(u.email||'')} ${esc(u.mobile||'')}</small></span><span class="pill ${u.status==='active'?'':'red'}">${u.role==='member'?(u.status==='active'?L('সক্রিয়','Active'):L('বন্ধ','Inactive')):L('সদস্য নয়','Not a member')}</span><span><button class="btn sm" onclick="editLogin('${u.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button><button class="btn sm red" onclick="deleteLogin('${u.id}')">${L('মুছুন','Delete')}</button></span></div>`).join('')||L('এখনো কোনো সদস্য আইডি নেই','No member logins yet')}</div>`;
 }
-async function editLogin(id){S.mem=id?{...S.users.find(u=>u.id===id)}:null;S.donorRow=null;if(id){const r=await sb.from('regular_members').select('monthly_amount,city,country,show_mobile').eq('user_id',id).limit(1);if(r.error){S.mem=null;alert(r.error.message)}else S.donorRow=r.data[0]}render();window.scrollTo(0,0)}
+async function editLogin(id){S.mem=id?{...S.users.find(u=>u.id===id)}:null;S.donorRow=null;if(id){const r=await sb.from('regular_members').select('member_code,monthly_amount,city,country,show_mobile').eq('user_id',id).limit(1);if(r.error){S.mem=null;alert(r.error.message)}else S.donorRow=r.data[0]}render();window.scrollTo(0,0)}
 async function deleteLogin(id){
   const u=S.users.find(x=>x.id===id);
   if(!confirm((u.full_name||u.email)+': '+L('আইডিটি স্থায়ীভাবে মুছবেন?','Delete this login permanently?')))return;
@@ -483,7 +502,7 @@ async function saveMember(e){
     const r=await sb.rpc('admin_save_member',{uid,new_email:o.email,new_name:o.full_name.trim(),new_mobile:o.mobile.trim(),new_password:o.password||null});
     if(r.error)throw r.error;
     S.mem={id:uid,full_name:o.full_name,mobile:o.mobile,email:o.email};
-    const d={full_name:o.full_name.trim(),mobile:o.mobile.trim(),monthly_amount:+o.monthly_amount,city:o.city.trim(),country:o.country.trim(),show_mobile:!!o.show_mobile};
+    const d={member_code:o.member_code.trim(),full_name:o.full_name.trim(),mobile:o.mobile.trim(),monthly_amount:+o.monthly_amount,city:o.city.trim(),country:o.country.trim(),show_mobile:!!o.show_mobile};
     if(o.photo&&o.photo.size)d.photo_url=await upImg(o.photo,'media/members');
     const ex=await sb.from('regular_members').select('id').eq('user_id',uid).limit(1);if(ex.error)throw ex.error;
     const w=ex.data.length?await sb.from('regular_members').update(d).eq('id',ex.data[0].id):await sb.from('regular_members').insert({...d,user_id:uid,first_payment_date:today(),created_by:S.profile.id});
@@ -547,19 +566,31 @@ function gridHome(){
   const hz=(S.data.hafez||[]).filter(x=>x.is_active!==false),yr={};hz.forEach(x=>yr[x.hafez_year]=(yr[x.hafez_year]||0)+1);
   return sliderHtml()
   +`<div class="pn greet"><div><b>${L('আসসালামু আলাইকুম','Assalamu Alaikum')}</b>${L('আমাদের মাদ্রাসার অ্যাপে স্বাগতম','Welcome to our madrasa app')}</div><div><span id="wd"></span><br><span id="dt"></span></div><div>🕒<br><span id="clk"></span></div></div>`
-  +`<button class="btn" style="margin-bottom:10px;background:#dcb750;color:#103d24" onclick="go('app','donate')">🤲 ${L('অনুদান দিন','Donate')}</button>`
   +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x[0]}')">${ico(x[1])}${x[2]}</button>`).join('')}</div>`
   +`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`
   +`<div class="two"><div class="pn"><div class="ph2"><span>📄 ${t('latestNotice')}</span><button onclick="go('app','notices')">${t('seeAll')}</button></div><div class="lite" onclick="go('app','notices')">${S.latest?`<b>📢 ${esc(S.latest.title)}</b><br><small>${esc(fmtDate(S.latest.published_on))}</small>`:t('noNotice')}</div></div><div class="pn"><div class="ph2"><span>📊 ${L('সংক্ষিপ্ত তথ্য','At a Glance')}</span></div><div class="facts">${facts.map(x=>`<div class="lite"><b>${toBn(x[0])}</b>${x[1]}</div>`).join('')}</div></div></div>`
   +`<div class="pn" style="margin-top:10px" onclick="go('app','info')"><div class="ph2">${L('আমাদের সম্পর্কে','About Us')}<button>${L('বিস্তারিত','More')}</button></div><div class="lite" style="text-align:left">${esc((m.history||'').slice(0,160))}…</div></div>`
-  +`<div class="pn"><div class="ph2">${L('ইসলামিক জ্ঞান','Islamic Knowledge')}</div><div class="facts">${[L('প্রয়োজনীয় সূরা','Essential Surahs'),L('দৈনন্দিন দোয়া','Daily Duas')].map(x=>`<div class="lite" onclick="go('app','soon')">${x}</div>`).join('')}</div></div>`;
+  +`<div class="pn"><div class="ph2">${L('ইসলামিক জ্ঞান','Islamic Knowledge')}</div><div class="facts">${[L('প্রয়োজনীয় সূরা','Essential Surahs'),L('দৈনন্দিন দোয়া','Daily Duas')].map(x=>`<div class="lite" onclick="go('app','soon')">${x}</div>`).join('')}<div class="lite" onclick="go('app','tasbih')">📿 ${L('ডিজিটাল তাসবিহ','Digital Tasbih')}</div></div></div>`
+  +`<button class="btn" style="margin-top:10px;background:#dcb750;color:#103d24" onclick="go('app','donate')">🤲 ${L('অনুদান দিন','Donate')}</button>`;
 }
 function face(d,z){return `<img src="${esc(d.photo_url||'/logo.png')}" alt="" style="width:${z};aspect-ratio:1;object-fit:cover;border-radius:12px">`}
-function vDonors(){return backB()+`<div class="card"><h2>${L('মাসিক অনুদান সদস্য','Monthly Donation Members')}</h2>${(S.donors||[]).map(d=>`<div class="row" style="cursor:pointer;justify-content:flex-start;gap:10px" onclick="S.donorId='${d.id}';go('app','donor')">${face(d,'52px')}<span><b>${esc(d.full_name)}</b><br><small>${L('আইডি ','ID ')}${toBn(d.serial_no)}</small></span></div>`).join('')||L('এখনো কেউ নেই','No members yet')}</div>`}
-function vDonor(){const d=(S.donors||[]).find(x=>x.id===S.donorId);if(!d)return vDonors();return backB()+`<div class="card center">${face(d,'100%')}<h2>${esc(d.full_name)}</h2><p>${L('আইডি ','ID ')}${toBn(d.serial_no)}</p><p>${esc([d.city,d.country].filter(Boolean).join(', '))}</p>${d.mobile?`<a class="btn" href="tel:${esc(d.mobile)}">📞 ${esc(d.mobile)}</a>`:''}</div>`}
+function vDonors(){return backB()+`<div class="card"><h2>${L('মাসিক অনুদান সদস্য','Monthly Donation Members')}</h2><input placeholder="${L('আইডি বা নাম দিয়ে খুঁজুন','Search ID or name')}" oninput="const q=this.value.toLowerCase();this.parentNode.querySelectorAll('.row').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?'':'none')">${(S.donors||[]).map(d=>`<div class="row" style="cursor:pointer;justify-content:flex-start;gap:10px" onclick="S.donorId='${d.id}';go('app','donor')">${face(d,'52px')}<span><b>${esc(d.full_name)}</b><br><small>${L('আইডি ','ID ')}${esc(code(d))}</small></span></div>`).join('')||L('এখনো কেউ নেই','No members yet')}</div>`}
+function vDonor(){const d=(S.donors||[]).find(x=>x.id===S.donorId);if(!d)return vDonors();return backB()+`<div class="card center">${face(d,'100%')}<h2>${esc(d.full_name)}</h2><p>${L('আইডি ','ID ')}${esc(code(d))}</p><p>${esc([d.city,d.country].filter(Boolean).join(', '))}</p>${d.mobile?`<a class="btn" href="tel:${esc(d.mobile)}">📞 ${esc(d.mobile)}</a>`:''}</div>`}
 const PAY=[['bkash','বিকাশ'],['rocket','রকেট'],['nagad','নগদ']];
 function vDonate(){const d=S.donate||{};return backB()+`<div class="card"><h2>${L('অনুদান দিন','Donate')}</h2>${PAY.map(x=>`<div class="row"><span>${x[1]}</span><b style="user-select:all">${esc(d[x[0]]||L('নম্বর দেওয়া হয়নি','Not set'))}</b></div>`).join('')}</div>`+(S.profile?.role==='admin'?`<form class="card" onsubmit="saveDonate(event)">${PAY.map(x=>`<label>${x[1]}</label><input name="${x[0]}" type="tel" value="${esc(d[x[0]]||'')}">`).join('')}<button class="btn">${L('নম্বর সেভ করুন','Save numbers')}</button></form>`:'')}
 async function saveDonate(e){e.preventDefault();const v=Object.fromEntries(new FormData(e.target));if(!confirm(PAY.map(x=>x[1]+': '+v[x[0]]).join('\n')))return;const {error}=await sb.from('app_settings').upsert({key:'donate',value:v,is_public:true});if(error)return alert(error.message);S.donate=v;render()}
+const TC=['#14603a','#b8860b','#0e7490','#7c3aed','#be123c','#1d4ed8'];
+function openTasbih(mode,i){S.tz={mode,name:i>=0?S.zikir[i]:'',n:0};render()}
+function tapT(b){S.tz.n++;b.textContent=toBn(S.tz.n);b.style.background=TC[S.tz.n%TC.length];if(navigator.vibrate)navigator.vibrate(40);if(b.animate)b.animate([{transform:'scale(.92)'},{transform:'scale(1)'}],160)}
+function resetT(){if(S.tz.n&&!confirm(L('গণনা শূন্য করবেন?','Reset the count?')))return;S.tz.n=0;render()}
+function vTasbih(){
+  const z=S.tz,adm=S.profile?.role==='admin';
+  if(z)return `<button class="btn sm" onclick="S.tz=null;render()">← ${L('পেছনে','Back')}</button><div class="pn center" style="margin-top:8px">${z.mode==='zikir'?`<h2 style="color:#f5d77a">${esc(z.name)}</h2>`:''}<button onclick="tapT(this)" style="width:min(70vw,280px);aspect-ratio:1;border-radius:50%;border:8px solid #e6c66a;background:${TC[z.n%TC.length]};color:#fff;font-size:64px;font-weight:700;margin:20px auto;display:block;cursor:pointer;touch-action:manipulation;user-select:none">${toBn(z.n)}</button><button class="btn" onclick="resetT()">↺ ${L('রিসেট','Reset')}</button></div>`;
+  return backB()+`<div class="card"><h2>📿 ${L('ডিজিটাল তাসবিহ','Digital Tasbih')}</h2><button class="btn" onclick="openTasbih('free',-1)">${L('সাধারণ তাসবিহ কাউন্টার','Plain counter')}</button></div><div class="card"><h2>${L('জিকির নির্বাচন করুন','Choose a zikr')}</h2>${(S.zikir||[]).map((x,i)=>`<div class="row"><span style="flex:1;cursor:pointer" onclick="openTasbih('zikir',${i})">${esc(x)}</span>${adm?`<button class="btn sm red" onclick="delZikir(${i})">${L('মুছুন','Delete')}</button>`:''}</div>`).join('')||L('এখনো কোনো জিকির যোগ করা হয়নি','No zikr added yet')}${adm?`<form onsubmit="addZikir(event)"><input name="z" required placeholder="${L('বাংলায় জিকিরের নাম','Zikr name')}"><button class="btn">${L('যোগ করুন','Add')}</button></form>`:''}</div>`;
+}
+async function saveZikir(list){const {error}=await sb.from('app_settings').upsert({key:'zikir',value:{list},is_public:true});if(error)return alert(error.message);S.zikir=list;render()}
+function addZikir(e){e.preventDefault();const v=e.target.z.value.trim();if(v)saveZikir([...(S.zikir||[]),v])}
+function delZikir(i){if(confirm(S.zikir[i]+' — '+L('মুছবেন?','Delete?')))saveZikir(S.zikir.filter((x,j)=>j!==i))}
 function vPeople(){return backB()+['teachers','students'].map(k=>`<button class="btn" onclick="go('app','${k}')">${t(k)}</button>`).join('')}
 function useGeo(silent){
   if(!navigator.geolocation)return;
@@ -622,7 +653,7 @@ gallery:{tbl:'gallery_items',lab:['ছবি ও ভিডিও গ্যাল
 async function loadMod(k){const m=MOD[k];const tb=(k==='students'&&S.profile?.role!=='admin')?'students_public':m.tbl;const {data}=await sb.from(tb).select('*').order(m.ord,{ascending:!m.desc});S.data[k]=data||[]}
 async function loadHome(){
   const [a,b]=await Promise.all([sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),sb.from('notices').select('id,title,published_on').eq('is_active',true).order('published_on',{ascending:false}).limit(1)]);
-  S.slides=a.data||[];S.latest=(b.data||[])[0]||null;const [dn,pay]=await Promise.all([sb.from('donors_public').select('*').order('serial_no'),sb.from('app_settings').select('value').eq('key','donate').maybeSingle()]);S.donors=dn.data||[];S.donate=pay.data?.value||{};
+  S.slides=a.data||[];S.latest=(b.data||[])[0]||null;const [dn,pay]=await Promise.all([sb.from('donors_public').select('*').order('serial_no'),sb.from('app_settings').select('value').eq('key','donate').maybeSingle()]);S.donors=dn.data||[];S.donate=pay.data?.value||{};const zk=await sb.from('app_settings').select('value').eq('key','zikir').maybeSingle();S.zikir=zk.data?.value?.list||[];
   await Promise.all([loadMod('teachers'),loadMod('students'),loadMod('hafez')]);
 }
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
@@ -678,7 +709,7 @@ function vHome(){return msgHtml()+homeTop()+gridHome()}
 function vApp(){
   if(!S.profile&&['notifs','users','profile','manage','mod','admin'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
@@ -723,17 +754,18 @@ function tick(){
 setInterval(tick,1000);
 
 /* ---------- Package 2: finance ---------- */
+const code=r=>r.member_code||r.serial_no;
 const today=()=>new Date(Date.now()+216e5).toISOString().slice(0,10);
 const tk=n=>'৳ '+toBn(Number(n||0).toLocaleString('en-IN'));
 const MT=['method',['মাধ্যম','Method'],[['cash','নগদ'],['bank','ব্যাংক'],['mobile','মোবাইল ব্যাংকিং'],['other','অন্যান্য']]];
 const RM=['remarks',['মন্তব্য','Remarks'],'text'],AM=['amount',['টাকার পরিমাণ','Amount'],'number',1],DN=['donor_name',['দাতার নাম (খালি রাখা যাবে)','Donor (optional)'],'text'];
 const FIN={
- regular_members:{n:['সদস্য','Members'],d:'registered_on',f:[['full_name',['নাম','Name'],'text',1],['mobile',['মোবাইল','Mobile'],'tel'],['address',['ঠিকানা','Address'],'text'],['city',['বর্তমান শহর','City'],'text'],['country',['দেশ','Country'],'text'],['monthly_amount',['মাসিক টাকা','Monthly amount'],'number',1],['first_payment_date',['প্রথম অনুদানের তারিখ','First donation date'],'date',1]]},
+ regular_members:{n:['সদস্য','Members'],d:'registered_on',f:[['member_code',['সদস্য আইডি নম্বর','Member ID'],'text',1],['full_name',['নাম','Name'],'text',1],['mobile',['মোবাইল','Mobile'],'tel'],['address',['ঠিকানা','Address'],'text'],['city',['বর্তমান শহর','City'],'text'],['country',['দেশ','Country'],'text'],['monthly_amount',['মাসিক টাকা','Monthly amount'],'number',1],['first_payment_date',['প্রথম অনুদানের তারিখ','First donation date'],'date',1]]},
  contribution_payments:{n:['মাসিক অনুদান','Monthly donations'],d:'paid_on',f:[['member_id',['সদস্য','Member'],'member',1],AM,['paid_on',['অনুদানের তারিখ','Donated on'],'date',1],['period_start',['কোন মাসের অনুদান','For month'],'month',1],MT,RM]},
  extra_donations:{n:['অতিরিক্ত দান','Donations'],d:'donated_on',f:[DN,AM,['donated_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],MT,RM]},
- expenses:{n:['খরচ','Expenses'],d:'expense_date',f:[['title',['খরচের বিবরণ','Title'],'text',1],['category_id',['খাত','Category'],'cat',1],AM,['expense_date',['তারিখ','Date'],'date',1],['memo_number',['মেমো নম্বর','Memo no.'],'text'],MT,RM]},
+ expenses:{n:['খরচ','Expenses'],d:'expense_date',f:[['title',['খরচের বিবরণ','Title'],'text',1],['category_id',['খাত','Category'],'cat',1],AM,['expense_date',['তারিখ','Date'],'date',1],['memo_number',['মেমো নম্বর','Memo no.'],'text'],['memo',['মেমো / বিলের ছবি','Memo / bill photo'],'file'],MT,RM]},
  zakat_receipts:{n:['যাকাত গ্রহণ','Zakat received'],d:'received_on',f:[DN,AM,['received_on',['তারিখ','Date'],'date',1],MT,RM]},
- zakat_expenses:{n:['যাকাত ব্যয়','Zakat spent'],d:'spent_on',f:[['beneficiary',['কাকে দেওয়া হলো','Beneficiary'],'text',1],['category',['যাকাতের খাত','Category'],'text',1],AM,['spent_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],RM]}
+ zakat_expenses:{n:['যাকাত ব্যয়','Zakat spent'],d:'spent_on',f:[['beneficiary',['কাকে দেওয়া হলো','Beneficiary'],'text',1],['category',['যাকাতের খাত','Category'],'text',1],AM,['spent_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],['memo',['মেমো / বিলের ছবি','Memo / bill photo'],'file'],RM]}
 };
 const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes(S.profile?.role);
 async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
@@ -746,21 +778,33 @@ async function openFin(k){
   }catch(e){alert(e.message)}
 }
 function due(m){const a=new Date(m.first_payment_date),b=new Date(today());const n=Math.max(0,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+(b.getDate()>=a.getDate()?1:0));const paid=S.fin.pays.filter(x=>x.member_id===m.id&&x.status==='valid').reduce((s,x)=>s+ +x.amount,0);return n*m.monthly_amount-paid}
-function pickById(i){const m=S.fin.members.find(x=>String(x.serial_no)===i.value.trim()&&x.status==='active'),f=i.form;f.member_id.value=m?m.id:'';f.amount.value=m?m.monthly_amount:'';$('pk').textContent=m?m.full_name+' · '+L('মাসিক ','Monthly ')+tk(m.monthly_amount):L('এই আইডি নেই','ID not found')}
+function pickById(i){/* by admin-given ID */const m=S.fin.members.find(x=>String(code(x)).toLowerCase()===i.value.trim().toLowerCase()&&x.status==='active'),f=i.form;f.member_id.value=m?m.id:'';f.amount.value=m?m.monthly_amount:'';$('pk').textContent=m?m.full_name+' · '+L('মাসিক ','Monthly ')+tk(m.monthly_amount):L('এই আইডি নেই','ID not found')}
 function finField([k,lb,ty,rq]){
-  let o=Array.isArray(ty)?ty:ty==='member'?S.fin.members.filter(m=>m.status==='active').map(m=>[m.id,m.serial_no+'. '+m.full_name]):ty==='cat'?S.fin.cats.map(c=>[c.id,L(c.name_bn,c.name_en||c.name_bn)]):null;
+  let o=Array.isArray(ty)?ty:ty==='member'?S.fin.members.filter(m=>m.status==='active').map(m=>[m.id,code(m)+' · '+m.full_name]):ty==='cat'?S.fin.cats.map(c=>[c.id,L(c.name_bn,c.name_en||c.name_bn)]):null;
   const lab=`<label>${Array.isArray(lb)?L(...lb):lb}</label>`;
+  if(ty==='file')return lab+`<input name="${k}" type="file" accept="image/*">`;
   if(o)return lab+`<select name="${k}" required>${Array.isArray(ty)?'':'<option value="">—</option>'}${o.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select>`;
   const ed=S.fin.edit;if(ed)return lab+`<input name="${k}" type="${ty}" value="${esc(ed[k]??'')}" ${ty==='number'?'min="1" step="0.01"':''} ${rq?'required':''}>`;
   return lab+`<input name="${k}" type="${ty}" ${ty==='number'?'min="1" step="0.01"':''} ${ty==='date'?`value="${today()}"`:ty==='month'?`value="${today().slice(0,7)}"`:''} ${rq?'required':''}>`;
 }
+async function upMemo(file){
+  if(file.size>20*1048576)throw new Error(L('ছবি ২০ MB-এর বেশি','Photo is over 20 MB'));
+  const img=await createImageBitmap(file),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82)),path=`memos/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+  const {error}=await sb.storage.from('private-docs').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return path;
+}
+async function showMemo(id){
+  const r=S.fin.rows.find(x=>x.id===id),{data,error}=await sb.storage.from('private-docs').createSignedUrl(r.memo_path,300);if(error)return alert(error.message);
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000e;z-index:99;display:flex;align-items:center;justify-content:center';d.innerHTML=`<img src="${esc(data.signedUrl)}" style="max-width:100%;max-height:100%">`;d.onclick=()=>d.remove();document.body.appendChild(d);
+}
 async function saveFin(e){
   e.preventDefault();const b=e.target.querySelector('button'),k=S.fin.k,o={created_by:S.profile.id};
-  new FormData(e.target).forEach((v,n)=>{if(String(v).trim())o[n]=String(v).trim()});
+  let memo=null;new FormData(e.target).forEach((v,n)=>{if(v instanceof File){if(v.size)memo=v}else if(String(v).trim())o[n]=String(v).trim()});
   if(o.period_start)o.period_start=o.period_start.slice(0,7)+'-01';
   if(!confirm(L('তথ্য ঠিক আছে? সেভ করব?','Save this entry?')))return;
   b.disabled=true;const ed=S.fin.edit;
   if(ed){delete o.created_by;FIN[k].f.forEach(x=>{if(!(x[0] in o))o[x[0]]=null})}
+  if(memo){try{o.memo_path=await upMemo(memo)}catch(x){b.disabled=false;return alert(x.message)}}
   const {error}=ed?await sb.from(k).update(o).eq('id',ed.id):await sb.from(k).insert(o);
   if(error){b.disabled=false;return alert(error.message)}
   openFin(k);
@@ -788,10 +832,10 @@ function vFinance(){
     +card(L('যাকাত তহবিল','Zakat fund'),[[L('শুরুর ব্যালেন্স','Opening'),s.opening_zakat],[L('গ্রহণ','Received'),s.zakat_received],[L('ব্যয়','Spent'),s.zakat_spent],[L('বর্তমান ব্যালেন্স','Balance'),s.balance_zakat]])
     +Object.keys(FIN).map(x=>`<button class="btn" style="margin-top:8px" onclick="openFin('${x}')">${L(...FIN[x].n)}</button>`).join('')
     +(isAdm()?['general','zakat'].map(f=>`<button class="btn sm" onclick="saveOpening('${f}')">${f==='general'?L('সাধারণ','General'):L('যাকাত','Zakat')} ${L('শুরুর ব্যালেন্স বসান','opening balance')}</button>`).join(''):'');
-  const f=FIN[k],mem=k==='regular_members',name=r=>mem?r.serial_no+'. '+r.full_name:k==='contribution_payments'?(S.fin.members.find(m=>m.id===r.member_id)||{}).full_name:r.title||r.beneficiary||r.donor_name||L('নাম প্রকাশে অনিচ্ছুক','Anonymous');
+  const f=FIN[k],mem=k==='regular_members',name=r=>mem?code(r)+' · '+r.full_name:k==='contribution_payments'?(S.fin.members.find(m=>m.id===r.member_id)||{}).full_name:r.title||r.beneficiary||r.donor_name||L('নাম প্রকাশে অনিচ্ছুক','Anonymous');
   return `<button class="btn sm" onclick="openFin()">← ${L('হিসাব','Finance')}</button><h2>${L(...f.n)}</h2>`
-    +(isAdm()?`<form class="card" onsubmit="saveFin(event)">${S.fin.edit?`<h2>${L('সদস্য সম্পাদনা','Edit member')}: ${esc(S.fin.edit.full_name)}</h2><button type="button" class="btn sm ghost" onclick="editMember()">${L('এডিট বাদ দিন','Cancel edit')}</button>`:''}${k==='contribution_payments'?`<label>${L('সদস্য আইডি নম্বর','Member ID no.')}</label><input type="number" oninput="pickById(this)"><b id="pk"></b>`:''}${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`:'')
-    +`<div class="card">${(mem?rows:rows.slice(0,100)).map(r=>`<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(due(r)<0?L('অগ্রিম ','Advance ')+tk(-due(r)):L('বকেয়া ','Due ')+tk(due(r)))):tk(r.amount)}</b>${mem&&isAdm()?`<br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
+    +(isAdm()?`<form class="card" onsubmit="saveFin(event)">${S.fin.edit?`<h2>${L('সদস্য সম্পাদনা','Edit member')}: ${esc(S.fin.edit.full_name)}</h2><button type="button" class="btn sm ghost" onclick="editMember()">${L('এডিট বাদ দিন','Cancel edit')}</button>`:''}${k==='contribution_payments'?`<label>${L('সদস্য আইডি নম্বর','Member ID no.')}</label><input type="text" oninput="pickById(this)"><b id="pk"></b>`:''}${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`:'')
+    +`<div class="card">${(mem?rows:rows.slice(0,100)).map(r=>`<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(due(r)<0?L('অগ্রিম ','Advance ')+tk(-due(r)):L('বকেয়া ','Due ')+tk(due(r)))):tk(r.amount)}</b>${mem&&isAdm()?`<br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${r.memo_path?`<br><button class="btn sm" onclick="showMemo('${r.id}')">🧾 ${L('মেমো','Memo')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
 }
 
 /* ---------- boot ---------- */
