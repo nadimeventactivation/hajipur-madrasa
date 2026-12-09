@@ -709,7 +709,7 @@ function vHome(){return msgHtml()+homeTop()+gridHome()}
 function vApp(){
   if(!S.profile&&['notifs','users','profile','manage','mod','admin'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
@@ -754,13 +754,22 @@ function tick(){
 setInterval(tick,1000);
 
 /* ---------- Package 2: finance ---------- */
+function stock(rec,use){
+  const m={};
+  rec.filter(r=>r.status==='valid'&&r.qty).forEach(r=>{const k=r.item.trim()+'|'+(r.unit||'').trim(),o=m[k]=m[k]||{item:r.item.trim(),unit:(r.unit||'').trim(),rq:0,uq:0,rv:0,vq:0};o.rq+=+r.qty;if(r.estimated_value){o.rv+=+r.estimated_value;o.vq+=+r.qty}});
+  use.filter(r=>r.status==='valid').forEach(r=>{const k=r.item.trim()+'|'+(r.unit||'').trim(),o=m[k]=m[k]||{item:r.item.trim(),unit:(r.unit||'').trim(),rq:0,uq:0,rv:0,vq:0};o.uq+=+r.qty});
+  return Object.values(m).map(o=>{const pu=o.vq?o.rv/o.vq:0;return {...o,left:o.rq-o.uq,uv:pu*o.uq,lv:o.rv-pu*o.uq,hasV:o.vq>0}});
+}
 const code=r=>r.member_code||r.serial_no;
 const today=()=>new Date(Date.now()+216e5).toISOString().slice(0,10);
 const tk=n=>'৳ '+toBn(Number(n||0).toLocaleString('en-IN'));
 const MT=['method',['মাধ্যম','Method'],[['cash','নগদ'],['bank','ব্যাংক'],['mobile','মোবাইল ব্যাংকিং'],['other','অন্যান্য']]];
+const MEMO0=['memo',['ছবি (ঐচ্ছিক)','Photo (optional)'],'file'];
 const RM=['remarks',['মন্তব্য','Remarks'],'text'],AM=['amount',['টাকার পরিমাণ','Amount'],'number',1],DN=['donor_name',['দাতার নাম (খালি রাখা যাবে)','Donor (optional)'],'text'];
 const FUNDS=[['monthly','মাসিক অনুদান','Monthly donations'],['general','সাধারণ দান','General donations'],['zakat','যাকাত','Zakat']];
 const FIN={
+ in_kind_donations:{n:['মালামাল পাওয়া (দান)','In-kind received'],d:'donated_on',f:[DN,['item',['কী জিনিস (যেমন চাল)','Item'],'text',1],['qty',['পরিমাণ (সংখ্যা)','Quantity'],'number',1],['unit',['একক (কেজি / পিস / বস্তা)','Unit'],'text',1],['estimated_value',['মোট আনুমানিক দাম (টাকা)','Total value (Tk)'],'number'],['donated_on',['তারিখ','Date'],'date',1],MEMO0,RM]},
+ in_kind_usage:{n:['মালামাল কাজে লাগানো','In-kind used'],d:'used_on',f:[['item',['কোন জিনিস','Item'],'kitem',1],['qty',['কত লাগল','Quantity used'],'number',1],['used_on',['তারিখ','Date'],'date',1],['purpose',['কী কাজে লাগল','Used for'],'text',1],MEMO0,RM]},
  regular_members:{n:['সদস্য','Members'],d:'registered_on',f:[['member_code',['সদস্য আইডি নম্বর','Member ID'],'text',1],['full_name',['নাম','Name'],'text',1],['mobile',['মোবাইল','Mobile'],'tel'],['address',['ঠিকানা','Address'],'text'],['city',['বর্তমান শহর','City'],'text'],['country',['দেশ','Country'],'text'],['monthly_amount',['মাসিক টাকা','Monthly amount'],'number',1],['first_payment_date',['প্রথম অনুদানের তারিখ','First donation date'],'date',1]]},
  contribution_payments:{n:['মাসিক অনুদান','Monthly donations'],d:'paid_on',f:[['member_id',['সদস্য','Member'],'member',1],AM,['paid_on',['অনুদানের তারিখ','Donated on'],'date',1],['period_start',['কোন মাসের অনুদান','For month'],'month',1],MT,RM]},
  extra_donations:{n:['অতিরিক্ত দান','Donations'],d:'donated_on',f:[DN,AM,['donated_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],MT,RM]},
@@ -772,21 +781,21 @@ const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes
 async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 async function openFin(k){
   try{
-    const [s,c,m,p,r]=await Promise.all([sb.from('fund_summary_v2').select('*').single(),sb.from('expense_categories').select('*').eq('is_active',true),allRows('regular_members','registered_on'),allRows('contribution_payments','paid_on'),k&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):null]);
+    const [s,c,m,p,r,rec,use]=await Promise.all([sb.from('fund_summary_v2').select('*').single(),sb.from('expense_categories').select('*').eq('is_active',true),allRows('regular_members','registered_on'),allRows('contribution_payments','paid_on'),k&&!['regular_members','contribution_payments'].includes(k)?allRows(k,FIN[k].d):null,allRows('in_kind_donations','donated_on'),allRows('in_kind_usage','used_on')]);
     if(s.error||c.error)throw s.error||c.error;
-    S.fin={k,sum:s.data,cats:c.data,members:m,pays:p,rows:k==='regular_members'?m:k==='contribution_payments'?p:r||[]};
+    S.fin={k,rec,use,sum:s.data,cats:c.data,members:m,pays:p,rows:k==='regular_members'?m:k==='contribution_payments'?p:r||[]};
     go('app','finance');
   }catch(e){alert(e.message)}
 }
 function due(m){const a=new Date(m.first_payment_date),b=new Date(today());const n=Math.max(0,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+(b.getDate()>=a.getDate()?1:0));const paid=S.fin.pays.filter(x=>x.member_id===m.id&&x.status==='valid').reduce((s,x)=>s+ +x.amount,0);return n*m.monthly_amount-paid}
 function pickById(i){/* by admin-given ID */const m=S.fin.members.find(x=>String(code(x)).toLowerCase()===i.value.trim().toLowerCase()&&x.status==='active'),f=i.form;f.member_id.value=m?m.id:'';f.amount.value=m?m.monthly_amount:'';$('pk').textContent=m?m.full_name+' · '+L('মাসিক ','Monthly ')+tk(m.monthly_amount):L('এই আইডি নেই','ID not found')}
 function finField([k,lb,ty,rq]){
-  let o=Array.isArray(ty)?ty:ty==='member'?S.fin.members.filter(m=>m.status==='active').map(m=>[m.id,code(m)+' · '+m.full_name]):ty==='cat'?S.fin.cats.map(c=>[c.id,L(c.name_bn,c.name_en||c.name_bn)]):null;
+  let o=Array.isArray(ty)?ty:ty==='member'?S.fin.members.filter(m=>m.status==='active').map(m=>[m.id,code(m)+' · '+m.full_name]):ty==='kitem'?[['','—'],...stock(S.fin.rec,[]).filter(x=>x.rq>0).map(x=>[x.item+'|'+x.unit,x.item+' ('+x.unit+') — '+L('আছে ','left ')+toBn(+(x.rq-stock(S.fin.rec,S.fin.use).find(y=>y.item===x.item&&y.unit===x.unit).uq).toFixed(2))])]:ty==='cat'?S.fin.cats.map(c=>[c.id,L(c.name_bn,c.name_en||c.name_bn)]):null;
   const lab=`<label>${Array.isArray(lb)?L(...lb):lb}</label>`;
   if(ty==='file')return lab+`<input name="${k}" type="file" accept="image/*">`;
   if(o)return lab+`<select name="${k}" required>${Array.isArray(ty)?'':'<option value="">—</option>'}${o.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select>`;
-  const ed=S.fin.edit;if(ed)return lab+`<input name="${k}" type="${ty}" value="${esc(ed[k]??'')}" ${ty==='number'?'min="1" step="0.01"':''} ${rq?'required':''}>`;
-  return lab+`<input name="${k}" type="${ty}" ${ty==='number'?'min="1" step="0.01"':''} ${ty==='date'?`value="${today()}"`:ty==='month'?`value="${today().slice(0,7)}"`:''} ${rq?'required':''}>`;
+  const ed=S.fin.edit;if(ed)return lab+`<input name="${k}" type="${ty}" value="${esc(ed[k]??'')}" ${ty==='number'?'min="0.01" step="0.01"':''} ${rq?'required':''}>`;
+  return lab+`<input name="${k}" type="${ty}" ${ty==='number'?'min="0.01" step="0.01"':''} ${ty==='date'?`value="${today()}"`:ty==='month'?`value="${today().slice(0,7)}"`:''} ${rq?'required':''}>`;
 }
 async function upMemo(file){
   if(file.size>20*1048576)throw new Error(L('ছবি ২০ MB-এর বেশি','Photo is over 20 MB'));
@@ -798,10 +807,43 @@ async function showMemo(id){
   const r=S.fin.rows.find(x=>x.id===id),{data,error}=await sb.storage.from('private-docs').createSignedUrl(r.memo_path,300);if(error)return alert(error.message);
   const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000e;z-index:99;display:flex;align-items:center;justify-content:center';d.innerHTML=`<img src="${esc(data.signedUrl)}" style="max-width:100%;max-height:100%">`;d.onclick=()=>d.remove();document.body.appendChild(d);
 }
+async function rng(tb,col,a,b){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').eq('status','valid').gte(col,a).lte(col,b).order(col).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
+function openReport(){const t=today();S.rep={a:t.slice(0,8)+'01',b:t};go('app','report')}
+async function runReport(e){
+  e.preventDefault();const f=e.target;S.rep={a:f.a.value,b:f.b.value};f.querySelector('button').disabled=true;
+  try{
+    const [c,d,x,zr,ze,ik,mem,iu,irAll,iuAll]=await Promise.all([rng('contribution_payments','paid_on',S.rep.a,S.rep.b),rng('extra_donations','donated_on',S.rep.a,S.rep.b),rng('expenses','expense_date',S.rep.a,S.rep.b),rng('zakat_receipts','received_on',S.rep.a,S.rep.b),rng('zakat_expenses','spent_on',S.rep.a,S.rep.b),rng('in_kind_donations','donated_on',S.rep.a,S.rep.b),allRows('regular_members','registered_on'),rng('in_kind_usage','used_on',S.rep.a,S.rep.b),allRows('in_kind_donations','donated_on'),allRows('in_kind_usage','used_on')]);
+    const nm=id=>(mem.find(m=>m.id===id)||{}).full_name||'';const fn=v=>(FUNDS.find(q=>q[0]===v)||[])[1]||v;
+    const rows=[
+      ...c.map(r=>['মাসিক অনুদান (জমা)',r.paid_on,nm(r.member_id),+r.amount,r.method,r.remarks]),
+      ...d.map(r=>['সাধারণ দান (জমা)',r.donated_on,r.donor_name||'নাম প্রকাশে অনিচ্ছুক',+r.amount,r.method,r.remarks]),
+      ...x.map(r=>['খরচ - '+fn(r.fund)+' তহবিল',r.expense_date,r.title,-r.amount,r.method,r.remarks,r.memo_path?'আছে':'']),
+      ...zr.map(r=>['যাকাত গ্রহণ',r.received_on,r.donor_name||'নাম প্রকাশে অনিচ্ছুক',+r.amount,r.method,r.remarks]),
+      ...ze.map(r=>['যাকাত ব্যয়',r.spent_on,r.beneficiary+' ('+r.category+')',-r.amount,'',r.remarks,r.memo_path?'আছে':'']),
+      ...ik.map(r=>['মালামাল পাওয়া',r.donated_on,r.item+' - '+(r.donor_name||''),'','',r.remarks,r.memo_path?'আছে':'',r.estimated_value||'',(r.qty||'')+' '+(r.unit||'')]),
+      ...iu.map(r=>['মালামাল ব্যবহার',r.used_on,r.item+' - '+(r.purpose||''),'','',r.remarks,r.memo_path?'আছে':'','',(r.qty||'')+' '+(r.unit||'')])];
+    const stk=stock(irAll,iuAll);S.rep.stock=stk;
+    S.rep.rows=rows.map(r=>{r=[...r];while(r.length<9)r.push('');return r}).sort((p,q)=>String(p[1]).localeCompare(String(q[1])));
+    const sm=k=>rows.filter(r=>r[0].startsWith(k)).reduce((t,r)=>t+Math.abs(+r[3]||0),0);
+    S.rep.sum=[['মাসিক অনুদান জমা',sm('মাসিক')],['সাধারণ দান জমা',sm('সাধারণ')],['যাকাত গ্রহণ',sm('যাকাত গ্রহণ')],['খরচ (মাসিক ও সাধারণ তহবিল)',sm('খরচ')],['যাকাত ব্যয়',sm('যাকাত ব্যয়')]];S.rep.sum.push(['মালামাল পাওয়া (মোট দাম, এই সময়ে)',ik.reduce((t,r)=>t+ +(r.estimated_value||0),0)],['মালামাল মজুতের দাম (এখন পর্যন্ত)',Math.round(stk.reduce((t,x)=>t+x.lv,0))]);
+    render();
+  }catch(err){alert(err.message);f.querySelector('button').disabled=false}
+}
+function csvRep(){
+  const h=['ধরন','তারিখ','নাম/বিবরণ','টাকা','মাধ্যম','মন্তব্য','মেমো','আনুমানিক দাম','পরিমাণ'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const sk=[[],['মালামাল মজুত (এখন পর্যন্ত)'],['জিনিস','একক','পাওয়া','লেগেছে','আছে','আছে-র দাম'],...S.rep.stock.map(x=>[x.item,x.unit,x.rq,x.uq,x.left,x.hasV?Math.round(x.lv):''])],t=[h,...S.rep.rows,...sk].map(r=>r.map(q).join(',')).join('\r\n'),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}));a.download=`hisab-${S.rep.a}-${S.rep.b}.csv`;a.click();
+}
+function vReport(){
+  const r=S.rep||{};
+  return backB()+`<form class="card" onsubmit="runReport(event)"><h2>${L('রিপোর্ট','Report')}</h2><label>${L('শুরু','From')}</label><input name="a" type="date" value="${r.a}" required><label>${L('শেষ','To')}</label><input name="b" type="date" value="${r.b}" required><button class="btn" style="margin-top:12px">${L('দেখুন','Show')}</button></form>`
+  +(r.rows?`<div class="card">${r.sum.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}<p><small>${L('শুরুর ব্যালেন্স এই রিপোর্টে ধরা নেই। মালামালের দাম টাকার তহবিলে যোগ হয়নি।','Opening balances are not included. In-kind value is not added to the money funds.')}</small></p><button class="btn" onclick="csvRep()">⬇ ${L('এক্সেল (CSV) ডাউনলোড','Download Excel (CSV)')}</button><button class="btn ghost" onclick="window.print()">🖨 ${L('প্রিন্ট / PDF','Print / PDF')}</button></div>`:'');
+}
 async function saveFin(e){
   e.preventDefault();const b=e.target.querySelector('button'),k=S.fin.k,o={created_by:S.profile.id};
   let memo=null;new FormData(e.target).forEach((v,n)=>{if(v instanceof File){if(v.size)memo=v}else if(String(v).trim())o[n]=String(v).trim()});
   if(o.period_start)o.period_start=o.period_start.slice(0,7)+'-01';
+  if(k==='in_kind_usage'){const [it,un]=o.item.split('|'),st=stock(S.fin.rec,S.fin.use).find(x=>x.item===it&&x.unit===un);o.item=it;o.unit=un;if(st&&+o.qty>st.left&&!confirm(L('সতর্কতা: মজুতের চেয়ে বেশি ব্যবহার দেখানো হচ্ছে!','Warning: more than the stock in hand!')))return}
   const fk=k==='expenses'?o.fund:k==='zakat_expenses'?'zakat':null;
   const low=fk&&+o.amount>+S.fin.sum['bal_'+fk];
   if(!confirm((low?L('সতর্কতা: এই তহবিলে এত টাকা নেই!\n','Warning: not enough money in this fund!\n'):'')+L('তথ্য ঠিক আছে? সেভ করব?','Save this entry?')))return;
@@ -832,12 +874,14 @@ function vFinance(){
   if(!canFin()||!S.fin)return vHome();
   const {k,sum:s,rows}=S.fin,card=(h,a)=>`<div class="card"><h2>${h}</h2>${a.map(x=>`<div class="row"><span>${x[0]}</span><b>${tk(x[1])}</b></div>`).join('')}</div>`;
   if(!k)return backB()+FUNDS.map(([f,bn,en])=>card(L(bn+' তহবিল',en+' fund'),[[L('শুরুর ব্যালেন্স','Opening'),s['open_'+f]],[L('জমা হয়েছে','Received'),s['in_'+f]],[L('খরচ','Spent'),s['out_'+f]],[L('বর্তমান ব্যালেন্স','Balance'),s['bal_'+f]]])).join('')
+    +`<div class="card"><h2>📦 ${L('মালামালের হিসাব','In-kind stock')}</h2>${stock(S.fin.rec,S.fin.use).map(x=>`<div class="row" style="flex-wrap:wrap"><b>${esc(x.item)} (${esc(x.unit)})</b><small>${L('পাওয়া ','Got ')}${toBn(x.rq)} · ${L('লেগেছে ','Used ')}${toBn(x.uq)} · ${L('আছে ','Left ')}${toBn(+x.left.toFixed(2))}${x.hasV?` · ${L('মজুতের দাম ','Value left ')}${tk(Math.round(x.lv))}`:''}</small></div>`).join('')||L('এখনো কোনো মালামাল নেই','No in-kind items yet')}</div>`
+    +`<button class="btn" style="margin-top:8px" onclick="openReport()">📊 ${L('রিপোর্ট ও এক্সেল','Report & Excel')}</button>`
     +Object.keys(FIN).map(x=>`<button class="btn" style="margin-top:8px" onclick="openFin('${x}')">${L(...FIN[x].n)}</button>`).join('')
     +(isAdm()?FUNDS.map(([f,bn,en])=>`<button class="btn sm" onclick="saveOpening('${f}')">${L(bn,en)} ${L('শুরুর ব্যালেন্স বসান','opening balance')}</button>`).join(''):'');
-  const f=FIN[k],mem=k==='regular_members',name=r=>mem?code(r)+' · '+r.full_name:k==='contribution_payments'?(S.fin.members.find(m=>m.id===r.member_id)||{}).full_name:r.title||r.beneficiary||r.donor_name||L('নাম প্রকাশে অনিচ্ছুক','Anonymous');
+  const f=FIN[k],mem=k==='regular_members',name=r=>mem?code(r)+' · '+r.full_name:k==='contribution_payments'?(S.fin.members.find(m=>m.id===r.member_id)||{}).full_name:r.item||r.title||r.beneficiary||r.donor_name||L('নাম প্রকাশে অনিচ্ছুক','Anonymous');
   return `<button class="btn sm" onclick="openFin()">← ${L('হিসাব','Finance')}</button><h2>${L(...f.n)}</h2>`
     +(isAdm()?`<form class="card" onsubmit="saveFin(event)">${S.fin.edit?`<h2>${L('সদস্য সম্পাদনা','Edit member')}: ${esc(S.fin.edit.full_name)}</h2><button type="button" class="btn sm ghost" onclick="editMember()">${L('এডিট বাদ দিন','Cancel edit')}</button>`:''}${k==='contribution_payments'?`<label>${L('সদস্য আইডি নম্বর','Member ID no.')}</label><input type="text" oninput="pickById(this)"><b id="pk"></b>`:''}${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`:'')
-    +`<div class="card">${(mem?rows:rows.slice(0,100)).map(r=>`<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))+(r.fund?' · '+esc((FUNDS.find(x=>x[0]===r.fund)||[])[1]):'')}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(due(r)<0?L('অগ্রিম ','Advance ')+tk(-due(r)):L('বকেয়া ','Due ')+tk(due(r)))):tk(r.amount)}</b>${mem&&isAdm()?`<br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${r.memo_path?`<br><button class="btn sm" onclick="showMemo('${r.id}')">🧾 ${L('মেমো','Memo')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
+    +`<div class="card">${(mem?rows:rows.slice(0,100)).map(r=>`<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))+(r.fund?' · '+esc((FUNDS.find(x=>x[0]===r.fund)||[])[1]):'')}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(due(r)<0?L('অগ্রিম ','Advance ')+tk(-due(r)):L('বকেয়া ','Due ')+tk(due(r)))):(k==='in_kind_donations'||k==='in_kind_usage'?esc(toBn(r.qty||'')+' '+(r.unit||'')+(r.estimated_value?' · '+tk(r.estimated_value):'')):tk(r.amount))}</b>${mem&&isAdm()?`<br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button><button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${r.memo_path?`<br><button class="btn sm" onclick="showMemo('${r.id}')">🧾 ${L('মেমো','Memo')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
 }
 
 /* ---------- boot ---------- */
