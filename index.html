@@ -448,7 +448,9 @@ function infoCard(){
   </div>`;
 }
 function vAdminDash(){
-  return backB()+msgHtml()+`<div class="grid" style="margin-top:14px"><button class="btn ghost" onclick="go('app','homecontrol')">🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</button><button class="btn ghost" onclick="go('app','islamic')">📚 ${L('ইসলামিক কনটেন্ট পরিচালনা','Manage Islamic Content')}</button></div>`;
+  if(S.profile?.role!=='admin')return vHome();
+  const item=(tab,icon,bn,en,descBn,descEn)=>`<button class="card" style="text-align:left;display:block;width:100%;color:var(--ink)" onclick="go('app','${tab}')"><div style="font-size:24px;margin-bottom:8px">${icon}</div><b>${L(bn,en)}</b><p style="margin:6px 0 0;color:var(--mut);font-size:13px">${L(descBn,descEn)}</p></button>`;
+  return backB()+msgHtml()+`<div class="card"><h2>⚙️ ${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('মাদ্রাসার সকল ব্যবস্থাপনা ও সেটিংস এক জায়গা থেকে পরিচালনা করুন।','Manage madrasa operations and settings from one place.')}</p></div><h3>${L('ম্যানেজমেন্ট','Management')}</h3><div class="grid">${item('membermgmt','👥','সদস্য ব্যবস্থাপনা','Member Management','সদস্য আইডি, তালিকা, টাকা Entry ও বকেয়া','Member IDs, directory, payment entry and dues')}${item('finance','💰','আর্থিক ব্যবস্থাপনা','Financial Management','মাসিক, মোট হিসাব, Fund ও রিপোর্ট','Monthly, total accounts, funds and reports')}${item('islamic','📚','ইসলামিক কনটেন্ট','Islamic Content Management','হাদিস, দোয়া, সূরা ও নামাজ শিক্ষা','Manage Hadith, Duas, Surahs and prayer education')}${item('manage','🗂️','নোটিশ, গ্যালারি ও প্রোফাইল','Notices, Gallery & Profiles','শিক্ষক, শিক্ষার্থী, নোটিশ ও গ্যালারি পরিচালনা','Manage teachers, students, notices and gallery')}${item('edu','🎓','শিক্ষা কার্যক্রম','Education Management','মাদ্রাসার শিক্ষা কার্যক্রম দেখুন ও পরিচালনা','View and manage education information')}</div><h3 style="margin-top:22px">${L('সেটিংস','Settings')}</h3><div class="grid">${item('homecontrol','🏠','হোম পেজ কন্ট্রোল','Home Page Control','হোম পেজের অপশন Show/Hide ও সাজান','Show, hide and arrange home page options')}${item('site','🏫','মাদ্রাসার তথ্য ও পরিচিতি','Madrasa Information','লোগো, ব্যানার ও মূল তথ্য সম্পাদনা','Edit logo, banner and basic information')}</div>`;
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
@@ -692,8 +694,8 @@ function mGo(tab){closeMenu();if(tab==='finance'){S.fv=null;return openFin()}go(
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
   const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['hafez',L('আমাদের হাফেজ','Our Hafez')],['notices',t('notice')],['gallery',t('gallery')],['islamic',L('ইসলামিক কনটেন্ট লাইব্রেরি','Islamic Content Library')],['location',t('location')],['contact',t('contact')]];
-  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['membermgmt',L('সদস্য ব্যবস্থাপনা','Member Management')],['homecontrol',L('হোম পেজ কন্ট্রোল','Home Page Control')],['site',L('আমাদের সম্পর্কে এডিট','Edit About')],['manage',t('manage')]);
-  if(p&&p.role!=='public')I.push(['finance',p.role==='admin'?L('আর্থিক ব্যবস্থাপনা','Financial Management'):t('finance')],['notifs',t('notifs')]);
+  if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')],['manage',t('manage')]);
+  if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:[['finance',t('finance')],['notifs',t('notifs')]]));
   if(p)I.push(['profile',t('profile')]);
   return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
 }
