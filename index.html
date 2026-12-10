@@ -256,6 +256,13 @@ nav button{color:#e5f3e8!important;} nav button.on{color:#ffe18a!important;}
   font-size:11px!important;line-height:19px!important;text-align:center!important;
 }
 
+
+.hd button[aria-label="notifications"]{width:34px;height:34px;font-size:16px;border-radius:10px}
+.hd button[aria-label="notifications"] .badge{top:-5px;right:-5px;left:auto;font-size:9px;line-height:14px;min-width:14px;padding:0 3px}
+.drawer-language{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f5faf7}
+.drawer-language>div{font-weight:700;color:var(--emd);padding:4px 8px}
+.drawer-language button{display:inline-block;width:48%;text-align:center;border:1px solid var(--line);border-radius:8px;margin:4px 1%;padding:9px 4px;background:#fff}
+
 </style>
 </head>
 <body>
@@ -663,7 +670,7 @@ function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;
 setInterval(()=>{if(S.view==='app'&&S.tab==='home'&&slides()&&!S.menu)slideBy(1)},5000);
 function homeTop(){
   const w=mName().split(' '),k=Math.ceil(w.length/2),n=unread(),p=S.profile;
-  return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">🔔${n?`<i class="badge">${toBn(n)}</i>`:''}</button><button aria-label="language" style="font-size:14px" onclick="setLang(S.lang==='bn'?'en':'bn')">${S.lang==='bn'?'English':'বাংলা'}</button></div></div>`;
+  return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">🔔${n?`<i class="badge">${toBn(n)}</i>`:''}</button></div></div>`;
 }
 function sliderHtml(){
   const sl=slides(),n=sl?sl.length:1,i=(S.slide||0)%n;
@@ -943,7 +950,7 @@ function drawer(){
   if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')]);
   if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:[['finance',L('মাদ্রাসার আর্থিক বিবরণ','Madrasa Financial Summary')],['notifs',t('notifs')]]));
   if(p)I.push(['profile',t('profile')]);
-  return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
+  return `<div class="drawer" onclick="history.back()"><div onclick="event.stopPropagation()"><h2>${t('menu')}</h2>${p?`<div class="msg ok" style="margin:0 0 6px">✔ ${L('লগইন করা আছে','Logged in')}: ${esc(p.role==='admin'?L('অ্যাডমিন','Admin'):(p.full_name||p.email))}</div><button style="color:var(--red)" onclick="closeMenu();doLogout()">🚪 ${t('logout')}</button>`:`<button style="color:var(--em)" onclick="closeMenu();go('login')">🔐 ${t('login')}</button>`}${I.map(x=>`<button onclick="mGo('${x[0]}')">${x[1]}</button>`).join('')}<div class="drawer-language"><div>${L('ভাষা নির্বাচন','Language')}</div><button onclick="setLang('bn')">বাংলা ${S.lang==='bn'?'✓':''}</button><button onclick="setLang('en')">English ${S.lang==='en'?'✓':''}</button></div>${deferredPrompt?`<button onclick="closeMenu();doInstall()">⬇️ ${t('install')}</button>`:''}</div></div>`;
 }
 
 /* ---------- Package 1: teachers / students / notices / gallery ---------- */
