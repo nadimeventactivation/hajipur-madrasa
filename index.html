@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>হাজীপুর নূরে মদিনা মাদ্রাসা ও এতিমখানা</title>
-<meta name="theme-color" content="#0c3d24">
+<meta name="theme-color" content="#0c3d24"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -357,7 +357,7 @@ async function loadAdminData(){
   const {data}=await sb.from('profiles').select('id,email,full_name,mobile,role,status,created_at').order('created_at',{ascending:false});
   S.users=data||[];
 }
-const unread=()=>S.notifs.filter(n=>!n.is_read).length;
+const unread=()=>S.notifs.filter(n=>!n.is_read&&String((n.title_bn||n.title_en||'')).trim().length>0).length;
 
 /* ---------- actions ---------- */
 async function doInstall(){
@@ -633,7 +633,7 @@ function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;
 setInterval(()=>{if(S.view==='app'&&S.tab==='home'&&slides()&&!S.menu)slideBy(1)},5000);
 function homeTop(){
   const w=mName().split(' '),k=Math.ceil(w.length/2),n=unread(),p=S.profile;
-  return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">🔔${n?`<i class="badge">${toBn(n)}</i>`:''}</button><button aria-label="language" style="font-size:14px" onclick="setLang('${L('en','bn')}')">${L('EN','বাং')}</button></div></div>`;
+  return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">🔔${n?`<i class="badge">${toBn(n)}</i>`:''}</button><button aria-label="language" style="font-size:14px" onclick="setLang(S.lang==='bn'?'en':'bn')">${S.lang==='bn'?'English':'বাংলা'}</button></div></div>`;
 }
 function sliderHtml(){
   const sl=slides(),n=sl?sl.length:1,i=(S.slide||0)%n;
