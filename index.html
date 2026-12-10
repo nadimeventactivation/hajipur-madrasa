@@ -588,8 +588,11 @@ async function loadProfile(){
   // A legacy login may still have role=public even though Admin linked a regular Donor Member ID.
   // Detect the explicit user_id link and expose the read-only Member finance area.
   if(data&&data.role==='public'){
-    const linked=await sb.from('regular_members').select('id').eq('user_id',session.user.id).limit(1).maybeSingle();
-    if(!linked.error&&linked.data)S.profile={...data,role:'member'};
+    const linked=await sb.from('regular_members').select('id,member_code').eq('user_id',session.user.id).limit(1).maybeSingle();
+    if(!linked.error&&linked.data)S.profile={...data,role:'member',member_code:linked.data.member_code};
+  } else if(data&&data.role==='member'){
+    const linked=await sb.from('regular_members').select('member_code').eq('user_id',session.user.id).limit(1).maybeSingle();
+    if(!linked.error&&linked.data)S.profile={...data,member_code:linked.data.member_code};
   }
   if(data&&data.language&&!localStorage.getItem('lang')){S.lang=data.language}
 }
@@ -844,16 +847,23 @@ function vVisitors(){
  return backB()+msgHtml()+`<div class="card"><h2>👁️ ${L('Visitor ID তৈরি করুন','Create Visitor ID')}</h2><p>${L('এই ID দিয়ে আগের Public View এবং নতুন Financial Transparency Dashboard দেখা যাবে।','This ID can access the existing Public View and the new Financial Transparency Dashboard.')}</p><form onsubmit="saveVisitor(event)"><label>${L('Visitor-এর নাম','Visitor name')}</label><input name="full_name" required><label>Email / Login ID</label><input name="email" type="email" required autocomplete="email"><label>${L('মোবাইল (ঐচ্ছিক)','Mobile (optional)')}</label><input name="mobile" type="tel"><label>${L('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (minimum 8 characters)')}</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><button class="btn" style="margin-top:12px">＋ ${L('Visitor ID তৈরি করুন','Create Visitor ID')}</button></form></div><div class="card"><h3>${L('তৈরি করা Visitor ID','Created Visitor IDs')}</h3>${rows.map(u=>`<div class="row" style="flex-wrap:wrap"><span><b>${esc(u.full_name||'Visitor')}</b><br><small>${esc(u.email||'')} ${u.mobile?' · '+esc(u.mobile):''}</small><br><small>${u.status==='active'?L('সক্রিয়','Active'):L('নিষ্ক্রিয়','Inactive')}</small></span><span><button class="btn sm ${u.status==='active'?'red':'ghost'}" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button></span></div>`).join('')||L('এখনো Visitor ID তৈরি করা হয়নি।','No Visitor IDs created yet.')}</div>`;
 }
 async function saveVisitor(e){
- e.preventDefault();const b=e.target.querySelector('button'),o=Object.fromEntries(new FormData(e.target));b.disabled=true;
+ e.preventDefault();const form=e.target,b=form.querySelector('button'),o=Object.fromEntries(new FormData(form));b.disabled=true;b.textContent=L('তৈরি হচ্ছে...','Creating...');
  try{
-  const email=o.email.trim().toLowerCase();
-  const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'visitor-create'}});
-  const {data,error}=await tmp.auth.signUp({email,password:o.password});if(error)throw error;
-  if(!data.user||!(data.user.identities||[]).length)throw new Error(L('এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে।','An account already exists for this email.'));
-  const r=await sb.rpc('admin_save_visitor',{uid:data.user.id,new_email:email,new_name:o.full_name.trim(),new_mobile:(o.mobile||'').trim(),new_password:o.password});if(r.error)throw r.error;
+  const email=(o.email||'').trim().toLowerCase(),name=(o.full_name||'').trim(),mobile=(o.mobile||'').trim();
+  if(!email||!name||!o.password||o.password.length<8)throw new Error(L('নাম, সঠিক ইমেইল এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।','Enter a name, valid email and password of at least 8 characters.'));
+  const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'visitor-create-'+Date.now()}});
+  const {data,error}=await tmp.auth.signUp({email,password:o.password,options:{data:{full_name:name,role:'visitor'}}});
+  if(error)throw error;
+  if(!data.user)throw new Error(L('Auth user তৈরি হয়নি। Supabase Auth settings পরীক্ষা করুন।','Supabase did not return a new Auth user. Check Supabase Auth settings.'));
+  if(!(data.user.identities||[]).length)throw new Error(L('এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। অন্য ইমেইল ব্যবহার করুন।','An account already exists for this email. Use a different email.'));
+  const r=await sb.rpc('admin_save_visitor',{uid:data.user.id,new_email:email,new_name:name,new_mobile:mobile,new_password:o.password});
+  if(r.error)throw new Error('Visitor profile setup failed: '+r.error.message);
+  await loadAdminData();
+  const created=(S.users||[]).some(u=>u.id===data.user.id&&u.role==='visitor');
+  if(!created)throw new Error(L('Auth user তৈরি হয়েছে, কিন্তু Visitor profile তালিকায় আসেনি। SQL Migration ও profiles policy পরীক্ষা করুন।','Auth user was created, but the Visitor profile is not visible. Check the SQL migration and profiles policy.'));
   await sb.from('activity_logs').insert({user_id:S.session.user.id,action:'visitor_id_created',related_table:'profiles',related_id:data.user.id,description:email});
-  e.target.reset();await loadAdminData();msg('ok',L('Visitor ID তৈরি হয়েছে।','Visitor ID created.'));render();
- }catch(err){b.disabled=false;alert(err.message);await loadAdminData();}
+  form.reset();msg('ok',L('Visitor ID সফলভাবে তৈরি হয়েছে।','Visitor ID created successfully.'));render();
+ }catch(err){b.disabled=false;b.textContent='＋ '+L('Visitor ID তৈরি করুন','Create Visitor ID');alert(err.message||String(err));await loadAdminData();render();}
 }
 
 function vUsers(){
@@ -873,7 +883,7 @@ function vProfile(){
     ${big}
     <div class="center"><label class="link" style="display:inline-block">${t('photo')}<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)"></label></div>
     ${isA?`<h2 class="center" style="margin-top:4px">${esc(mName())}</h2>`:`<h2>${t('editProfile')}</h2>`}
-    <div class="lite" style="padding:12px;margin:10px 0;background:var(--soft);border-radius:12px"><small>${isA?L('অ্যাডমিন অ্যাকাউন্ট আইডি','Admin Account ID'):L('অ্যাকাউন্ট আইডি','Account ID')}</small><br><b style="word-break:break-all">${esc(p.id||'—')}</b></div>
+    <div class="lite" style="padding:12px;margin:10px 0;background:var(--soft);border-radius:12px"><small>${isA?L('অ্যাডমিন অ্যাকাউন্ট আইডি','Admin Account ID'):L('অ্যাকাউন্ট আইডি','Account ID')}</small><br><b style="word-break:break-all">${isA?'ADMIN-001':esc((S.donorProfile?.member_code||p.member_code||p.account_code||p.id||'—'))}</b></div>
     ${isA?'':`<label>${t('email')}</label><input value="${esc(p.email)}" disabled>
     <label>${t('fullname')}</label><input id="fn" value="${esc(p.full_name)}" required>`}
     <label>${t('mobile')}</label><input id="mb" type="tel" value="${esc(p.mobile)}">
