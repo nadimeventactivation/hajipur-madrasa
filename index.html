@@ -264,7 +264,7 @@ function setLang(l){S.lang=l;localStorage.setItem('lang',l);document.documentEle
 const stObj=()=>({v:S.view,tab:S.tab,d:S.detail,mod:S.mod,menu:S.menu?1:0});
 function pushSt(){try{history.pushState(stObj(),'')}catch(e){}}
 function closeMenu(){S.menu=false;try{history.replaceState(stObj(),'')}catch(e){}}
-function go(v,tab,keep){S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;S.menu=false;pushSt();render();window.scrollTo(0,0);if(v==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(v==='app'&&S.tab==='islamic')loadIslamic().then(render)}
+function go(v,tab,keep){if(tab==='islamic'&&S.tab!=='islamic'&&!S.keepIsl){S.libraryFilter='';S.islFrom=''}S.keepIsl=false;S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;S.menu=false;pushSt();render();window.scrollTo(0,0);if(v==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(v==='app'&&S.tab==='islamic')loadIslamic().then(render)}
 window.addEventListener('popstate',e=>{const st=e.state;if(!st||st.base){S.view='app';S.tab='home';S.menu=false;S.detail=null;pushSt();render();return}S.view=st.v;S.tab=st.tab;S.detail=st.d;S.mod=st.mod;S.menu=!!st.menu;render();if(S.view==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(S.view==='app'&&S.tab==='islamic')loadIslamic().then(render)});
 function msg(type,text){S.msg={type,text}}
 function msgHtml(){return S.msg?`<div class="msg ${S.msg.type}">${esc(S.msg.text)}</div>`:''}
@@ -1311,7 +1311,8 @@ async function loadIslamic(){
   if(error){S.libraryError=error.message;S.library=[];return}
   S.libraryError='';S.library=data||[];S.libraryCount=count||0;
 }
-function homeIsl(k){if(k==='tasbih'){go('app','tasbih');return}S.libraryFilter=k;S.libraryStatus='all';S.libraryPage=0;S.libraryQ='';S.libEdit=null;go('app','islamic')}
+function homeIsl(k){if(k==='tasbih'){go('app','tasbih');return}S.islFrom='home';S.keepIsl=true;S.libraryFilter=k;S.libraryStatus='all';S.libraryPage=0;S.libraryQ='';S.libEdit=null;go('app','islamic')}
+function islBack(){if(S.islFrom==='home'){S.islFrom='';history.back();return}S.libraryFilter='';S.libEdit=null;render()}
 function openIslCat(k){
   if(k==='tasbih'){go('app','tasbih');return}
   S.libraryFilter=k;S.libraryStatus='all';S.libraryPage=0;S.libraryQ='';S.libEdit=null;loadIslamic().then(render);
@@ -1334,7 +1335,7 @@ function vIslamic(){
     return backB()+`<div class="card"><h2>📚 ${L('ইসলামিক কনটেন্ট','Islamic Content')}</h2>${isl4().map(x=>`<button class="btn" style="margin-top:8px;padding:18px" onclick="openIslCat('${x[0]}')">${x[1]} ${L(x[2],x[3])}</button>`).join('')}</div>`
     +(admin?libForm(S.libEdit||{})+`<div class="card"><h3>${L('সূরা একসাথে আনুন','Import surahs')}</h3><p><small>${L('আরবি ও বাংলা অনুবাদসহ, সরাসরি প্রকাশ হয়ে যায়।','Arabic + Bengali translation, published immediately.')}</small></p><button class="btn" onclick="importSurahs('ten')">${L('প্রথম ১০টি সূরা (নামাজে বেশি পড়া হয়)','First 10 surahs (most used in prayer)')}</button><button class="btn ghost" onclick="importSurahs('namaz')">${L('নামাজের সূরা (১৫টি)','Prayer surahs (15)')}</button><button class="btn ghost" onclick="importSurahs('all')">${L('সব ১১৪ সূরা','All 114 surahs')}</button><button class="btn red sm" onclick="delSurahs()">${L('আমদানি করা সূরা মুছুন','Delete imported surahs')}</button><p id="imp_st"></p></div>`:'');
   }
-  return `<button class="btn sm" onclick="S.libraryFilter='';S.libEdit=null;render()">← ${L('সব বিভাগ','All sections')}</button><h2>${c[1]} ${L(c[2],c[3])}</h2>`
+  return `<button class="btn sm" onclick="islBack()">← ${S.islFrom==='home'?L('হোম','Home'):L('সব বিভাগ','All sections')}</button><h2>${c[1]} ${L(c[2],c[3])}</h2>`
     +(S.libraryError?`<div class="card"><p style="color:var(--red)">${esc(S.libraryError)}</p></div>`:'')
     +(admin&&S.libEdit?libForm(S.libEdit):'')+libCtl()
     +(S.library||[]).map(x=>`<div class="card"><details><summary style="cursor:pointer;font-weight:700;font-size:18px;padding:6px 0">${esc(x.title_bn)}</summary>${x.arabic_text?`<p dir="rtl" style="font:26px/2 Amiri,serif;text-align:right">${esc(x.arabic_text)}</p>`:''}${x.bangla_pronunciation?`<p style="white-space:pre-wrap"><b>${L('উচ্চারণ:','Pronunciation:')}</b> ${esc(x.bangla_pronunciation)}</p>`:''}${x.bangla_meaning?`<p style="white-space:pre-wrap"><b>${L('অর্থ:','Meaning:')}</b> ${esc(x.bangla_meaning)}</p>`:''}${x.source_name?`<small>${L('সূত্র: ','Source: ')}${esc(x.source_name)}</small>`:''}</details>${admin?`<div><button class="btn sm" onclick="editLib('${x.id}')">${L('এডিট','Edit')}</button><button class="btn sm red" onclick="delLib('${x.id}')">${L('মুছুন','Delete')}</button></div>`:''}</div>`).join('')
