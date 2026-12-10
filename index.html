@@ -736,6 +736,11 @@ function vWelcome(){
     <button class="btn ${done||deferredPrompt?'':'gold'}" style="${deferredPrompt&&!done?'background:var(--em)':''}" onclick="skipInstall()">${t('cont')} →</button>
   </div>${footer()}`;
 }
+function togglePasswordVisibility(id, btn){
+  const field=document.getElementById(id); if(!field) return;
+  const showing=field.type==='password'; field.type=showing?'text':'password';
+  if(btn) btn.textContent=showing?L('লুকান','Hide'):L('দেখুন','Show');
+}
 function vAuth(mode){
   const isReg=mode==='register';
   return `<div class="wrap grow">
@@ -748,7 +753,7 @@ function vAuth(mode){
       ${isReg?`<label>${t('fullname')}</label><input id="fn" required autocomplete="name">
       <label>${t('mobile')}</label><input id="mb" type="tel" required autocomplete="tel">`:''}
       <label>${L('ইমেইল / মোবাইল নম্বর','Email / Mobile Number')}</label><input id="email" type="text" required autocomplete="username">
-      <label>${t('password')}</label><input id="pw" type="password" required minlength="6" autocomplete="${isReg?'new-password':'current-password'}">
+      <label>${t('password')}</label><div style="display:flex;gap:8px;align-items:center"><input id="pw" type="password" required minlength="6" autocomplete="${isReg?'new-password':'current-password'}" style="flex:1;min-width:0"><button type="button" class="btn ghost sm" onclick="togglePasswordVisibility('pw',this)">${L('দেখুন','Show')}</button></div>
       <button class="btn" type="submit">${isReg?t('register'):t('login')}</button>
       ${isReg?'':`<div class="center"><button type="button" class="link" onclick="doReset()">${t('forgot')}</button></div>`}
     </form>
@@ -848,7 +853,7 @@ function vVisitors(){
  const rows=(S.users||[]).filter(u=>u.role==='visitor');
  const editing=S.visitorEdit||null;
  const remaining=Math.max(0,5-rows.length);
- const form=(editing||remaining>0)?`<div class="card"><h2>👁️ ${editing?L('Visitor ID তথ্য পরিবর্তন','Edit Visitor ID'):L('Visitor ID তৈরি করুন','Create Visitor ID')}</h2><p>${L('শুধু মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে Visitor ID পরিচালনা করুন। সর্বোচ্চ ৫টি ID।','Manage Visitor IDs with mobile number and password only. Maximum 5 IDs.')}</p><form onsubmit="saveVisitor(event)"><label>${L('Visitor-এর নাম','Visitor name')}</label><input name="full_name" required value="${esc(editing?.full_name||'')}"><label>${L('মোবাইল নম্বর','Mobile number')}</label><input name="mobile" type="tel" inputmode="tel" pattern="[+0-9 ()-]{8,20}" required value="${esc(editing?.mobile||'')}" placeholder="01XXXXXXXXX"><label>${L(editing?'নতুন পাসওয়ার্ড (পরিবর্তন না করলে খালি রাখুন)':'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (minimum 8 characters; leave blank to keep current when editing)')}</label><input name="password" type="password" minlength="8" ${editing?'':'required'} autocomplete="new-password"><button class="btn" style="margin-top:12px">${editing?L('তথ্য সংরক্ষণ করুন','Save Changes'):L('＋ Visitor ID তৈরি করুন','Create Visitor ID')}</button>${editing?`<button type="button" class="btn ghost" onclick="S.visitorEdit=null;render()">${L('বাতিল','Cancel')}</button>`:''}</form></div>`:'';
+ const form=(editing||remaining>0)?`<div class="card"><h2>👁️ ${editing?L('Visitor ID তথ্য পরিবর্তন','Edit Visitor ID'):L('Visitor ID তৈরি করুন','Create Visitor ID')}</h2><p>${L('শুধু মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে Visitor ID পরিচালনা করুন। সর্বোচ্চ ৫টি ID।','Manage Visitor IDs with mobile number and password only. Maximum 5 IDs.')}</p><form onsubmit="saveVisitor(event)"><label>${L('Visitor-এর নাম','Visitor name')}</label><input name="full_name" required value="${esc(editing?.full_name||'')}"><label>${L('মোবাইল নম্বর','Mobile number')}</label><input name="mobile" type="tel" inputmode="tel" pattern="[+0-9 ()-]{8,20}" required value="${esc(editing?.mobile||'')}" placeholder="01XXXXXXXXX"><label>${L(editing?'নতুন পাসওয়ার্ড (পরিবর্তন না করলে খালি রাখুন)':'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (minimum 8 characters; leave blank to keep current when editing)')}</label><div style="display:flex;gap:8px;align-items:center"><input id="visitorPassword" name="password" type="password" minlength="8" ${editing?'':'required'} autocomplete="new-password" style="flex:1;min-width:0"><button type="button" class="btn ghost sm" onclick="togglePasswordVisibility('visitorPassword',this)">${L('দেখুন','Show')}</button></div><button class="btn" style="margin-top:12px">${editing?L('তথ্য সংরক্ষণ করুন','Save Changes'):L('＋ Visitor ID তৈরি করুন','Create Visitor ID')}</button>${editing?`<button type="button" class="btn ghost" onclick="S.visitorEdit=null;render()">${L('বাতিল','Cancel')}</button>`:''}</form></div>`:'';
  return backB()+msgHtml()+`<div class="pill">${L('তৈরি হয়েছে','Created')}: ${rows.length}/5 · ${L('বাকি','Remaining')}: ${remaining}</div>${form}<div class="card"><h3>${L('তৈরি করা Visitor IDs','Created Visitor IDs')}</h3>${rows.map(u=>`<div class="row" style="flex-wrap:wrap"><span><b>${esc(u.full_name||'Visitor')}</b><br><small>${esc(u.mobile||'')}</small><br><small>${u.status==='active'?L('সক্রিয়','Active'):L('নিষ্ক্রিয়','Inactive')}</small></span><span><button class="btn sm" onclick="S.visitorEdit={...S.users.find(x=>x.id==='${u.id}')};render()">${L('এডিট','Edit')}</button><button class="btn sm ${u.status==='active'?'red':'ghost'}" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button></span></div>`).join('')||L('এখনো Visitor ID তৈরি করা হয়নি।','No Visitor IDs created yet.')}</div>`;
 }
 async function saveVisitor(e){
