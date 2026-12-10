@@ -572,7 +572,7 @@ async function doNewPw(e){
   if(error){msg('err',error.message);render();return}
   history.replaceState(null,'',location.pathname);msg('ok',t('saved'));await afterBoot();
 }
-const IC={mosque:'<path d="M3 21V12h4v9M17 21V12h4v9M7 21v-6a5 5 0 0 1 10 0v6M12 7V3"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14c3 0 6 2 6 5"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',bell:'<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-3 5 4"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const IC={folder:'<path d="M3 6h7l2 2h9v11H3z"/><path d="M3 9h18"/>',mosque:'<path d="M3 21V12h4v9M17 21V12h4v9M7 21v-6a5 5 0 0 1 10 0v6M12 7V3"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14c3 0 6 2 6 5"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',bell:'<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-3 5 4"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const slides=()=>S.slides&&S.slides.length?S.slides:null;
 function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;const e=$('sl');if(e)e.outerHTML=sliderHtml()}
@@ -593,16 +593,41 @@ const HOME_TILE_DEFAULTS=[
 ];
 const HOME_SECTION_DEFAULTS=[['prayer','নামাজের সময়','Prayer Times'],['ramadan','সাহরি ও ইফতারের সময়','Sehri & Iftar Times'],['islamic','ইসলামিক জ্ঞান (সূরা, দোয়া, তাসবিহ)','Islamic Knowledge (Surah, Dua, Tasbih)',false],['notices','সর্বশেষ নোটিশ','Latest Notice'],['glance','সংক্ষিপ্ত তথ্য','At a Glance'],['about','আমাদের সম্পর্কে','About Us'],['donate','অনুদান','Donation']];
 function homeCfg(){const d={tiles:HOME_TILE_DEFAULTS.map((x,i)=>({id:x[0],show:true,order:i+1})),sections:HOME_SECTION_DEFAULTS.map((x,i)=>({id:x[0],show:x[3]!==false,order:i+1}))},c=S.homeConfig||{};return {tiles:d.tiles.map(x=>({...x,...(c.tiles||[]).find(y=>y.id===x.id)})),sections:d.sections.map(x=>({...x,...(c.sections||[]).find(y=>y.id===x.id)}))}}
+const ABOUT_US_TILE_IDS=['info','people','gallery','contact','edu','islamic','hafez'];
+const ABOUT_US_ITEMS=[
+ ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],
+ ['people','people','শিক্ষক ও শিক্ষার্থী','Teachers & Students'],
+ ['gallery','image','ফটো গ্যালারী','Photo Gallery'],
+ ['contact','pin','যোগাযোগ ও অবস্থান','Contact & Location'],
+ ['edu','books','শিক্ষা কার্যক্রম','Education'],
+ ['islamic','books','ইসলামিক কনটেন্ট','Islamic Content'],
+ ['hafez','cap','আমাদের হাফেজ','Our Hafez']
+];
+function aboutUsItems(){
+ const cfg=homeCfg().tiles;
+ return ABOUT_US_ITEMS.map((d,i)=>({...d,show:cfg.find(x=>x.id===d[0])?.show!==false,order:cfg.find(x=>x.id===d[0])?.order??i+1}))
+   .filter(x=>x.show).sort((a,b)=>a.order-b.order);
+}
+function aboutUsFolder(){
+ const items=aboutUsItems();
+ return backB()+`<div class="card"><h2>📁 ${L('আমাদের সম্পর্কে','About Us')}</h2><p style="color:var(--mut);margin-top:0">${L('মাদ্রাসা সম্পর্কে সব তথ্য ও কার্যক্রম এক জায়গায়।','Explore madrasa information and activities in one place.')}</p><div class="tiles">${items.map(x=>`<button onclick="go('app','${x[0]}')">${ico(x[1])}${L(x[2],x[3])}</button>`).join('')}</div></div>`;
+}
+
 function homeAdmin(){const c=homeCfg();return backB()+`<div class="card"><h2>🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</h2><p>${L('প্রতিটি অপশন Show/Hide করুন এবং Order নম্বর দিয়ে অবস্থান ঠিক করুন।','Show or hide each option and set its position using the order number.')}</p><form onsubmit="saveHomeConfig(event)"><h3>${L('হোম পেজ বাটন','Home Page Shortcuts')}</h3>${c.tiles.map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" name="tile_${x.id}" ${x.show?'checked':''}> ${L(d[2],d[3])}</label><input name="tileorder_${x.id}" type="number" min="1" value="${x.order}" style="width:72px"></div>`}).join('')}<h3>${L('হোম পেজ সেকশন','Home Page Sections')}</h3>${c.sections.map(x=>{const d=HOME_SECTION_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" name="sec_${x.id}" ${x.show?'checked':''}> ${L(d[1],d[2])}</label></div>`}).join('')}<button class="btn">${L('সেভ করুন','Save')}</button></form></div>`}
 async function saveHomeConfig(e){e.preventDefault();if(S.profile?.role!=='admin')return;const f=e.target,c=homeCfg();c.tiles=c.tiles.map(x=>({...x,show:!!f.elements['tile_'+x.id]?.checked,order:Math.max(1,+f.elements['tileorder_'+x.id]?.value||99)}));c.sections=c.sections.map(x=>({...x,show:!!f.elements['sec_'+x.id]?.checked}));const {error}=await sb.from('app_settings').upsert({key:'home_config',value:c,is_public:true});if(error)return alert(error.message);S.homeConfig=c;render();alert(L('হোম পেজ সেটিংস সেভ হয়েছে','Home page settings saved'))}
 function gridHome(){
  const m=M(),st=S.data.students||[],orph=st.filter(x=>x.is_orphan).length,hc=homeCfg();
- const c=hc.tiles.filter(x=>x.show).sort((a,b)=>a.order-b.order).map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return [d[0],d[1],L(d[2],d[3])]});
+ const visible=hc.tiles.filter(x=>x.show).sort((a,b)=>a.order-b.order);
+ const folderMembers=visible.filter(x=>ABOUT_US_TILE_IDS.includes(x.id));
+ const firstFolderOrder=folderMembers.length?Math.min(...folderMembers.map(x=>x.order)):Infinity;
+ const c=visible.filter(x=>!ABOUT_US_TILE_IDS.includes(x.id)).map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return {id:d[0],icon:d[1],label:L(d[2],d[3]),order:x.order}});
+ if(folderMembers.length)c.push({id:'aboutus',icon:'folder',label:L('আমাদের সম্পর্কে','About Us'),order:firstFolderOrder});
+ c.sort((a,b)=>a.order-b.order);
  const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];if(orph)facts.push([orph,L('এতিম','Orphans')]);
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
  return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+sliderHtml()
  +`<div class="pn greet"><div><b>${L('আসসালামু আলাইকুম','Assalamu Alaikum')}</b>${L('আমাদের মাদ্রাসার অ্যাপে স্বাগতম','Welcome to our madrasa app')}</div><div><span id="wd"></span><br><span id="dt"></span></div><div>🕒<br><span id="clk"></span></div></div>`
- +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x[0]}')">${ico(x[1])}${x[2]}</button>`).join('')}</div>`
+ +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x.id}')">${ico(x.icon)}${x.label}</button>`).join('')}</div>`
 
  +(section('prayer')?`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`:'')
  +(section('ramadan')?`<div class="pn"><div class="ph2"><span>🌙 ${L('সাহরি ও ইফতারের সময়','Sehri & Iftar Times')}</span><button onclick="go('app','ramadan')">${L('বিস্তারিত','Details')}</button></div><div class="facts"><div class="lite">${L('সাহরি শেষ','Sehri Ends')}<b>${f12(ptimes().fajr)}</b></div><div class="lite">${L('ইফতার','Iftar')}<b>${f12(ptimes().maghrib)}</b></div></div></div>`:'')
@@ -830,7 +855,7 @@ function openMenu(){S.menu=true;pushSt();render()}
 function mGo(tab){closeMenu();if(tab==='finance'){S.fv=null;return openFin()}go('app',tab)}
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
-  const I=[['home',t('home')],['info',t('mInfo')],['teachers',t('teachers')],['students',t('students')],['hafez',L('আমাদের হাফেজ','Our Hafez')],['notices',t('notice')],['gallery',t('gallery')],['islamic',L('ইসলামিক কনটেন্ট লাইব্রেরি','Islamic Content Library')],['location',t('location')],['contact',t('contact')]];
+  const I=[['home',t('home')],['aboutus',L('📁 আমাদের সম্পর্কে','📁 About Us')],['notices',t('notice')]];
   if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')]);
   if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:[['finance',L('মাদ্রাসার আর্থিক বিবরণ','Madrasa Financial Summary')],['notifs',t('notifs')]]));
   if(p)I.push(['profile',t('profile')]);
@@ -944,7 +969,7 @@ function vApp(){
   if(!S.profile&&['notifs','users','profile','manage','mod','admin','entry'].includes(S.tab))S.tab='home';
   if(S.profile?.role!=='admin'&&['users','manage','mod','admin','homecontrol','site','membermgmt','entry'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
