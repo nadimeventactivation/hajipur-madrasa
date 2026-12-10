@@ -387,23 +387,16 @@ html,body,#app{background-color:#063e2d!important;background-image:linear-gradie
 
 
 
-/* Mobile: one fixed continuous texture layer; never tile vertically */
-html,body{min-height:100%;background:#003f2b!important;}
+
+/* Restore the approved texture directly on the page canvas without seams */
+html,body{min-height:100%;background-color:#003f2b!important;}
 body{
- position:relative!important;
- background-image:none!important;
-}
-body::before{
- content:"";
- position:fixed;
- inset:0;
- z-index:-1;
- pointer-events:none;
- background-color:#003f2b;
- background-image:linear-gradient(rgba(0,61,42,.16),rgba(0,61,42,.16)),var(--banner-green-texture);
- background-position:center center;
- background-size:cover;
- background-repeat:no-repeat;
+ background-color:#003f2b!important;
+ background-image:linear-gradient(rgba(0,61,42,.14),rgba(0,61,42,.14)),var(--banner-green-texture)!important;
+ background-position:center top!important;
+ background-size:100% 100vh!important;
+ background-repeat:no-repeat!important;
+ background-attachment:fixed!important;
 }
 #app,.app-main,.wrap{background:transparent!important;}
 .desktop-sidebar,.app-main>.top,.top,.pn,.drawer,.menu-panel,.modal-header,
@@ -424,8 +417,11 @@ input,select,textarea,.facts .lite,.prayer-item,.time-card{
 .desktop-sidebar>button.active{background:#087b58!important;color:#fff!important;}
 .pn,.ad-hero,.panel,.dashboard{border-color:rgba(220,190,76,.72)!important;}
 .fa .footer-art{background:transparent!important;}
+@media(max-width:1023px){
+ body{background-size:100% 100vh!important;background-position:center top!important;}
+}
 @media(min-width:1024px){
- body::before{background-position:center top;background-size:cover;}
+ body{background-size:cover!important;background-position:center top!important;}
 }
 
 </style>
