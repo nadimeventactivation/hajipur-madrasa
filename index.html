@@ -255,13 +255,16 @@ nav button{color:#e5f3e8!important;} nav button.on{color:#ffe18a!important;}
   border-radius:99px!important;background:#d62828!important;color:#fff!important;
   font-size:11px!important;line-height:19px!important;text-align:center!important;
 }
-
-
-.hd button[aria-label="notifications"]{width:34px;height:34px;font-size:16px;border-radius:10px}
-.hd button[aria-label="notifications"] .badge{top:-5px;right:-5px;left:auto;font-size:9px;line-height:14px;min-width:14px;padding:0 3px}
 .drawer-language{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f5faf7}
 .drawer-language>div{font-weight:700;color:var(--emd);padding:4px 8px}
 .drawer-language button{display:inline-block;width:48%;text-align:center;border:1px solid var(--line);border-radius:8px;margin:4px 1%;padding:9px 4px;background:#fff}
+
+
+/* Shared emerald texture sampled from the user's approved top banner */
+:root{--banner-green-texture:url("data:image/webp;base64,UklGRjYDAABXRUJQVlA4ICoDAADQEwCdASrmAIwAPmEwlkikIqIiIEgAgAwJaWyc+BKJJPm8/tJCx7if/qD9+dB3v+WNAT2yJVjqe23gZdoZYY4HB/zK6lOoNcDNIePioYawf8rUz29bAgWIESd190nstAQgych0TqjIn5MEPfu8zDWH7loLjQMjB6JSeYVzxgBS3lKvOfwH05YfYUhxTUOZuqANQMITPsQHRbGWo9k8XChvhGhVpZ1sgAD++O+txQ86P/c36FfW2hngdtiTniURs1ije0ZDo1YRbsXZdRM7EaRnMDT0/JHRayDzXENMDI40r2PTiMQ0rQ3vL4n/CShVbtFgjEy5DX9TbJNV/hF0StBwN7JvMV2c5Siq7VtVcl7Q31SBQKTB5kGuPSJ5+khxa6L59MuXMFBV28IC9ZfcEZW6K2G8Ct681WH2V154LqtPAIY+cpop0dhi8u0PvUxzkmhE4Oq5pFZzpP/3oiK0AC5LLFfFZT/KLf0EjsEVAtqmmKmNMmZZlEqS8yF/UjEzi1Ub32Urg1uLH3f6tA39BeUKEUd5YBGtoqn2WYBvPzaAysHJUQGWlFdF0Tcba2hlNMeEN55x6HQYbqcbn9cQTB22YC1Rh1PYkyjSeBMj8pmKCg64jN5CXdD+mSx0OveuNsIAbrt2tSfED7x+iqx7J6BLQuF/mVEe4pL9s8uHwBR+O7h8LaVnDeZXhcry5R94mscwQWJsdDjUFhg/7SU62X42nYxceD0seLFMUSAPGACeF/irF7Ro8mLG6Fs2WVEQx6VfS9DqUUQ75D+IlSq4IaSQZuAdmugQo5oAJlARSq+4j3KQYzzQNFz7UlcssWvvFePiKwClAEj2j8gWcquCl3TUPaKM6C4OIROY2tGMdfZ3QhITfrrP32WmqyWIHxSLSuvSk4kpBzX9gwDlkdZoldTV3Rj0UeJnIekJ4EYI4qXoAWke1DMC+0eiVzbCRwAcec5DkJlwHhn83uE4BJ+yqKawE8tT3IZ48DI9kBOXPOEwZFydwWoRd753MIyvt+3+WGoG23FXDnpN55DK2VxTjdogaZqe4T/U9bxjnZWIqQmIzNVQh2n7vO/gQAA=");}
+html,body,#app{background-color:#063e2d!important;background-image:linear-gradient(rgba(2,58,40,.78),rgba(2,58,40,.88)),var(--banner-green-texture)!important;background-size:auto,230px 140px!important;background-repeat:repeat!important;background-attachment:fixed!important;}
+.wrap{background:transparent!important;}
+.pn,.ad-hero,.top,footer,nav,.drawer,.menu-panel,.modal-header{background-color:#07583f!important;background-image:linear-gradient(rgba(3,82,57,.82),rgba(3,61,43,.90)),var(--banner-green-texture)!important;background-size:auto,230px 140px!important;background-repeat:repeat!important;}
 
 </style>
 </head>
@@ -548,7 +551,6 @@ function topBar(){
 function navBar(){return '';}
 function navBarOld(){
   const p=S.profile;const items=[['home','🏠',t('home')]];
-  if(p.role!=='public')items.push(['notifs','🔔',t('notifs')]);
   if(p.role==='admin'){items.push(['manage','🗂️',t('manage')]);items.push(['users','👥',t('users')])}
   items.push(['profile','👤',t('profile')]);
   const u=unread();
@@ -670,7 +672,7 @@ function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;
 setInterval(()=>{if(S.view==='app'&&S.tab==='home'&&slides()&&!S.menu)slideBy(1)},5000);
 function homeTop(){
   const w=mName().split(' '),k=Math.ceil(w.length/2),n=unread(),p=S.profile;
-  return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">🔔${n?`<i class="badge">${toBn(n)}</i>`:''}</button></div></div>`;
+  return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div></div></div>`;
 }
 function sliderHtml(){
   const sl=slides(),n=sl?sl.length:1,i=(S.slide||0)%n;
