@@ -677,7 +677,7 @@ function gridHome(){
  const c=visible.filter(x=>!ABOUT_US_TILE_IDS.includes(x.id)).map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return {id:d[0],icon:d[1],label:L(d[2],d[3]),order:x.order}});
  if(folderMembers.length)c.push({id:'aboutus',icon:'folder',label:L('আমাদের সম্পর্কে','About Us'),order:firstFolderOrder});
  c.sort((a,b)=>a.order-b.order);
- const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];if(orph)facts.push([orph,L('এতিম','Orphans')]);
+ const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
  return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+sliderHtml()
  +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div><span id="wd"></span><br><span id="dt"></span></div><div>🕒<br><span id="clk"></span></div></div>`
