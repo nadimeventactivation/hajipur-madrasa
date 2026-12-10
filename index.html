@@ -846,32 +846,39 @@ async function saveMember(e){
 function vVisitors(){
  if(!isAdm())return vHome();
  const rows=(S.users||[]).filter(u=>u.role==='visitor');
+ const editing=S.visitorEdit||null;
  const remaining=Math.max(0,5-rows.length);
- return backB()+msgHtml()+`<div class="card"><h2>👁️ ${L('Visitor ID তৈরি করুন','Create Visitor ID')}</h2><p>${L('শুধু মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে Visitor ID তৈরি হবে। সর্বোচ্চ ৫টি ID তৈরি করা যাবে।','Create Visitor IDs using only a mobile number and password. Maximum 5 IDs.')}</p><div class="pill">${L('তৈরি হয়েছে','Created')}: ${rows.length}/5 · ${L('বাকি','Remaining')}: ${remaining}</div>${remaining?`<form onsubmit="saveVisitor(event)"><label>${L('Visitor-এর নাম','Visitor name')}</label><input name="full_name" required><label>${L('মোবাইল নম্বর','Mobile number')}</label><input name="mobile" type="tel" inputmode="tel" pattern="[+0-9 ()-]{8,20}" required placeholder="01XXXXXXXXX"><label>${L('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (minimum 8 characters)')}</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><button class="btn" style="margin-top:12px">＋ ${L('Visitor ID তৈরি করুন','Create Visitor ID')}</button></form>`:`<p>${L('সর্বোচ্চ ৫টি Visitor ID তৈরি হয়ে গেছে। নতুন ID তৈরি করতে আগে একটি ID নিষ্ক্রিয়/মুছুন।','Maximum 5 Visitor IDs have been created.')}`}</div><div class="card"><h3>${L('তৈরি করা Visitor IDs','Created Visitor IDs')}</h3>${rows.map(u=>`<div class="row" style="flex-wrap:wrap"><span><b>${esc(u.full_name||'Visitor')}</b><br><small>${esc(u.mobile||'')}</small><br><small>${u.status==='active'?L('সক্রিয়','Active'):L('নিষ্ক্রিয়','Inactive')}</small></span><span><button class="btn sm ${u.status==='active'?'red':'ghost'}" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button></span></div>`).join('')||L('এখনো Visitor ID তৈরি করা হয়নি।','No Visitor IDs created yet.')}</div>`;
+ const form=(editing||remaining>0)?`<div class="card"><h2>👁️ ${editing?L('Visitor ID তথ্য পরিবর্তন','Edit Visitor ID'):L('Visitor ID তৈরি করুন','Create Visitor ID')}</h2><p>${L('শুধু মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে Visitor ID পরিচালনা করুন। সর্বোচ্চ ৫টি ID।','Manage Visitor IDs with mobile number and password only. Maximum 5 IDs.')}</p><form onsubmit="saveVisitor(event)"><label>${L('Visitor-এর নাম','Visitor name')}</label><input name="full_name" required value="${esc(editing?.full_name||'')}"><label>${L('মোবাইল নম্বর','Mobile number')}</label><input name="mobile" type="tel" inputmode="tel" pattern="[+0-9 ()-]{8,20}" required value="${esc(editing?.mobile||'')}" placeholder="01XXXXXXXXX"><label>${L(editing?'নতুন পাসওয়ার্ড (পরিবর্তন না করলে খালি রাখুন)':'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (minimum 8 characters; leave blank to keep current when editing)')}</label><input name="password" type="password" minlength="8" ${editing?'':'required'} autocomplete="new-password"><button class="btn" style="margin-top:12px">${editing?L('তথ্য সংরক্ষণ করুন','Save Changes'):L('＋ Visitor ID তৈরি করুন','Create Visitor ID')}</button>${editing?`<button type="button" class="btn ghost" onclick="S.visitorEdit=null;render()">${L('বাতিল','Cancel')}</button>`:''}</form></div>`:'';
+ return backB()+msgHtml()+`<div class="pill">${L('তৈরি হয়েছে','Created')}: ${rows.length}/5 · ${L('বাকি','Remaining')}: ${remaining}</div>${form}<div class="card"><h3>${L('তৈরি করা Visitor IDs','Created Visitor IDs')}</h3>${rows.map(u=>`<div class="row" style="flex-wrap:wrap"><span><b>${esc(u.full_name||'Visitor')}</b><br><small>${esc(u.mobile||'')}</small><br><small>${u.status==='active'?L('সক্রিয়','Active'):L('নিষ্ক্রিয়','Inactive')}</small></span><span><button class="btn sm" onclick="S.visitorEdit={...S.users.find(x=>x.id==='${u.id}')};render()">${L('এডিট','Edit')}</button><button class="btn sm ${u.status==='active'?'red':'ghost'}" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button></span></div>`).join('')||L('এখনো Visitor ID তৈরি করা হয়নি।','No Visitor IDs created yet.')}</div>`;
 }
 async function saveVisitor(e){
- e.preventDefault();const form=e.target,b=form.querySelector('button'),o=Object.fromEntries(new FormData(form));b.disabled=true;b.textContent=L('তৈরি হচ্ছে...','Creating...');
+ e.preventDefault();const form=e.target,b=form.querySelector('button'),o=Object.fromEntries(new FormData(form));b.disabled=true;
  try{
-  const name=(o.full_name||'').trim(),mobile=(o.mobile||'').trim(),digits=mobile.replace(/[^0-9]/g,'');
-  if(!name||digits.length<8||!o.password||o.password.length<8)throw new Error(L('নাম, সঠিক মোবাইল নম্বর ও কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।','Enter a name, valid mobile number and password of at least 8 characters.'));
+  const name=(o.full_name||'').trim(),mobile=(o.mobile||'').trim(),digits=mobile.replace(/[^0-9]/g,''),editing=S.visitorEdit;
+  if(!name||digits.length<8)throw new Error(L('নাম ও সঠিক মোবাইল নম্বর দিন।','Enter a name and valid mobile number.'));
+  if(o.password&&o.password.length<8)throw new Error(L('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।','Password must be at least 8 characters.'));
   const existing=(S.users||[]).filter(u=>u.role==='visitor');
-  if(existing.length>=5)throw new Error(L('সর্বোচ্চ ৫টি Visitor ID তৈরি করা যাবে।','Maximum 5 Visitor IDs are allowed.'));
-  if(existing.some(u=>(u.mobile||'').replace(/[^0-9]/g,'')===digits))throw new Error(L('এই মোবাইল নম্বরে Visitor ID আগে থেকেই আছে।','A Visitor ID already exists for this mobile number.'));
+  if(!editing&&existing.length>=5)throw new Error(L('সর্বোচ্চ ৫টি Visitor ID তৈরি করা যাবে।','Maximum 5 Visitor IDs are allowed.'));
+  if(existing.some(u=>u.id!==editing?.id&&(u.mobile||'').replace(/[^0-9]/g,'')===digits))throw new Error(L('এই মোবাইল নম্বরে Visitor ID আগে থেকেই আছে।','A Visitor ID already exists for this mobile number.'));
   const email=digits+'@visitor.invalid';
-  const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'visitor-create-'+Date.now()}});
-  const {data,error}=await tmp.auth.signUp({email,password:o.password,options:{data:{full_name:name,role:'visitor',mobile}}});
-  if(error)throw error;
-  if(!data.user)throw new Error(L('Auth user তৈরি হয়নি। Supabase Auth settings পরীক্ষা করুন।','Supabase did not return a new Auth user.'));
-  if(!(data.user.identities||[]).length)throw new Error(L('এই মোবাইল নম্বরে আগে থেকেই Visitor ID আছে।','A Visitor ID already exists for this mobile number.'));
-  const r=await sb.rpc('admin_save_visitor',{uid:data.user.id,new_email:email,new_name:name,new_mobile:mobile,new_password:o.password});
-  if(r.error)throw new Error('Visitor profile setup failed: '+r.error.message);
-  await loadAdminData();
-  const created=(S.users||[]).some(u=>u.id===data.user.id&&u.role==='visitor');
-  if(!created)throw new Error(L('Visitor profile তৈরি হয়েছে কি না যাচাই করা যায়নি। SQL Migration ও profiles policy পরীক্ষা করুন।','Could not verify Visitor profile. Check SQL migration and profiles policy.'));
-  await sb.from('activity_logs').insert({user_id:S.session.user.id,action:'visitor_id_created',related_table:'profiles',related_id:data.user.id,description:mobile});
-  form.reset();msg('ok',L('Visitor ID সফলভাবে তৈরি হয়েছে। Login করতে মোবাইল নম্বর ও পাসওয়ার্ড ব্যবহার করুন।','Visitor ID created. Sign in with mobile number and password.'));render();
- }catch(err){b.disabled=false;b.textContent='＋ '+L('Visitor ID তৈরি করুন','Create Visitor ID');alert(err.message||String(err));await loadAdminData();render();}
+  if(editing){
+   const {error}=await sb.rpc('admin_update_visitor',{uid:editing.id,new_email:email,new_name:name,new_mobile:mobile,new_password:o.password||null});
+   if(error)throw error;
+   await sb.from('activity_logs').insert({user_id:S.session.user.id,action:'visitor_id_updated',related_table:'profiles',related_id:editing.id,description:mobile});
+   S.visitorEdit=null;msg('ok',L('Visitor ID-এর তথ্য পরিবর্তন হয়েছে।','Visitor ID details updated.'));
+  }else{
+   const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'visitor-create-'+Date.now()}});
+   const {data,error}=await tmp.auth.signUp({email,password:o.password,options:{data:{full_name:name,role:'visitor',mobile}}});
+   if(error)throw error;if(!data.user)throw new Error(L('Auth user তৈরি হয়নি। Supabase Auth settings পরীক্ষা করুন।','Supabase did not return a new Auth user.'));
+   if(!(data.user.identities||[]).length)throw new Error(L('এই মোবাইল নম্বরে আগে থেকেই Visitor ID আছে।','A Visitor ID already exists for this mobile number.'));
+   const r=await sb.rpc('admin_save_visitor',{uid:data.user.id,new_email:email,new_name:name,new_mobile:mobile,new_password:o.password});if(r.error)throw r.error;
+   await sb.from('activity_logs').insert({user_id:S.session.user.id,action:'visitor_id_created',related_table:'profiles',related_id:data.user.id,description:mobile});
+   msg('ok',L('Visitor ID সফলভাবে তৈরি হয়েছে।','Visitor ID created successfully.'));
+  }
+  await loadAdminData();render();
+ }catch(err){b.disabled=false;alert(err.message||String(err));await loadAdminData();render();}
 }
+
 function vUsers(){
   return msgHtml()+`<div class="card"><h2>${t('totalUsers')}: ${S.users.length}</h2>`+S.users.map(u=>{
     const isAdmin=u.role==='admin';
@@ -1371,11 +1378,16 @@ async function loadVisitorFinance(){
 function vVisitorFinance(){
  if(S.profile?.role!=='visitor')return vHome();
  const d=S.visitorFinance;if(!d){loadVisitorFinance();return `<div class="card center"><div class="spin"></div><p>${L('হিসাব লোড হচ্ছে...','Loading accounts...')}</p></div>`}
- const f=d.funds||{},st=d.stock||[],entries=d.entries||[],hist=d.stock_entries||[],money=(v)=>tk(v||0);
- const cards=[['এখন পর্যন্ত মোট টাকা এসেছে','Total Money Received',f.total_received],['এখন পর্যন্ত মোট টাকা খরচ','Total Money Spent',f.total_spent],['বর্তমানে মোট টাকা আছে','Current Money Balance',f.current_balance],['General Fund Balance','General Fund Balance',f.general_balance],['Zakat Fund Balance','Zakat Fund Balance',f.zakat_balance]];
- const recv=st.reduce((a,x)=>a+(+x.received||0),0),used=st.reduce((a,x)=>a+(+x.used||0),0),left=st.reduce((a,x)=>a+(+x.remaining||0),0),value=st.reduce((a,x)=>a+(+x.value_remaining||0),0),receivedValue=st.reduce((a,x)=>a+(+x.value_received||0),0),usedValue=st.reduce((a,x)=>a+(+x.value_used||0),0);
- const nowMonth=today().slice(0,7),monthEntries=entries.filter(x=>String(x.date||'').slice(0,7)===nowMonth),mSum=(fn)=>monthEntries.filter(fn).reduce((a,x)=>a+Math.abs(+x.amount||0),0),mMember=mSum(x=>/Donor Member Collection/i.test(x.type||'')),mGeneral=mSum(x=>/General Donation/i.test(x.type||'')),mZakat=mSum(x=>/Zakat Received/i.test(x.type||'')),mGenOut=mSum(x=>/General Fund Expense/i.test(x.type||'')),mZakOut=mSum(x=>/Zakat Expense/i.test(x.type||''));
- return backB()+`<div class="card"><h2>📊 ${L('Financial Transparency','Financial Transparency')}</h2><p>${L('মাদ্রাসার সার্বিক আয়-ব্যয় ও মালামালের হিসাব','Madrasa-wide income, expenses and material stock summary')}</p></div><div class="grid">${cards.map(x=>`<div class="card"><small>${L(x[0],x[1])}</small><h2>${money(x[2])}</h2></div>`).join('')}</div><div class="card"><h3>📅 ${L('এই মাসে কোন খাত থেকে কত এসেছে','This Month — Income by Category')}</h3><div class="row"><span>${L('দাতা সদস্য','Donor Member')}</span><b>${money(mMember)}</b></div><div class="row"><span>${L('সাধারণ অনুদান','General Donation')}</span><b>${money(mGeneral)}</b></div><div class="row"><span>${L('যাকাত','Zakat')}</span><b>${money(mZakat)}</b></div><div class="row"><b>${L('এই মাসে মোট এসেছে','Total received this month')}</b><b style="color:var(--em)">${money(mMember+mGeneral+mZakat)}</b></div></div><div class="card"><h3>🧾 ${L('এই মাসে মোট কত টাকা খরচ হয়েছে','This Month — Total Expenses')}</h3><div class="row"><span>${L('সাধারণ ফান্ডের খরচ','General Fund Expense')}</span><b>${money(mGenOut)}</b></div><div class="row"><span>${L('যাকাতের খরচ','Zakat Expense')}</span><b>${money(mZakOut)}</b></div><div class="row"><b>${L('এই মাসে মোট খরচ','Total spent this month')}</b><b style="color:var(--red)">${money(mGenOut+mZakOut)}</b></div></div>${financePeriodCard(entries)}<div class="card"><h3>📦 ${L('মালামালের সারসংক্ষেপ','Material Summary')}</h3><div class="row"><span>${L('মোট গ্রহণ','Total received')}</span><b>${toBn(recv)}</b></div><div class="row"><span>${L('মোট ব্যবহার','Total used')}</span><b>${toBn(used)} · ${money(usedValue)}</b></div><div class="row"><span>${L('মোট গ্রহণের বাজারমূল্য','Total received market value')}</span><b>${money(receivedValue)}</b></div><div class="row"><span>${L('বর্তমানে অবশিষ্ট','Current stock')}</span><b>${toBn(left)}</b></div><div class="row"><span>${L('অবশিষ্ট বাজারমূল্য','Remaining market value')}</span><b>${money(value)}</b></div>${st.map(x=>`<div class="row"><span><b>${esc(x.item)}</b><br><small>${esc(x.unit||'')}</small></span><span style="text-align:right">${toBn(x.remaining||0)}<br><small>${money(x.value_remaining)}</small></span></div>`).join('')}</div><div class="card"><h3>📒 ${L('তারিখসহ আয়-ব্যয়ের বিবরণ','Dated Income & Expense Details')}</h3>${entries.map(x=>`<div class="row"><span>${fmtDate(x.date)}<br><small>${esc(x.type||'')} · ${esc(x.description||'')}</small></span><b>${money(Math.abs(+x.amount||0))}${+x.amount<0?' −':' +'}</b></div>`).join('')||L('কোনো হিসাব নেই','No records yet')}</div><div class="card"><h3>${L('মালামাল গ্রহণ ও ব্যবহারের ইতিহাস','Material Received & Usage History')}</h3>${hist.map(x=>`<div class="row"><span>${fmtDate(x.date)}<br><small>${esc(x.type||'')} · ${esc(x.item||'')} · ${esc(x.purpose||'')}</small></span><b>${toBn(x.qty||0)} ${esc(x.unit||'')}</b></div>`).join('')||L('কোনো তথ্য নেই','No records yet')}</div><button class="btn ghost" onclick="S.visitorFinance=null;loadVisitorFinance()">↻ ${L('হিসাব রিফ্রেশ','Refresh Accounts')}</button>`;
+ const f=d.funds||{},m=d.materials||{};
+ const cards=[
+  ['এখন পর্যন্ত মোট টাকা এসেছে','Total Money Received',money(f.total_received)],
+  ['এখন পর্যন্ত মোট মালামাল এসেছে','Total Materials Received',esc(m.received_summary||'—')],
+  ['এখন পর্যন্ত মোট টাকা খরচ হয়েছে','Total Money Spent',money(f.total_spent)],
+  ['এখন পর্যন্ত মোট মালামাল খরচ হয়েছে','Total Materials Used',esc(m.used_summary||'—')],
+  ['বর্তমানে হাতে আছে','Money In Hand',money(f.current_balance)],
+  ['বর্তমানে মালামাল হাতে আছে','Materials In Hand',`${esc(m.current_summary||'—')} · ${money(m.current_value)}`]
+ ];
+ return backB()+`<div class="card"><h2>📊 ${L('মাদ্রাসার হিসাবের সারসংক্ষেপ','Madrasa Accounts Summary')}</h2><p>${L('Visitor ID দিয়ে শুধু নিচের মোট হিসাবগুলো দেখা যাবে।','Visitor ID can view only these account totals.')}</p></div><div class="grid">${cards.map(x=>`<div class="card"><small>${L(x[0],x[1])}</small><h2>${x[2]}</h2></div>`).join('')}</div><button class="btn ghost" onclick="S.visitorFinance=null;loadVisitorFinance()">↻ ${L('হিসাব রিফ্রেশ','Refresh Accounts')}</button>`;
 }
 
 function vHome(){
