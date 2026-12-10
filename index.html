@@ -873,6 +873,7 @@ function vProfile(){
     ${big}
     <div class="center"><label class="link" style="display:inline-block">${t('photo')}<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)"></label></div>
     ${isA?`<h2 class="center" style="margin-top:4px">${esc(mName())}</h2>`:`<h2>${t('editProfile')}</h2>`}
+    <div class="lite" style="padding:12px;margin:10px 0;background:var(--soft);border-radius:12px"><small>${isA?L('অ্যাডমিন অ্যাকাউন্ট আইডি','Admin Account ID'):L('অ্যাকাউন্ট আইডি','Account ID')}</small><br><b style="word-break:break-all">${esc(p.id||'—')}</b></div>
     ${isA?'':`<label>${t('email')}</label><input value="${esc(p.email)}" disabled>
     <label>${t('fullname')}</label><input id="fn" value="${esc(p.full_name)}" required>`}
     <label>${t('mobile')}</label><input id="mb" type="tel" value="${esc(p.mobile)}">
@@ -1640,8 +1641,8 @@ function memberOverview(tr,sm){
   const rc=st.reduce((t,x)=>t+(+x.received||0),0),uc=st.reduce((t,x)=>t+(+x.used||0),0),lv=st.reduce((t,x)=>t+(+x.value_remaining||0),0);
   return `<h2>${L('মাদ্রাসার আর্থিক স্বচ্ছতা','Madrasa Financial Transparency')}</h2>
   <div class="card"><h3>📅 ${L('এই মাসে ('+mon+')','This month ('+mon+')')}</h3>
-    <b>${L('কোন খাত থেকে কত এসেছে','Received by source')}</b>
-    ${row(L('দাতা সদস্য ও সাধারণ অনুদান','Donor Member & General Donation'),g('month_member_in')+g('month_general_in'))}${row(L('যাকাত','Zakat'),g('month_zakat_in'))}
+    <b>${L('কোন খাত থেকে কত এসেছে','Income by category')}</b>
+    ${row(L('দাতা সদস্য','Donor Member'),g('month_member_in'))}${row(L('সাধারণ অনুদান','General Donation'),g('month_general_in'))}${row(L('যাকাত','Zakat'),g('month_zakat_in'))}
     <div class="row"><b>${L('এই মাসে মোট এসেছে','Total received this month')}</b><b style="color:var(--em)">${tk(inM)}</b></div>
     <b>${L('এই মাসের খরচ','Spent this month')}</b>
     ${row(L('সাধারণ খরচ','General expenses'),g('month_expense'))}${row(L('যাকাত ব্যয়','Zakat spent'),g('month_zakat_out'))}
@@ -1650,7 +1651,8 @@ function memberOverview(tr,sm){
     <div class="row"><b>${L('খাত','Fund')}</b><b>${L('এসেছে / খরচ','Received / Spent')}</b></div>
     ${FD.map(x=>`<div class="row"><span>${L(x[1],x[2])}</span><b>${x[0]==='general'?tk(g('total_member_in')+g('total_general_in')):tk(g('total_zakat_in'))} / ${x[0]==='general'?tk(g('total_expense')):tk(g('total_zakat_out'))}</b></div>`).join('')}
     <div class="row"><b>${L('মোট এসেছে','Total received')}</b><b>${tk(g('total_received')||g('total_member_in')+g('total_general_in')+g('total_zakat_in'))}</b></div>
-    <div class="row"><b>${L('মোট খরচ হয়েছে','Total spent')}</b><b style="color:var(--red)">${tk(g('total_spent')||g('total_expense')+g('total_zakat_out'))}</b></div></div>
+    <div class="row"><b>${L('মোট খরচ হয়েছে','Total spent')}</b><b style="color:var(--red)">${tk(g('total_spent')||g('total_expense')+g('total_zakat_out'))}</b></div>
+    <div class="row"><b>${L('বর্তমানে মোট টাকা আছে','Current Balance')}</b><b style="color:var(--em)">${tk(hand)}</b></div></div>
   <div class="card"><h3>💰 ${L('এখন কোন খাতে কত টাকা আছে','Money in hand by fund')}</h3>
     <div style="display:flex;flex-wrap:wrap;gap:8px">${FD.map(x=>big(L(x[1],x[2]),sm?v('bal_'+x[0]):(x[0]==='zakat'?g('zakat_balance'):x[0]==='general'?g('general_balance'):0),x[3])).join('')}</div>
     <div class="row" style="margin-top:10px"><b>${L('সব মিলিয়ে হাতে আছে','Total in hand')}</b><b style="font-size:22px;color:var(--em)">${tk(hand)}</b></div></div>
@@ -1679,7 +1681,7 @@ function vFinance(){
   if(S.fin.k==='member_self'){
     const m=S.fin.member,p=S.fin.pays||[],tr=S.fin.trans||{},paid=p.filter(x=>x.status==='valid').reduce((a,x)=>a+(+x.amount||0),0),mp=monthPaid(m.id),md=monthDue(m),funds=tr.funds||{},entries=tr.entries||[];
     const fcard=(title,obj)=>`<div class="card"><h3>${title}</h3>${Object.entries(obj).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${tk(v)}</b></div>`).join('')}</div>`;
-    return backB()+`<div class="card"><h2>${L('আমার দাতা সদস্য হিসাব','My Donor Member Account')}</h2><div class="row"><span>${L('দাতা সদস্যের আইডি','Donor Member ID')}</span><b>${esc(code(m))}</b></div><div class="row"><span>${L('দাতা সদস্যের নির্ধারিত মাসিক টাকা','Monthly amount')}</span><b>${tk(m.monthly_amount)}</b></div><div class="row"><span>${L('এই মাসে জমা','Paid this month')}</span><b>${tk(mp)}</b></div><div class="row"><span>${L('এই মাসে বকেয়া','Due this month')}</span><b style="color:${md>0?'var(--red)':'var(--em)'}">${tk(md)}</b></div><div class="row"><span>${L('এ পর্যন্ত মোট জমা','Total paid to date')}</span><b>${tk(paid)}</b></div></div>
+    return backB()+`<div class="card"><h2>${L('আমার দাতা সদস্য হিসাব','My Donor Member Account')}</h2><div class="lite" style="padding:12px;margin:10px 0;background:var(--soft);border-radius:12px"><small>${L('দাতা সদস্যের আইডি','Donor Member ID')}</small><br><b style="word-break:break-all">${esc(code(m))}</b></div><div class="row"><span>${L('দাতা সদস্যের নির্ধারিত মাসিক টাকা','Monthly amount')}</span><b>${tk(m.monthly_amount)}</b></div><div class="row"><span>${L('এই মাসে জমা','Paid this month')}</span><b>${tk(mp)}</b></div><div class="row"><span>${L('এই মাসে বকেয়া','Due this month')}</span><b style="color:${md>0?'var(--red)':'var(--em)'}">${tk(md)}</b></div><div class="row"><span>${L('এ পর্যন্ত মোট জমা','Total paid to date')}</span><b>${tk(paid)}</b></div></div>
     ${memberOverview(tr,S.fin.sum)}
     <div class="card"><h3>${L('মালামাল গ্রহণ ও ব্যবহারের বিবরণ','In-kind Received & Usage Details')}</h3>${(tr.stock_entries||[]).map(x=>`<div class="row"><span>${esc(x.date||'')}<br><small>${esc(x.type||'')} · ${esc(x.item||'')} (${esc(x.unit||'')})${x.purpose?' · '+esc(x.purpose):''}</small></span><b>${toBn(x.qty||0)}</b></div>`).join('')||L('কোনো বিবরণ নেই','No stock transactions')}</div>
     <div class="card"><h3>${L('ব্যয়ের বিবরণ','Expense Details')}</h3>${entries.filter(x=>Number(x.amount)<0).map(x=>`<div class="row"><span>${esc(x.date||'')}<br><small>${esc(x.type||'')} · ${esc(x.description||'')}</small></span><b>−${tk(Math.abs(+x.amount||0))}</b></div>`).join('')||L('এখনো কোনো ব্যয়ের তথ্য নেই','No expense records yet')}</div><div class="card"><h3>📥 ${L('রিপোর্ট ডাউনলোড','Report Download')}</h3><p>${L('আপনার অনুমোদিত সব দৃশ্যমান হিসাব অথবা নির্দিষ্ট মাসের হিসাব ডাউনলোড করুন।','Download all accounts visible to you or choose a specific month.')}</p><button class="btn gold" onclick="downloadMemberTransparency(false)">⬇ ${L('সব দৃশ্যমান হিসাব ডাউনলোড','Download All Visible Accounts')}</button><form onsubmit="event.preventDefault();downloadMemberTransparency(true,this.month.value)"><label>${L('মাস অনুযায়ী রিপোর্ট','Month-wise Report')}</label><input name="month" type="month" value="${today().slice(0,7)}" required><button class="btn" style="margin-top:10px">⬇ ${L('নির্বাচিত মাস ডাউনলোড','Download Selected Month')}</button></form></div>
