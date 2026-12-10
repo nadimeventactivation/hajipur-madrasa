@@ -937,8 +937,29 @@ function gridHome(){
  +(section('donate')?`<button class="btn" style="margin-top:10px;background:#dcb750;color:#103d24" onclick="go('app','donate')">🤲 ${L('অনুদান দিন','Donate')}</button>`:'');
 }
 function face(d,z){return `<img src="${esc(d.photo_url||'/logo.png')}" alt="" style="width:${z};aspect-ratio:1;object-fit:cover;border-radius:12px">`}
-function vDonors(){return backB()+`<div class="card"><h2>${L('দাতা সদস্য','Donor Members')}</h2><p>${L('মোট দাতা সদস্য: ','Total Donor Members: ')}<b>${toBn((S.donors||[]).length)}</b></p><input placeholder="${L('আইডি বা নাম দিয়ে খুঁজুন','Search ID or name')}" oninput="const q=this.value.toLowerCase();this.parentNode.querySelectorAll('.row').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?'':'none')">${(S.donors||[]).map(d=>`<div class="row" style="cursor:pointer;justify-content:flex-start;gap:10px" onclick="S.donorId='${d.id}';go('app','donor')">${face(d,'52px')}<span><b>${esc(d.full_name)}</b><br><small>${d.member_code?L('আইডি ','ID ')+esc(d.member_code):''}</small></span></div>`).join('')||L('এখনো কেউ নেই','No members yet')}</div>`}
-function vDonor(){const d=(S.donors||[]).find(x=>x.id===S.donorId);if(!d)return vDonors();return backB()+`<div class="card center">${face(d,'100%')}<h2>${esc(d.full_name)}</h2><p>${d.member_code?L('আইডি ','ID ')+esc(d.member_code):''}</p><p>${esc([d.city,d.country].filter(Boolean).join(', '))}</p>${d.mobile?`<a class="btn" href="tel:${esc(d.mobile)}">📞 ${esc(d.mobile)}</a>`:''}</div>`}
+function vDonors(){
+  const role=S.profile?.role||'public';
+  const count=role==='admin'||role==='member'?(S.donors||[]).length:Number(S.donorsCount||0);
+  if(role!=='admin'&&role!=='member')return backB()+`<div class="card center"><h2>${L('দাতা সদস্য','Donor Members')}</h2><div style="font-size:42px;font-weight:800;color:var(--gold);margin:16px 0">${toBn(count)}</div><b>${L('জন দাতা সদস্য','Donor Members')}</b></div>`;
+  return backB()+`<div class="card"><h2>${L('সকল দাতা সদস্য','All Donor Members')}</h2><p>${L('মোট দাতা সদস্য: ','Total Donor Members: ')}<b>${toBn(count)}</b></p><input placeholder="${L('আইডি বা নাম দিয়ে খুঁজুন','Search ID or name')}" oninput="const q=this.value.toLowerCase();this.parentNode.querySelectorAll('.row').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?'':'none')">${(S.donors||[]).map(d=>`<div class="row" style="cursor:pointer;justify-content:flex-start;gap:10px" onclick="S.donorId='${d.id}';go('app','donor')">${face(d,'52px')}<span><b>${esc(d.full_name)}</b><br><small>${d.member_code?L('আইডি ','ID ')+esc(d.member_code):''}</small></span></div>`).join('')||L('এখনো কোনো দাতা সদস্য নেই','No donor members yet')}</div>`;
+}
+function vDonor(){
+  const role=S.profile?.role||'public';
+  if(role!=='admin'&&role!=='member')return vDonors();
+  const d=(S.donors||[]).find(x=>x.id===S.donorId);if(!d)return vDonors();
+  const rows=[
+    [L('দাতা সদস্যের আইডি','Donor Member ID'),d.member_code],
+    [L('নাম','Name'),d.full_name],
+    [L('মোবাইল','Mobile'),d.mobile],
+    [L('ঠিকানা','Address'),d.address],
+    [L('শহর','City'),d.city],
+    [L('দেশ','Country'),d.country],
+    [L('নিবন্ধনের তারিখ','Registration date'),d.registered_on],
+    [L('অবস্থা','Status'),d.status==='active'?L('সক্রিয়','Active'):L('নিষ্ক্রিয়','Inactive')]
+  ].filter(x=>x[1]!==null&&x[1]!==undefined&&String(x[1]).trim()!=='');
+  const financial=role==='admin'?`<div class="row"><span>${L('নির্ধারিত মাসিক অনুদান','Monthly contribution')}</span><b>${tk(d.monthly_amount||0)}</b></div><div class="row"><span>${L('প্রথম অনুদানের তারিখ','First contribution date')}</span><b>${esc(d.first_payment_date||'—')}</b></div>`:'';
+  return backB()+`<div class="card center">${face(d,'112px')}<h2>${esc(d.full_name||'')}</h2></div><div class="card">${rows.map(x=>`<div class="row"><span>${x[0]}</span><b style="text-align:right">${esc(x[1])}</b></div>`).join('')}${d.mobile?`<a class="btn" href="tel:${esc(d.mobile)}">📞 ${L('কল করুন','Call')}</a>`:''}${financial}</div>`;
+}
 const PAY=[['bkash','বিকাশ','#e2136e'],['rocket','রকেট','#8c3494'],['nagad','নগদ','#f6921e']];
 function vDonate(){const d=S.donate||{};return backB()+`<div class="card"><h2>${L('অনুদান দিন','Donate')}</h2>${PAY.map(x=>`<div class="row"><span style="background:${x[2]};color:#fff;padding:4px 14px;border-radius:99px;font-weight:700">${x[1]}</span><b style="user-select:all">${esc(d[x[0]]||L('নম্বর দেওয়া হয়নি','Not set'))}</b></div>`).join('')}</div>`+(S.profile?.role==='admin'?`<form class="card" onsubmit="saveDonate(event)">${PAY.map(x=>`<label>${x[1]}</label><input name="${x[0]}" type="tel" value="${esc(d[x[0]]||'')}">`).join('')}<button class="btn">${L('নম্বর সেভ করুন','Save numbers')}</button></form>`:'')}
 async function saveDonate(e){e.preventDefault();const v=Object.fromEntries(new FormData(e.target));if(!confirm(PAY.map(x=>x[1]+': '+v[x[0]]).join('\n')))return;const {error}=await sb.from('app_settings').upsert({key:'donate',value:v,is_public:true});if(error)return alert(error.message);S.donate=v;render()}
@@ -1186,20 +1207,32 @@ hafez:{tbl:'hafez_profiles',lab:['আমাদের হাফেজ','Our Hafez
 };
 
 async function loadMod(k){const m=MOD[k];const tb=(k==='students'&&S.profile?.role!=='admin')?'students_public':m.tbl;let q=sb.from(tb).select('*');if(k==='gallery')q=q.eq('kind','photo');const {data}=await q.order(m.ord,{ascending:!m.desc});S.data[k]=data||[]}
-function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,donors:S.donors,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,about:S.about,settings:S.settings,data:d}))}catch(e){}}
-function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');if(o){Object.assign(S,o);S.view='app';S.tab='home'}}catch(e){}}
+function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,about:S.about,settings:S.settings,data:d}))}catch(e){}}
+function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');if(o){delete o.donors;delete o.donorsCount;Object.assign(S,o);S.donors=[];S.donorsCount=0;S.view='app';S.tab='home'}}catch(e){}}
 async function loadHome(){
+  // Never keep previously cached donor profiles in a public session or offline state.
+  S.donors=[];
+  S.donorsCount=0;
   if(!navigator.onLine)return;
+  const role=S.profile?.role||'public';
+  const donorQuery=role==='admin'
+    ? sb.from('regular_members').select('*').order('full_name')
+    : role==='member'
+      ? sb.rpc('donor_member_directory')
+      : sb.rpc('public_donor_member_count');
   const [a,b,dn,st]=await Promise.all([
     sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),
     sb.from('notices').select('id,title,published_on').eq('is_active',true).order('published_on',{ascending:false}).limit(1),
-    sb.from('donors_public').select('*').order('full_name'),
+    donorQuery,
     sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir']),
     loadMod('teachers').catch(()=>{}),loadMod('students').catch(()=>{}),loadMod('hafez').catch(()=>{}),loadMod('results').catch(()=>{}),loadAbout().catch(()=>{})
   ]);
   if(!a.error)S.slides=a.data||[];
   if(!b.error)S.latest=(b.data||[])[0]||null;
-  if(!dn.error)S.donors=dn.data||[];
+  if(!dn.error){
+    if(role==='public'){S.donorsCount=Number(dn.data||0);S.donors=[];}
+    else {S.donors=(dn.data||[]).map(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.value?x.value:x);S.donorsCount=S.donors.length;}
+  }
   if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
   saveSnap();
 }
