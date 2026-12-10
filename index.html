@@ -272,6 +272,61 @@ html,body,#app{background-color:#063e2d!important;background-image:linear-gradie
 .fa footer{background:transparent!important;color:#e8f3ee!important;padding:8px 8px 22px!important;text-align:center}
 .fa footer b{color:#e6c85e!important}
 
+
+/* Responsive dual layout: compact mobile + full desktop workspace */
+.app-main{min-width:0;min-height:100vh;display:flex;flex-direction:column;flex:1}
+.desktop-sidebar{display:none}
+@media(min-width:1024px){
+ html,body,#app{min-height:100vh}
+ #app{display:flex;flex-direction:row;align-items:stretch}
+ .desktop-sidebar{display:flex;flex-direction:column;position:sticky;top:0;left:0;width:258px;min-width:258px;height:100vh;padding:22px 16px 18px;background:#f8fbf9;border-right:1px solid #dce9e2;overflow:auto;z-index:30}
+ .ds-brand{display:flex;align-items:center;gap:11px;padding:4px 4px 22px;border-bottom:1px solid #e2ece6}
+ .ds-brand img{width:42px;height:42px;object-fit:contain;border-radius:12px;background:#e8f7ef;padding:4px}
+ .ds-brand b{display:block;font-size:14px;line-height:1.2;color:#123d2e}
+ .ds-brand small,.ds-user small{display:block;font-size:11px;color:#6a8076}
+ .ds-user{margin:16px 0;padding:13px 12px;border-radius:13px;background:#e8f7ef;color:#123d2e}
+ .ds-user b{display:block;font-size:13px}
+ .ds-label{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#789087;padding:12px 10px 7px}
+ .desktop-sidebar>button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:10px;background:transparent;color:#40574d;text-align:left;padding:11px 12px;margin:2px 0;font:600 13px inherit;cursor:pointer}
+ .desktop-sidebar>button i{font-style:normal;width:20px;text-align:center;color:#07966a;font-size:18px}
+ .desktop-sidebar>button.active{background:#07966a;color:#fff}
+ .desktop-sidebar>button.active i{color:#fff}
+ .desktop-sidebar .ds-spacer{flex:1;min-height:16px}
+ .desktop-sidebar>button.ds-logout{color:#b42318}
+ .app-main{width:calc(100% - 258px);max-width:none;min-height:100vh;background:#f5f8f6}
+ .app-main>.top{position:sticky;top:0;z-index:15;padding:12px 34px;background:#fff;color:#183c2e;border-bottom:1px solid #e3ece7}
+ .app-main>.top .in{max-width:1500px;gap:14px}
+ .app-main>.top .in b{font-size:16px;color:#173d30}
+ .app-main>.top .in img{width:36px;height:36px}
+ .app-main>.top .in .dots{display:none}
+ .app-main>.wrap{width:100%;max-width:1500px;margin:0 auto;padding:28px 34px 40px}
+ .app-main>.fa{max-width:1500px;margin:0 auto;width:100%;padding:10px 34px 18px}
+ .app-main>.fa .footer-art{display:none}
+ .app-main>.fa footer{background:transparent!important;color:#718178!important}
+ .app-main>.fa footer b{color:#c8a24a!important}
+ .home-arch{max-width:1500px;margin:0 auto 22px}
+ .home-arch .hd{border-radius:16px}
+ .slider{aspect-ratio:21/7;max-height:360px}
+ .tiles{grid-template-columns:repeat(4,minmax(150px,1fr));gap:16px}
+ .gridm{grid-template-columns:repeat(4,minmax(150px,1fr))}
+ .pn{margin:18px 0;padding:20px;border-radius:18px}
+ .ad-grid{grid-template-columns:repeat(3,minmax(220px,1fr))}
+ .ad-hero{padding:24px;border-radius:18px}
+ .card{padding:22px;border-radius:16px}
+ .grid{grid-template-columns:repeat(3,minmax(220px,1fr))}
+ .drawer{display:none!important}
+}
+@media(min-width:1440px){
+ .desktop-sidebar{width:280px;min-width:280px;padding:26px 18px}
+ .app-main{width:calc(100% - 280px)}
+ .app-main>.wrap{padding-left:48px;padding-right:48px}
+ .app-main>.top{padding-left:48px;padding-right:48px}
+}
+@media(max-width:1023px){
+ .desktop-sidebar{display:none!important}
+ .app-main{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -1083,12 +1138,29 @@ function vMemberManagement(){
   return backB()+`<h2>${L('সদস্য ব্যবস্থাপনা','Member Management')}</h2><div class="grid">${cards.map(([tab,title,desc,ic])=>`<button class="card" style="text-align:left;display:block;width:100%;color:var(--ink)" onclick="${tab.startsWith('finance:')?`openFin('${tab.split(':')[1]}')`:`go('app','${tab}')`}"><b>${title}</b><p style="margin:6px 0 0;color:var(--mut);font-size:14px">${desc}</p></button>`).join('')}</div>`;
 }
 
+
+function desktopSidebar(){
+ const p=S.profile||{},admin=p.role==='admin';
+ const items=[['home','⌂',L('হোম','Home')]];
+ if(admin)items.push(['admin','▦',L('অ্যাডমিন ড্যাশবোর্ড','Dashboard')],['membermgmt','♙',L('সদস্য ব্যবস্থাপনা','Members')],['finance','▤',L('আর্থিক হিসাব','Accounts')],['manage','▣',L('কনটেন্ট ও গ্যালারি','Content & Gallery')],['islamic','◈',L('ইসলামিক কনটেন্ট','Islamic Content')],['site','⌂',L('মাদ্রাসার তথ্য','Madrasa Info')],['homecontrol','⚙',L('হোম পেজ কন্ট্রোল','Home Control')]);
+ else items.push(['aboutus','▣',L('About Us','About Us')],['notices','▤',L('নোটিশ বোর্ড','Notice Board')],['prayer','◷',L('নামাজের সময়','Prayer Times')],['qibla','◎',L('কিবলা কম্পাস','Qibla Compass')],['profile','♙',L('প্রোফাইল','Profile')]);
+ return `<aside class="desktop-sidebar">
+   <div class="ds-brand"><img src="${esc(M().logo_url||'/logo.png')}" alt=""><span><b>${esc(mName())}</b><small>${admin?L('অ্যাডমিন','Admin'):L('মাদ্রাসা','Madrasa')}</small></span></div>
+   <div class="ds-user"><b>${esc(admin?L('অ্যাডমিন ড্যাশবোর্ড',(p.full_name||'Administrator')):(p.full_name||p.email||L('ভিজিটর','Visitor')))}</b><small>${admin?'Administrator':(p.role||'Public')}</small></div>
+   <div class="ds-label">${L('মূল মেনু','MAIN MENU')}</div>
+   ${items.map(x=>`<button class="${S.tab===x[0]?'active':''}" onclick="go('app','${x[0]}')"><i>${x[1]}</i>${x[2]}</button>`).join('')}
+   <div class="ds-spacer"></div>
+   <button onclick="setLang('bn')"><i>আ</i>বাংলা</button><button onclick="setLang('en')"><i>A</i>English</button>
+   ${p.id?`<button class="ds-logout" onclick="doLogout()"><i>↪</i>${t('logout')}</button>`:`<button onclick="go('login')"><i>↪</i>${t('login')}</button>`}
+ </aside>`;
+}
+
 function vApp(){
   if(!S.profile&&['notifs','users','profile','manage','mod','admin','entry'].includes(S.tab))S.tab='home';
   if(S.profile?.role!=='admin'&&['users','manage','mod','admin','homecontrol','site','membermgmt','entry'].includes(S.tab))S.tab='home';
   let c='';
   if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
-  return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
+  return `${desktopSidebar()}<div class="app-main">${(S.tab==='home'?'':topBar())}<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}</div>`;
 }
 function render(){
   const a=$('app');
