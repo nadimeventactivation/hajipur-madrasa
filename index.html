@@ -172,6 +172,37 @@ html,body{background:#0f4a2c fixed}
 @media(max-width:390px){.ad-grid{grid-template-columns:1fr}.ad-tile{min-height:78px}.ad-hero{padding:14px}.ad-hero h2{font-size:19px}}
 @media(min-width:900px){.ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ad-tile{min-height:105px;padding:15px}}
 
+
+/* Islamic hero + Mihrab + live Qibla compass */
+.qhero{position:relative;margin:-4px -16px 14px;padding:18px 16px 0;overflow:hidden;color:#fff;background:linear-gradient(180deg,rgba(4,91,69,.78),rgba(4,91,69,.88)),var(--home-bg-image,linear-gradient(135deg,#087b63,#064e3b));background-size:cover;background-position:center;}
+.qhero:before{content:'☪';position:absolute;right:8%;top:18%;font-size:180px;line-height:1;color:rgba(255,255,255,.045);pointer-events:none}
+.qhero-head{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.qhero-head img{width:54px;height:54px;object-fit:contain;border-radius:50%;background:#fff;border:2px solid var(--gold)}
+.qhero-name{font-size:18px;font-weight:700;line-height:1.2;flex:1}
+.qhero-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:22px 4px 0;position:relative;z-index:1}
+.qhero-date{font-size:15px;font-weight:600}.qhero-date small{display:block;color:#d7eee5;font-weight:400}
+.qhero-next{text-align:right;font-size:12px;color:#d7eee5}.qhero-next strong{display:block;font-size:31px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.mihrab-stage{height:270px;position:relative;margin:4px -16px 0;display:flex;align-items:flex-end;justify-content:center}
+.mihrab-panel{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:min(94%,560px);height:245px;background:#fff;border:4px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0 / 58% 58% 0 0;box-shadow:0 -5px 20px rgba(0,0,0,.12);}
+.mihrab-panel:before{content:'';position:absolute;inset:7px 7px 0;border:2px solid #ead58c;border-bottom:0;border-radius:50% 50% 0 0 / 58% 58% 0 0;pointer-events:none}
+.qcompass-wrap{position:absolute;z-index:2;left:50%;top:22px;transform:translateX(-50%);width:164px;text-align:center;color:#10231c}
+.qcompass{width:150px;height:150px;border-radius:50%;margin:auto;display:grid;place-items:center;background:radial-gradient(circle,#fff 0 57%,#f1f5f2 58% 66%,#fff 67%);border:5px solid #e8ece9;box-shadow:0 4px 16px rgba(0,0,0,.18),inset 0 0 0 2px #c8a24a;position:relative}
+.qcompass:before{content:'N';position:absolute;top:7px;font:bold 12px Arial;color:#065f46}
+.qcompass-dial{width:112px;height:112px;border:1px solid #aebbb4;border-radius:50%;position:relative;background:repeating-conic-gradient(from 0deg,#718078 0deg 1deg,transparent 1deg 15deg)}
+.qneedle{position:absolute;inset:10px;transform:rotate(0deg);transition:transform .25s ease}
+.qneedle:before{content:'';position:absolute;left:50%;top:3px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:43px solid #087b58;filter:drop-shadow(0 1px 1px #555)}
+.qneedle:after{content:'';position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:34px solid #c8a24a}
+.qcenter{position:absolute;width:17px;height:17px;border-radius:50%;background:#10231c;border:3px solid #fff;left:50%;top:50%;transform:translate(-50%,-50%)}
+.qcompass-caption{font-size:12px;font-weight:700;margin-top:4px;color:#07553f}
+.qhero-bottom{position:relative;z-index:3;background:#fff;color:#10231c;margin:0 -16px;padding:10px 14px 12px}
+.qhero-location{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:0 2px 8px}
+.qhero-location button{border:0;background:none;color:var(--em);font:600 13px inherit;cursor:pointer}
+.qhero-prayers{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:1px solid #edf1ee;padding-top:8px}
+.qhero-prayers>div{text-align:center;padding:3px 1px;font-size:12px;color:#65766e;border-right:1px solid #edf1ee}
+.qhero-prayers>div:last-child{border:0}.qhero-prayers b{display:block;color:#10231c;font-size:14px}.qhero-prayers .on,.qhero-prayers .on b{color:#087b58;font-weight:700}
+.qcompass-help{font-size:10px;color:#64756d;line-height:1.2}
+@media(min-width:600px){.qhero{margin-left:0;margin-right:0;border-radius:20px}.mihrab-stage{margin-left:-16px;margin-right:-16px}}
+
 </style>
 </head>
 <body>
@@ -601,13 +632,19 @@ function previewHomeBg(inp){const f=inp.files&&inp.files[0];if(!f)return;if(f.si
 async function saveHomeBackground(){if(S.profile?.role!=='admin')return;const f=$('homeBgFile')?.files?.[0],overlay=Number($('homeBgOpacity')?.value??0.28);try{let url=(S.homeBackground||{}).url||'';if(f){const blob=await shrink(f,1800),path=`home-background/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;const up=await sb.storage.from('public-media').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(up.error)throw up.error;url=sb.storage.from('public-media').getPublicUrl(path).data.publicUrl}const value={url,overlay};const {error}=await sb.from('app_settings').upsert({key:'home_background',value,is_public:true});if(error)throw error;S.homeBackground=value;msg('ok',L('ব্যাকগ্রাউন্ড সেভ হয়েছে','Background saved'));render();alert(L('ব্যাকগ্রাউন্ড সেভ হয়েছে।','Background saved successfully.'))}catch(e){alert(e.message||String(e))}}
 async function resetHomeBackground(){if(S.profile?.role!=='admin')return;if(!confirm(L('ডিফল্ট ব্যাকগ্রাউন্ড ফিরিয়ে আনবেন?','Restore the default background?')))return;const {error}=await sb.from('app_settings').upsert({key:'home_background',value:{url:'',overlay:0.28},is_public:true});if(error)return alert(error.message);S.homeBackground={url:'',overlay:0.28};render();alert(L('ডিফল্ট ব্যাকগ্রাউন্ড চালু হয়েছে','Default background restored'))}
 async function saveHomeConfig(e){e.preventDefault();if(S.profile?.role!=='admin')return;const f=e.target,c=homeCfg();c.tiles=c.tiles.map(x=>({...x,show:!!f.elements['tile_'+x.id]?.checked,order:Math.max(1,+f.elements['tileorder_'+x.id]?.value||99)}));c.sections=c.sections.map(x=>({...x,show:!!f.elements['sec_'+x.id]?.checked}));const {error}=await sb.from('app_settings').upsert({key:'home_config',value:c,is_public:true});if(error)return alert(error.message);S.homeConfig=c;render();alert(L('হোম পেজ সেটিংস সেভ হয়েছে','Home page settings saved'))}
+
+let qHeading=null,qSensorBound=false;
+function qiblaBearing(){const lat=S.geo?.lat??+(M().lat||23.95),lon=S.geo?.lon??+(M().lon||91.12);const kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180,p=lat*Math.PI/180,dl=kLon-lon*Math.PI/180;const y=Math.sin(dl),x=Math.cos(p)*Math.tan(kLat)-Math.sin(p)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function qiblaCompass(){const b=qiblaBearing(),rot=qHeading==null?0:(b-qHeading+360)%360;return `<div class="qcompass-wrap"><div class="qcompass"><div class="qcompass-dial"><div class="qneedle" id="qNeedle" style="transform:rotate(${rot}deg)"></div><div class="qcenter"></div></div></div><div class="qcompass-caption">🕋 ${L('কিবলার দিক','Qibla Direction')} · ${toBn(Math.round(b))}°</div><div class="qcompass-help">${qHeading==null?L('কম্পাস চালু করতে ট্যাপ করুন','Tap to enable compass'):L('কাবার দিকে তীর ঘোরানো হয়েছে','Arrow points toward Kaaba')}</div><button class="link" style="font-size:11px;padding:2px" onclick="enableQiblaCompass()">${L('কম্পাস চালু / ক্যালিব্রেট','Enable / calibrate compass')}</button></div>`}
+function enableQiblaCompass(){if(!S.geo){useGeo();}const start=()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(v=>{if(v==='granted')window.addEventListener('deviceorientation',onQOrientation,true);else alert(L('কম্পাস ব্যবহারের অনুমতি দিন','Allow compass permission'))}).catch(()=>alert(L('কম্পাস চালু করা যায়নি','Could not enable compass')))}else{window.addEventListener('deviceorientationabsolute',onQOrientation,true);window.addEventListener('deviceorientation',onQOrientation,true)}}catch(e){alert(L('এই ডিভাইসে কম্পাস সাপোর্ট নেই','Compass is not supported on this device'))}};start()}
+function onQOrientation(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(typeof e.alpha==='number')h=360-e.alpha;if(h==null)return;qHeading=(h+360)%360;const el=$('qNeedle');if(el)el.style.transform=`rotate(${(qiblaBearing()-qHeading+360)%360}deg)`;const help=document.querySelector('.qcompass-help');if(help)help.textContent=L('কাবার দিকে তীর ঘোরানো হয়েছে','Arrow points toward Kaaba')}
+function islamicHomeHero(){const bg=S.homeBackground||{},style=bg.url?`background-image:linear-gradient(rgba(4,91,69,${Math.max(0,Math.min(.85,Number(bg.overlay??.28)))}),rgba(4,78,59,.9)),url('${String(bg.url).replace(/['\\]/g,'')}')`:'';const n=nextP(),p=PN[n.i],mins=n.left,h=Math.floor(mins/60),m=mins%60,pt=ptimes();return `<section class="qhero" style="${style}"><div class="qhero-head"><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div class="qhero-name">${esc(mName())}</div><button class="dots" style="position:static;flex:none" onclick="go('app','${S.profile&&S.profile.role!=='public'?'notifs':'notices'}')">🔔</button><button class="dots" style="position:static;flex:none" onclick="openMenu()">☰</button></div><div class="qhero-meta"><div class="qhero-date"><span id="wd"></span>, <span id="dt"></span><small>${L('১ রজব ১৪৪৮ হিজরি','1 Rajab 1448 AH')}</small></div><div class="qhero-next"><span id="npn">${L('পরবর্তী নামাজ','Next Prayer')} (${L(p[1],p[2])})</span><strong id="ncd">${toBn(String(h).padStart(2,'0'))}:${toBn(String(m).padStart(2,'0'))}</strong><small id="npt">${f12(pt[p[0]])}</small></div></div><div class="mihrab-stage"><div class="mihrab-panel"></div>${qiblaCompass()}</div><div class="qhero-bottom"><div class="qhero-location"><span>📍 ${esc(S.geo?L('আপনার বর্তমান অবস্থান','Your current location'):L('হাজীপুর, বাংলাদেশ','Hajipur, Bangladesh'))}</span><button onclick="go('app','prayer')">${L('নামাজের সময়সূচি','Prayer Times')} ›</button></div><div class="qhero-prayers">${PN.map((x,i)=>`<div class="${i===nextP().i?'on':''}">${L(x[1],x[2])}<b>${f12(pt[x[0]])}</b></div>`).join('')}</div></div></section>`}
 function gridHome(){
  const m=M(),st=S.data.students||[],orph=st.filter(x=>x.is_orphan).length,hc=homeCfg();
  const c=hc.tiles.filter(x=>x.show).sort((a,b)=>a.order-b.order).map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return [d[0],d[1],L(d[2],d[3])]});
  const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];if(orph)facts.push([orph,L('এতিম','Orphans')]);
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
- return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+sliderHtml()
- +`<div class="pn greet" style="${homeBgStyle()}"><div><b>${L('আসসালামু আলাইকুম','Assalamu Alaikum')}</b>${L('আমাদের মাদ্রাসার অ্যাপে স্বাগতম','Welcome to our madrasa app')}</div><div><span id="wd"></span><br><span id="dt"></span></div><div>🕒<br><span id="clk"></span></div></div>`
+ return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+islamicHomeHero()+sliderHtml()
  +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x[0]}')">${ico(x[1])}${x[2]}</button>`).join('')}</div>`
 
  +(section('prayer')?`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`:'')
@@ -984,9 +1021,9 @@ function ptimes(off=0){
 }
 function nextP(){const pt=ptimes(),nm=(Date.now()/60000+tzH()*60)%1440;let i=PN.findIndex(p=>pt[p[0]]*60>nm),add=0;if(i<0){i=0;add=1440}return {i,left:Math.round(pt[PN[i][0]]*60+add-nm)}}
 function tick(){
-  const c=$('clk');if(!c)return;
+  const c=$('clk');
   const now=new Date(),loc=S.lang==='bn'?'bn-BD':'en-GB',nx=nextP(),pt=ptimes(),set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
-  c.textContent=now.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit',hour12:true});
+  if(c)c.textContent=now.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit',hour12:true});
   set('wd',now.toLocaleDateString(loc,{weekday:'long'}));set('dt',now.toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'}));
   try{set('hj',new Intl.DateTimeFormat(loc+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now))}catch(e){}
   set('npn',L('পরবর্তী: ','Next: ')+L(PN[nx.i][1],PN[nx.i][2]));set('npt',f12(pt[PN[nx.i][0]]));
