@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>হাজীপুর নূরে মদিনা মাদ্রাসা ও এতিমখানা</title>
-<meta name="theme-color" content="#0c3d24">
+<meta name="theme-color" content="#03613f">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -119,7 +119,7 @@ html,body{background:#0f4a2c fixed}
 .card h2,h2{color:var(--emd)}
 .wrap>h2,.wrap>h1{color:#f5d77a}
 .top{background:#0c3d24;border-bottom:3px solid #d9b64e}
-.hd{display:flex;align-items:center;gap:8px;color:#fff;margin-bottom:10px;position:relative;isolation:isolate;padding:12px;border-radius:18px;overflow:hidden;background:linear-gradient(rgba(6,78,59,.72),rgba(6,78,59,.78)),var(--home-bg-image,linear-gradient(135deg,#0c3d24,#17603a));background-size:cover;background-position:center} .hd:before{content:'';position:absolute;inset:0;background:rgba(6,78,59,var(--home-bg-overlay,.28));z-index:-1;pointer-events:none} .bg-preview{width:100%;height:130px;border-radius:14px;background:#eaf3ed center/cover no-repeat;border:1px solid var(--line);margin:8px 0} .bg-control-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .bg-control-row>*{flex:1;min-width:130px}
+.hd{display:flex;align-items:center;gap:8px;color:#fff;margin-bottom:10px}
 .hd button{position:relative;flex:none;width:40px;height:40px;border-radius:12px;border:1px solid #3d7a55;background:#17603a;color:#f5d77a;font-size:22px;cursor:pointer}
 .hd img{width:58px;height:58px;border-radius:50%;background:#fff;flex:none}
 .hd div{flex:1;font-weight:700;font-size:clamp(13px,4.2vw,22px);line-height:1.35;border-left:2px solid #d9b64e;padding-left:8px}
@@ -172,51 +172,54 @@ html,body{background:#0f4a2c fixed}
 @media(max-width:390px){.ad-grid{grid-template-columns:1fr}.ad-tile{min-height:78px}.ad-hero{padding:14px}.ad-hero h2{font-size:19px}}
 @media(min-width:900px){.ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ad-tile{min-height:105px;padding:15px}}
 
+/* ===== reference theme: emerald + gold, mint page ===== */
+:root{--em:#02894c;--em2:#02894c;--emd:#0a2a1b;--gold:#e8b923;--bg:#eff9f4;--line:#cfe6da}
+html,body{background:#eff9f4}
+body.hm{background:linear-gradient(180deg,#03613f 0,#03613f 140px,#eff9f4 140px)}
+.wrap>h2,.wrap>h1{color:#0a3d2a}
+.top{background:linear-gradient(135deg,#03613f,#02894c);border-bottom:3px solid #e8b923}
+.pn{background:#fff;color:#0a3d2a;border:1px solid #cfe6da;border-radius:22px;box-shadow:0 4px 14px rgba(2,97,63,.09)}
+.ph2{color:#0a3d2a;font-size:17px}
+.ph2 button{border:0;background:none;color:#0a3d2a;font-weight:600;padding:2px 4px}
+.times,.lite{background:#eff9f4}
+.times .on{background:linear-gradient(#f9e39a,#e8b923)}
+.hh{position:relative;margin:-12px 0 0;padding:12px 12px 0;background:#03613f;box-shadow:0 0 0 100vmax #03613f;clip-path:inset(0 -100vmax)}
+.hh::before{content:"";position:absolute;inset:0 0 40px 0;background:linear-gradient(180deg,rgba(3,97,63,.45),#03613f 92%),var(--hero) center/cover;opacity:.55}
+.hh>*{position:relative}
+.hhd{display:flex;align-items:center;gap:8px;padding-top:6px}
+.hbtn{flex:none;position:relative;width:42px;height:42px;border-radius:12px;border:1px solid #3d8f65;background:#0b7a4d;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.hbtn svg{width:22px;height:22px}
+.hlogo{width:54px;height:54px;flex:none;border-radius:50%;background:#fff;border:3px solid #fff;object-fit:cover}
+.hname{flex:1;min-width:0;border-left:2px solid #e8b923;padding-left:8px;color:#fff;font-weight:700;font-size:clamp(13px,4.3vw,20px);line-height:1.3}
+.hname span{display:block;color:#f5d77a}
+.hbtn .badge{top:-6px;left:auto;right:-6px;font-style:normal}
+.hdt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:14px;color:#fff}
+.hdt b{display:block;font-size:clamp(15px,4.8vw,22px)}
+.hdt small{font-size:13px;color:#d9efe3}
+.hdt .r{text-align:right}
+.hdt .r small{font-size:14px;color:#fff}.hdt .r small i{font-style:normal;color:#f5d77a;font-weight:700}
+.npc{font-size:clamp(28px,9vw,40px);font-weight:700;line-height:1.1}.npc small{font-size:.62em;color:#fff}
+.lg{margin-top:6px;border:1px solid #ffffff66;background:none;color:#fff;border-radius:99px;padding:2px 12px;font:600 12px 'Hind Siliguri',sans-serif;cursor:pointer}
+.arch{display:block;width:calc(100% + 24px);margin:6px -12px 0;height:auto}
+.cmpw{position:relative;z-index:2;margin-top:-92px;text-align:center}
+.cmp{width:200px;height:200px;filter:drop-shadow(0 6px 10px rgba(2,97,63,.3));cursor:pointer}
+.qrow{display:flex;align-items:center;background:#fafbf6;border-radius:22px;padding:12px 14px;margin:10px 0 12px;box-shadow:0 4px 14px rgba(2,97,63,.12);gap:10px}
+.qrow>div{flex:1;display:flex;align-items:center;gap:8px;min-width:0;color:#0a3d2a}
+.qrow>div+div{border-left:1px solid #cfe0d6;padding-left:12px}
+.qrow b{font-size:14px;display:block;line-height:1.25}.qrow small{color:#4b6558;font-size:13px;display:block}
+.qrow .deg{background:#d6efdf;color:#0a3d2a;font-weight:700;font-size:19px;border-radius:99px;padding:2px 14px}
+.qrow svg{width:30px;height:30px;color:#02894c;flex:none}
+.actc{padding:12px 12px 12px}
+.actc .ph2{margin-bottom:10px}
+.actc .slider{margin:0;border:0;border-radius:18px;aspect-ratio:16/9}
+.sd{left:50%;right:auto;transform:translateX(-50%);bottom:8px;background:#fff;padding:5px 12px;border-radius:99px}
+.sd i{background:#cfd6d2}.sd i.on{background:#02894c;width:8px;border-radius:50%}
+.sa{color:#02894c}
+.tiles{grid-template-columns:repeat(4,1fr);gap:9px}
+.tiles button{background:#fafbf6;border:1px solid #e6ece2;border-radius:18px;color:#0a3d2a;box-shadow:0 4px 12px rgba(2,97,63,.12);padding:14px 2px 12px;min-height:96px;font:700 clamp(11px,3.1vw,14px)/1.25 'Hind Siliguri',sans-serif}
+.tiles svg{color:#02894c;width:34px;height:34px}
+.fa footer{background:#03613f}
 
-/* Islamic hero + Mihrab + live Qibla compass */
- .qhero{position:relative;margin:-16px -16px 14px;padding:18px 16px 0;overflow:hidden;color:#fff;background:linear-gradient(180deg,rgba(4,91,69,.78),rgba(4,91,69,.88)),var(--home-bg-image,linear-gradient(135deg,#087b63,#064e3b));background-size:cover;background-position:center}
-.qhero:before{content:none!important;display:none!important}
-.qhero-head{display:flex;align-items:center;gap:9px;position:relative;z-index:1}
-.qhero-head img{width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff;border:2px solid var(--gold);flex:none}
-.qhero-name{font-size:clamp(15px,4vw,20px);font-weight:700;line-height:1.12;flex:1;border-left:2px solid var(--gold);padding-left:9px}
-.qhero-name span{display:block;color:#f5d77a}
-.qhero-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:22px 4px 0;position:relative;z-index:1}
-.qhero-date{font-size:15px;font-weight:700}.qhero-date small{display:block;color:#d7eee5;font-weight:400}
-.qhero-next{text-align:right;font-size:12px;color:#d7eee5}.qhero-next strong{display:block;font-size:clamp(29px,8vw,36px);line-height:1.08;color:#fff;font-variant-numeric:tabular-nums}
-.mihrab-stage{height:365px;position:relative;margin:0 -16px 0;display:flex;align-items:flex-end;justify-content:center}
-/* Reference-matched wide scalloped mihrab with visible gold outer rim */
-.mihrab-panel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,700px);height:350px;background:linear-gradient(145deg,#f6dc82,#c8a24a 52%,#f4d979);clip-path:polygon(50% 0,54% 12%,61% 20%,69% 25%,75% 31%,78% 40%,78% 51%,85% 53%,91% 58%,94% 66%,100% 76%,100% 100%,0 100%,0 76%,6% 66%,9% 58%,15% 53%,22% 51%,22% 40%,25% 31%,31% 25%,39% 20%,46% 12%);filter:drop-shadow(0 -3px 4px rgba(0,0,0,.18))}
-.mihrab-panel:before{content:'';position:absolute;inset:5px;background:linear-gradient(180deg,#e9f5ed 0%,#f8fcf9 52%,#fff 100%);clip-path:polygon(50% 0,54% 12%,61% 20%,69% 25%,75% 31%,78% 40%,78% 51%,85% 53%,91% 58%,94% 66%,100% 76%,100% 100%,0 100%,0 76%,6% 66%,9% 58%,15% 53%,22% 51%,22% 40%,25% 31%,31% 25%,39% 20%,46% 12%);pointer-events:none}
- .qcompass-wrap{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);width:210px;text-align:center;color:#10231c}
-.qcompass{width:194px;height:194px;border-radius:50%;margin:auto;display:grid;place-items:center;background:radial-gradient(circle,#fff 0 59%,#edf2ee 60% 67%,#fff 68%);border:5px solid #e8ece9;box-shadow:0 4px 16px rgba(0,0,0,.18),inset 0 0 0 3px #c8a24a;position:relative}
-.qcompass:before{content:'N';position:absolute;top:9px;font:bold 14px Arial;color:#065f46}
-.qcompass-dial{width:150px;height:150px;border:1px solid #aebbb4;border-radius:50%;position:relative;background:repeating-conic-gradient(from 0deg,#718078 0deg 1deg,transparent 1deg 10deg)}
-.qneedle{position:absolute;inset:12px;transform:rotate(0deg);transition:transform .25s ease}
-.qneedle:before{content:'';position:absolute;left:50%;top:3px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:55px solid #087b58;filter:drop-shadow(0 1px 1px #555)}
-.qneedle:after{content:'';position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:45px solid #c8a24a}
-.qcenter{position:absolute;width:20px;height:20px;border-radius:50%;background:#10231c;border:3px solid #fff;left:50%;top:50%;transform:translate(-50%,-50%)}
-.qcompass-caption{font-size:12px;font-weight:700;margin-top:4px;color:#07553f}
-.qhero-bottom{position:relative;z-index:3;background:#fff;color:#10231c;margin:0 -16px;padding:10px 14px 12px}
-.qibla-location-card{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f5fbf7;border:1px solid #dcebe2;border-radius:18px;padding:10px 12px;margin:0 0 9px;box-shadow:0 3px 10px rgba(6,95,70,.10);color:#10231c}
-.qibla-location-card .qdir{font-weight:700;display:flex;align-items:center;gap:8px}.qibla-location-card .qdir b{background:#dff3e6;color:#075c42;border-radius:99px;padding:4px 10px}
-.qibla-location-card .qloc{border-left:1px solid #d5e2db;padding-left:10px;font-size:12px;line-height:1.25}
-
-.qhero-location{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:0 2px 8px}
-.qhero-location button{border:0;background:none;color:var(--em);font:600 13px inherit;cursor:pointer}
-.qhero-prayers{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:1px solid #edf1ee;padding-top:8px}
-.qhero-prayers>div{text-align:center;padding:3px 1px;font-size:12px;color:#65766e;border-right:1px solid #edf1ee}
-.qhero-prayers>div:last-child{border:0}.qhero-prayers b{display:block;color:#10231c;font-size:14px}.qhero-prayers .on,.qhero-prayers .on b{color:#087b58;font-weight:700}
-.qcompass-help{font-size:10px;color:#64756d;line-height:1.2}
-@media(min-width:600px){.qhero{margin-left:0;margin-right:0;border-radius:20px}.mihrab-stage{margin-left:-16px;margin-right:-16px}}
-
- 
-.activities-home{background:#f5fbf7;border:1px solid #d5e9dd;border-radius:22px;padding:10px;margin:10px 0 14px;box-shadow:0 4px 14px rgba(6,95,70,.08)}
-.activities-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--emd);font-size:17px;font-weight:700;padding:2px 3px 9px}
-.activities-head button{border:0;background:none;color:var(--tx);font:600 13px 'Hind Siliguri',sans-serif}
-.activities-home .slider{margin:0;border:0;border-radius:16px;aspect-ratio:16/9}
-.qhero-head .dots{width:42px;height:42px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;font-size:21px}
-.qhero-head .dots .badge{position:absolute;top:-5px;right:-4px}
-@media(max-width:390px){.qhero-head{gap:6px}.qhero-head img{width:48px;height:48px}.qhero-name{font-size:14px}.qhero-head .dots{width:36px;height:36px}.mihrab-stage{height:335px}.mihrab-panel{height:320px}.qcompass-wrap{top:88px}.qcompass{width:178px;height:178px}.qcompass-dial{width:136px;height:136px}}
 </style>
 </head>
 <body>
@@ -293,7 +296,7 @@ photo:'Change photo',newpw:'Set new password',uploading:'Uploading…'
 }};
 
 /* ---------- state ---------- */
-const S={lang:localStorage.getItem('lang')||'bn',homeBackground:null,view:'boot',session:null,profile:null,settings:null,notifs:[],users:[],stats:null,msg:null,busy:false,tab:'home',library:[],libraryFilter:'all',libraryStatus:'all',libraryEdit:null};
+const S={lang:localStorage.getItem('lang')||'bn',view:'boot',session:null,profile:null,settings:null,notifs:[],users:[],stats:null,msg:null,busy:false,tab:'home',library:[],libraryFilter:'all',libraryStatus:'all',libraryEdit:null};
 const t=k=>TR[S.lang][k]||k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -622,12 +625,28 @@ const ico=k=>`<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke
 const slides=()=>S.slides&&S.slides.length?S.slides:null;
 function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;const e=$('sl');if(e)e.outerHTML=sliderHtml()}
 setInterval(()=>{if(S.view==='app'&&S.tab==='home'&&slides()&&!S.menu)slideBy(1)},5000);
-function homeTop(){
-  const w=mName().split(' '),k=Math.ceil(w.length/2),n=unread(),p=S.profile;
-  const bg=S.homeBackground||{};const bgStyle=bg.url?`--home-bg-image:url('${String(bg.url).replace(/['\\]/g,'')}');--home-bg-overlay:${Math.max(0,Math.min(0.85,Number(bg.overlay??0.28)))};`:'';
-  return `<div class="hd" style="${bgStyle}"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">🔔${n?`<i class="badge">${toBn(n)}</i>`:''}</button><button aria-label="language" style="font-size:14px" onclick="setLang('${L('en','bn')}')">${L('EN','বাং')}</button></div>`;
+Object.assign(IC,{hand:'<path d="M12 9C12 6.5 9 5.5 7.5 7S6.5 11 12 15c5.5-4 5.5-6.5 4.5-8S12 6.5 12 9z"/><path d="M2 17l4-1 4 2h5a2 2 0 0 1 0 4H9l-5 1"/><path d="M15 18l5-3"/>',play:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'});
+const ico2=(k,z)=>ico(k).replace('width="44" height="44"','width="'+z+'" height="'+z+'"');
+function qiblaDeg(){const lat=S.geo?S.geo.lat:+(M().lat||23.95),lon=S.geo?S.geo.lon:+(M().lon||91.12),R=Math.PI/180,p1=lat*R,p2=21.4225*R,dl=(39.8262-lon)*R;return (Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/R+360)%360}
+function compassSvg(q){
+  let tk='';for(let d=0;d<360;d+=10){if(d%90)tk+=`<line x1="100" y1="17" x2="100" y2="${d%30?21:25}" stroke="#9aaba2" stroke-width="1.3" transform="rotate(${d} 100 100)"/>`}
+  return `<svg class="cmp" viewBox="0 0 200 200" onclick="startCompass()" role="img" aria-label="Qibla compass"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#e8b923" stroke-width="7"/><circle cx="100" cy="100" r="88" fill="none" stroke="#f3dd8f" stroke-width="1.5"/><g id="cdial" transform="rotate(${-(S.hd||0)} 100 100)">${tk}<g font-family="Hind Siliguri,sans-serif" font-weight="700" font-size="15" text-anchor="middle" fill="#0a2a1b"><text x="100" y="46" fill="#02894c">N</text><text x="158" y="106">E</text><text x="100" y="168">S</text><text x="42" y="106">W</text></g><polygon points="100,52 108,100 92,100" fill="#02894c"/><polygon points="100,148 108,100 92,100" fill="#e8b923"/><g transform="rotate(${q} 100 100)"><line x1="100" y1="100" x2="100" y2="34" stroke="#e8b923" stroke-width="2" stroke-dasharray="4 3"/><circle cx="100" cy="26" r="11" fill="#fff" stroke="#e8b923" stroke-width="2"/><text x="100" y="31" font-size="13" text-anchor="middle">🕋</text></g></g><circle cx="100" cy="100" r="9" fill="#fff" stroke="#0a2a1b" stroke-width="3"/></svg>`;
 }
-function homeBgStyle(){const bg=S.homeBackground||{};return bg.url?`background-image:linear-gradient(rgba(6,78,59,${Math.max(0,Math.min(.85,Number(bg.overlay??.28)))}),rgba(6,78,59,${Math.max(0,Math.min(.85,Number(bg.overlay??.28)))})),url('${String(bg.url).replace(/['\\]/g,'')}');background-size:cover;background-position:center;`:''}
+function homeTop(){
+  const w=mName().split(' '),k=Math.ceil(w.length/2),n=unread(),p=S.profile,q=qiblaDeg(),nx=nextP(),bg=M().banner_url||'/hero.jpg';
+  const place=S.geo?toBn(S.geo.lat.toFixed(2))+', '+toBn(S.geo.lon.toFixed(2)):L('মাদ্রাসা এলাকা','Madrasa area');
+  return `<div class="hh" style="--hero:url('${esc(bg)}')"><div class="hhd"><button class="hbtn" aria-label="menu" onclick="openMenu()">${ico2('menu',22)}</button><img class="hlogo" src="${esc(M().logo_url||'/logo.png')}" alt=""><div class="hname">${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button class="hbtn" aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">${ico2('bell',22)}${n?`<i class="badge">${toBn(n)}</i>`:''}</button><button class="hbtn" aria-label="settings" onclick="adminGo()">${ico2('gear',22)}</button></div>`
+  +`<div class="hdt"><div><b id="hdate"></b><small id="hj"></small><br><button class="lg" onclick="setLang('${L('en','bn')}')">${L('EN','বাংলা')}</button></div><div class="r"><small>${L('পরবর্তী নামাজ','Next Prayer')} : <i id="npnm">${L(PN[nx.i][1],PN[nx.i][2])}</i></small><div class="npc" id="npcd"></div></div></div>`
+  +`<svg class="arch" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 120V100C70 92 130 70 165 44 185 28 196 16 200 2 204 16 215 28 235 44 270 70 330 92 400 100V120Z" fill="#eff9f4"/><path d="M0 100C70 92 130 70 165 44 185 28 196 16 200 2 204 16 215 28 235 44 270 70 330 92 400 100" fill="none" stroke="#f3dd8f" stroke-width="3"/></svg></div>`
+  +`<div class="cmpw">${compassSvg(q)}</div>`
+  +`<div class="qrow"><div>${ico2('mosque',30)}<span><b>${L('কিবলার দিক','Qibla Direction')}</b></span><span class="deg">${toBn(Math.round(q))}°</span></div><div>${ico2('pin',30)}<span><b>${L('আপনার অবস্থান','Your Location')}</b><small>${place}</small></span></div></div>`;
+}
+function nextSec(){const pt=ptimes(),ns=(Date.now()/1000+tzH()*3600)%86400;let i=PN.findIndex(p=>pt[p[0]]*3600>ns),add=0;if(i<0){i=0;add=86400}return {i,left:Math.max(0,pt[PN[i][0]]*3600+add-ns)}}
+function tick2(){const a=$('hdate');if(!a)return;const now=new Date(),loc=S.lang==='bn'?'bn-BD':'en-GB';a.textContent=now.toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'short',year:'numeric'});const n=nextSec(),h=Math.floor(n.left/3600),m=Math.floor(n.left%3600/60),sc=Math.floor(n.left%60),el=$('npcd'),nm=$('npnm'),z=v=>String(v).padStart(2,'0');if(el)el.innerHTML=toBn(z(h)+':'+z(m))+'<small>:'+toBn(z(sc))+'</small>';if(nm)nm.textContent=L(PN[n.i][1],PN[n.i][2])}
+setInterval(tick2,1000);
+function cmpHead(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))h=360-e.alpha;if(h==null)return;S.hd=h;const d=$('cdial');if(d)d.setAttribute('transform','rotate('+(-h)+' 100 100)')}
+function startCompass(){if(S.cmpOn)return;const go=()=>{S.cmpOn=1;addEventListener('deviceorientationabsolute',cmpHead,true);addEventListener('deviceorientation',cmpHead,true)};if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{})}else go()}
+if(!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'))startCompass();
 function sliderHtml(){
   const sl=slides(),n=sl?sl.length:1,i=(S.slide||0)%n;
   return `<div class="slider" id="sl" ontouchstart="S.tx=event.touches[0].clientX" ontouchend="const d=event.changedTouches[0].clientX-S.tx;if(Math.abs(d)>40)slideBy(d<0?1:-1)"><img src="${sl?esc(sl[i].url):esc(M().banner_url||'/hero.jpg')}" alt="">${n>1?`<button class="sa l" onclick="slideBy(-1)">‹</button><button class="sa r" onclick="slideBy(1)">›</button><div class="sd">${sl.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`:''}</div>`;
@@ -636,41 +655,21 @@ Object.assign(IC,{book:'<path d="M12 7C9 4 5 4 2 5v13c3-1 7-1 10 2 3-3 7-3 10-2V
 function adminGo(){const p=S.profile;if(!p)go('login');else go('app',p.role==='admin'?'admin':'profile')}
 function timesHtml(){const pt=ptimes(),nx=nextP();return `<div class="times">${PN.map((p,i)=>{const [a,b]=f12(pt[p[0]]).split(' ');return `<div class="${i===nx.i?'on':''}">${L(p[1],p[2])}<b>${a}</b><small>${b}</small></div>`}).join('')}</div>`}
 const HOME_TILE_DEFAULTS=[
- ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],['people','people','শিক্ষক ও শিক্ষার্থী','Teachers & Students'],['notices','horn','নোটিশ বোর্ড','Notice Board'],['gallery','image','ফটো গ্যালারী','Photo Gallery'],['prayer','cal','নামাজের সময়সূচি','Prayer Times'],['contact','pin','যোগাযোগ ও অবস্থান','Contact & Location'],['edu','books','শিক্ষা কার্যক্রম','Education'],['islamic','books','ইসলামিক কনটেন্ট','Islamic Content'],['hafez','cap','আমাদের হাফেজ','Our Hafez'],['donors','people','মাসিক অনুদান সদস্য','Regular Members'],['results','books','ফলাফল','Results'],['ramadan','mosque','রমজানের সময়সূচি','Ramadan Times'],['activities','image','বছরভিত্তিক কার্যক্রম','Yearly Activities']
+ ['people','people','শিক্ষক ও শিক্ষার্থী','Teachers & Students'],['gallery','image','ফটো গ্যালারী','Photo Gallery'],['contact','pin','যোগাযোগ ও অবস্থান','Contact & Location'],['hafez','cap','আমাদের হাফেজ','Our Hafez'],
+ ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],['donate','hand','অনুদান','Donation'],['notices','horn','নোটিশ ও আপডেট','Notice & Update'],['activities','play','মিডিয়া লাইব্রেরি','Media Library'],
+ ['prayer','cal','নামাজের সময়সূচি','Prayer Times',false],['edu','books','শিক্ষা কার্যক্রম','Education',false],['islamic','books','ইসলামিক কনটেন্ট','Islamic Content',false],['donors','people','মাসিক অনুদান সদস্য','Regular Members',false],['results','books','ফলাফল','Results',false],['ramadan','mosque','রমজানের সময়সূচি','Ramadan Times',false]
 ];
 const HOME_SECTION_DEFAULTS=[['prayer','নামাজের সময়','Prayer Times'],['ramadan','সাহরি ও ইফতারের সময়','Sehri & Iftar Times'],['islamic','ইসলামিক জ্ঞান (সূরা, দোয়া, তাসবিহ)','Islamic Knowledge (Surah, Dua, Tasbih)',false],['notices','সর্বশেষ নোটিশ','Latest Notice'],['glance','সংক্ষিপ্ত তথ্য','At a Glance'],['about','আমাদের সম্পর্কে','About Us'],['donate','অনুদান','Donation']];
-function homeCfg(){const d={tiles:HOME_TILE_DEFAULTS.map((x,i)=>({id:x[0],show:true,order:i+1})),sections:HOME_SECTION_DEFAULTS.map((x,i)=>({id:x[0],show:x[3]!==false,order:i+1}))},c=S.homeConfig||{};return {tiles:d.tiles.map(x=>({...x,...(c.tiles||[]).find(y=>y.id===x.id)})),sections:d.sections.map(x=>({...x,...(c.sections||[]).find(y=>y.id===x.id)}))}}
-function homeAdmin(){const c=homeCfg(),bg=S.homeBackground||{};return backB()+`<div class="card"><h2>🖼️ ${L('হোম পেজ ব্যাকগ্রাউন্ড','Home Page Background')}</h2><p>${L('উপরের হেডার অংশের হালকা ব্যাকগ্রাউন্ড ছবি যেকোনো সময় পরিবর্তন করতে পারবেন।','Change the subtle background image behind the home header anytime.')}</p><div class="bg-preview" id="homeBgPreview" style="background-image:${bg.url?`url('${esc(bg.url)}')`:'linear-gradient(135deg,#0c3d24,#17603a)'}"></div><label>${L('নতুন ব্যাকগ্রাউন্ড ছবি নির্বাচন','Choose background image')}<input id="homeBgFile" type="file" accept="image/*" onchange="previewHomeBg(this)"></label><label>${L('ছবির Overlay / হালকা-গাঢ়','Overlay / visibility')} <small id="homeBgOpacityText">${Math.round((Number(bg.overlay??0.28))*100)}%</small><input id="homeBgOpacity" type="range" min="0" max="0.85" step="0.05" value="${Number(bg.overlay??0.28)}" oninput="document.getElementById('homeBgOpacityText').textContent=Math.round(this.value*100)+'%'"></label><button class="btn" type="button" onclick="saveHomeBackground()">${L('ব্যাকগ্রাউন্ড সেভ করুন','Save Background')}</button><button class="btn ghost" type="button" onclick="resetHomeBackground()">${L('ডিফল্ট ব্যাকগ্রাউন্ড ফিরিয়ে আনুন','Restore Default Background')}</button><small>${L('ছবি সর্বোচ্চ ২০ MB।','Maximum image size: 20 MB.')}</small></div><div class="card"><h2>🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</h2><p>${L('প্রতিটি অপশন Show/Hide করুন এবং Order নম্বর দিয়ে অবস্থান ঠিক করুন।','Show or hide each option and set its position using the order number.')}</p><form onsubmit="saveHomeConfig(event)"><h3>${L('হোম পেজ বাটন','Home Page Shortcuts')}</h3>${c.tiles.map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" name="tile_${x.id}" ${x.show?'checked':''}> ${L(d[2],d[3])}</label><input name="tileorder_${x.id}" type="number" min="1" value="${x.order}" style="width:72px"></div>`}).join('')}<h3>${L('হোম পেজ সেকশন','Home Page Sections')}</h3>${c.sections.map(x=>{const d=HOME_SECTION_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" name="sec_${x.id}" ${x.show?'checked':''}> ${L(d[1],d[2])}</label></div>`}).join('')}<button class="btn">${L('সেভ করুন','Save')}</button></form></div>`}
-let homeBgPreviewUrl=null;
-function previewHomeBg(inp){const f=inp.files&&inp.files[0];if(!f)return;if(f.size>20*1048576){alert(L('ছবি ২০ MB-এর বেশি হতে পারবে না','Image must be 20 MB or less'));inp.value='';return}if(homeBgPreviewUrl)URL.revokeObjectURL(homeBgPreviewUrl);homeBgPreviewUrl=URL.createObjectURL(f);const el=$('homeBgPreview');if(el)el.style.backgroundImage=`url('${homeBgPreviewUrl}')`}
-async function saveHomeBackground(){if(S.profile?.role!=='admin')return;const f=$('homeBgFile')?.files?.[0],overlay=Number($('homeBgOpacity')?.value??0.28);try{let url=(S.homeBackground||{}).url||'';if(f){const blob=await shrink(f,1800),path=`home-background/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;const up=await sb.storage.from('public-media').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(up.error)throw up.error;url=sb.storage.from('public-media').getPublicUrl(path).data.publicUrl}const value={url,overlay};const {error}=await sb.from('app_settings').upsert({key:'home_background',value,is_public:true});if(error)throw error;S.homeBackground=value;msg('ok',L('ব্যাকগ্রাউন্ড সেভ হয়েছে','Background saved'));render();alert(L('ব্যাকগ্রাউন্ড সেভ হয়েছে।','Background saved successfully.'))}catch(e){alert(e.message||String(e))}}
-async function resetHomeBackground(){if(S.profile?.role!=='admin')return;if(!confirm(L('ডিফল্ট ব্যাকগ্রাউন্ড ফিরিয়ে আনবেন?','Restore the default background?')))return;const {error}=await sb.from('app_settings').upsert({key:'home_background',value:{url:'',overlay:0.28},is_public:true});if(error)return alert(error.message);S.homeBackground={url:'',overlay:0.28};render();alert(L('ডিফল্ট ব্যাকগ্রাউন্ড চালু হয়েছে','Default background restored'))}
+function homeCfg(){const d={tiles:HOME_TILE_DEFAULTS.map((x,i)=>({id:x[0],show:x[4]!==false,order:i+1})),sections:HOME_SECTION_DEFAULTS.map((x,i)=>({id:x[0],show:x[3]!==false,order:i+1}))},c=S.homeConfig||{};return {v:2,tiles:d.tiles.map(x=>({...x,...(c.v===2?c.tiles||[]:[]).find(y=>y.id===x.id)})),sections:d.sections.map(x=>({...x,...(c.sections||[]).find(y=>y.id===x.id)}))}}
+function homeAdmin(){const c=homeCfg();return backB()+`<div class="card"><h2>🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</h2><p>${L('প্রতিটি অপশন Show/Hide করুন এবং Order নম্বর দিয়ে অবস্থান ঠিক করুন।','Show or hide each option and set its position using the order number.')}</p><form onsubmit="saveHomeConfig(event)"><h3>${L('হোম পেজ বাটন','Home Page Shortcuts')}</h3>${c.tiles.map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" name="tile_${x.id}" ${x.show?'checked':''}> ${L(d[2],d[3])}</label><input name="tileorder_${x.id}" type="number" min="1" value="${x.order}" style="width:72px"></div>`}).join('')}<h3>${L('হোম পেজ সেকশন','Home Page Sections')}</h3>${c.sections.map(x=>{const d=HOME_SECTION_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" name="sec_${x.id}" ${x.show?'checked':''}> ${L(d[1],d[2])}</label></div>`}).join('')}<button class="btn">${L('সেভ করুন','Save')}</button></form></div>`}
 async function saveHomeConfig(e){e.preventDefault();if(S.profile?.role!=='admin')return;const f=e.target,c=homeCfg();c.tiles=c.tiles.map(x=>({...x,show:!!f.elements['tile_'+x.id]?.checked,order:Math.max(1,+f.elements['tileorder_'+x.id]?.value||99)}));c.sections=c.sections.map(x=>({...x,show:!!f.elements['sec_'+x.id]?.checked}));const {error}=await sb.from('app_settings').upsert({key:'home_config',value:c,is_public:true});if(error)return alert(error.message);S.homeConfig=c;render();alert(L('হোম পেজ সেটিংস সেভ হয়েছে','Home page settings saved'))}
-
-let qHeading=null,qSensorBound=false;
-function qiblaBearing(){const lat=S.geo?.lat??+(M().lat||23.95),lon=S.geo?.lon??+(M().lon||91.12);const kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180,p=lat*Math.PI/180,dl=kLon-lon*Math.PI/180;const y=Math.sin(dl),x=Math.cos(p)*Math.tan(kLat)-Math.sin(p)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
-function qiblaCompass(){const b=qiblaBearing(),rot=qHeading==null?0:(b-qHeading+360)%360;return `<div class="qcompass-wrap"><div class="qcompass"><div class="qcompass-dial"><div class="qneedle" id="qNeedle" style="transform:rotate(${rot}deg)"></div><div class="qcenter"></div></div></div><div class="qcompass-caption">🕋 ${L('কিবলার দিক','Qibla Direction')} · ${toBn(Math.round(b))}°</div><div class="qcompass-help">${qHeading==null?L('কম্পাস চালু করতে ট্যাপ করুন','Tap to enable compass'):L('কাবার দিকে তীর ঘোরানো হয়েছে','Arrow points toward Kaaba')}</div><button class="link" style="font-size:11px;padding:2px" onclick="enableQiblaCompass()">${L('কম্পাস চালু / ক্যালিব্রেট','Enable / calibrate compass')}</button></div>`}
-function enableQiblaCompass(){if(!S.geo){useGeo();}const start=()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(v=>{if(v==='granted')window.addEventListener('deviceorientation',onQOrientation,true);else alert(L('কম্পাস ব্যবহারের অনুমতি দিন','Allow compass permission'))}).catch(()=>alert(L('কম্পাস চালু করা যায়নি','Could not enable compass')))}else{window.addEventListener('deviceorientationabsolute',onQOrientation,true);window.addEventListener('deviceorientation',onQOrientation,true)}}catch(e){alert(L('এই ডিভাইসে কম্পাস সাপোর্ট নেই','Compass is not supported on this device'))}};start()}
-function onQOrientation(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(typeof e.alpha==='number')h=360-e.alpha;if(h==null)return;qHeading=(h+360)%360;const el=$('qNeedle');if(el)el.style.transform=`rotate(${(qiblaBearing()-qHeading+360)%360}deg)`;const help=document.querySelector('.qcompass-help');if(help)help.textContent=L('কাবার দিকে তীর ঘোরানো হয়েছে','Arrow points toward Kaaba')}
-function islamicHomeHero(){
- const bg=S.homeBackground||{},ov=Math.max(0,Math.min(.85,Number(bg.overlay??.28)));
- const style=bg.url?`background-image:linear-gradient(rgba(4,91,69,${ov}),rgba(4,78,59,.88)),url('${String(bg.url).replace(/['\\\\]/g,'')}')`:''; 
- const n=nextP(),p=PN[n.i],mins=n.left,h=Math.floor(mins/60),m=mins%60,pt=ptimes(),bearing=Math.round(qiblaBearing());
- return `<section class="qhero" style="${style}">
- <div class="qhero-head"><button class="dots" style="position:static;flex:none" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div class="qhero-name">${esc(mName())}</div><button class="dots" style="position:static;flex:none" onclick="go('app','${S.profile&&S.profile.role!=='public'?'notifs':'notices'}')">🔔${unread()?`<i class="badge">${toBn(unread())}</i>`:''}</button><button class="dots" style="position:static;flex:none" onclick="adminGo()">⚙</button></div>
- <div class="qhero-meta"><div class="qhero-date"><span id="wd"></span>, <span id="dt"></span><small>${L('১ রজব ১৪৪৮ হিজরি','1 Rajab 1448 AH')}</small></div><div class="qhero-next"><span id="npn">${L('পরবর্তী নামাজ','Next Prayer')} : ${L(p[1],p[2])}</span><strong id="ncd">${toBn(String(h).padStart(2,'0'))}:${toBn(String(m).padStart(2,'0'))}</strong><small id="npt">${f12(pt[p[0]])}</small></div></div>
- <div class="mihrab-stage"><div class="mihrab-panel"></div>${qiblaCompass()}</div>
- <div class="qhero-bottom"><div class="qibla-location-card"><div class="qdir">🕋 ${L('কিবলার দিক','Qibla Direction')} <b>${toBn(bearing)}°</b></div><div class="qloc">📍 <b>${L('আপনার অবস্থান','Your Location')}</b><br>${esc(S.geo?L('বর্তমান অবস্থান','Current location'):'হাজীপুর, বাংলাদেশ')}</div></div>
- <div class="qhero-location"><span>📍 ${esc(S.geo?L('আপনার বর্তমান অবস্থান','Your current location'):L('হাজীপুর, বাংলাদেশ','Hajipur, Bangladesh'))}</span><button onclick="go('app','prayer')">${L('নামাজের সময়সূচি','Prayer Times')} ›</button></div>
- <div class="qhero-prayers">${PN.map((x,i)=>`<div class="${i===nextP().i?'on':''}">${L(x[1],x[2])}<b>${f12(pt[x[0]])}</b></div>`).join('')}</div></div></section>`;
-}
 function gridHome(){
  const m=M(),st=S.data.students||[],orph=st.filter(x=>x.is_orphan).length,hc=homeCfg();
  const c=hc.tiles.filter(x=>x.show).sort((a,b)=>a.order-b.order).map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return [d[0],d[1],L(d[2],d[3])]});
  const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];if(orph)facts.push([orph,L('এতিম','Orphans')]);
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
- return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+islamicHomeHero()
- +`<section class="activities-home"><div class="activities-head"><b>▧ ${L('মাদ্রাসার কার্যক্রম','Madrasa Activities')}</b><button onclick="go('app','activities')">${L('সব দেখুন','View All')} ›</button></div>${sliderHtml()}</section>`
+ return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+`<div class="pn actc"><div class="ph2"><span>🖼️ ${L('মাদ্রাসার কার্যক্রম','Madrasa Activities')}</span><button onclick="go('app','gallery')">${L('সব দেখুন','View All')} ›</button></div>${sliderHtml()}</div>`
+ +`<span hidden id="wd"></span><span hidden id="dt"></span><span hidden id="clk"></span>`
  +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x[0]}')">${ico(x[1])}${x[2]}</button>`).join('')}</div>`
 
  +(section('prayer')?`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`:'')
@@ -931,7 +930,7 @@ hafez:{tbl:'hafez_profiles',lab:['আমাদের হাফেজ','Our Hafez
 };
 
 async function loadMod(k){const m=MOD[k];const tb=(k==='students'&&S.profile?.role!=='admin')?'students_public':m.tbl;let q=sb.from(tb).select('*');if(k==='gallery')q=q.eq('kind','photo');const {data}=await q.order(m.ord,{ascending:!m.desc});S.data[k]=data||[]}
-function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,donors:S.donors,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,homeBackground:S.homeBackground,about:S.about,settings:S.settings,data:d}))}catch(e){}}
+function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,donors:S.donors,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,about:S.about,settings:S.settings,data:d}))}catch(e){}}
 function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');if(o){Object.assign(S,o);S.view='app';S.tab='home'}}catch(e){}}
 async function loadHome(){
   if(!navigator.onLine)return;
@@ -939,13 +938,13 @@ async function loadHome(){
     sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),
     sb.from('notices').select('id,title,published_on').eq('is_active',true).order('published_on',{ascending:false}).limit(1),
     sb.from('donors_public').select('*').order('full_name'),
-    sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir','home_background']),
+    sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir']),
     loadMod('teachers').catch(()=>{}),loadMod('students').catch(()=>{}),loadMod('hafez').catch(()=>{}),loadMod('results').catch(()=>{}),loadAbout().catch(()=>{})
   ]);
   if(!a.error)S.slides=a.data||[];
   if(!b.error)S.latest=(b.data||[])[0]||null;
   if(!dn.error)S.donors=dn.data||[];
-  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.homeBackground=v.home_background||null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
+  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
   saveSnap();
 }
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
@@ -1026,8 +1025,9 @@ function render(){
   else if(S.view==='app')h=vApp();
   else h=`<div class="spin">${t('loading')}</div>`;
   a.innerHTML=h;
+  document.body.classList.toggle('hm',S.view==='app'&&S.tab==='home');
   document.title=mName();
-  tick();
+  tick();tick2();
 }
 
 const toBn=x=>S.lang==='bn'?String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(x);
@@ -1047,9 +1047,9 @@ function ptimes(off=0){
 }
 function nextP(){const pt=ptimes(),nm=(Date.now()/60000+tzH()*60)%1440;let i=PN.findIndex(p=>pt[p[0]]*60>nm),add=0;if(i<0){i=0;add=1440}return {i,left:Math.round(pt[PN[i][0]]*60+add-nm)}}
 function tick(){
-  const c=$('clk');
+  const c=$('clk');if(!c)return;
   const now=new Date(),loc=S.lang==='bn'?'bn-BD':'en-GB',nx=nextP(),pt=ptimes(),set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
-  if(c)c.textContent=now.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit',hour12:true});
+  c.textContent=now.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit',hour12:true});
   set('wd',now.toLocaleDateString(loc,{weekday:'long'}));set('dt',now.toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'}));
   try{set('hj',new Intl.DateTimeFormat(loc+'-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now))}catch(e){}
   set('npn',L('পরবর্তী: ','Next: ')+L(PN[nx.i][1],PN[nx.i][2]));set('npt',f12(pt[PN[nx.i][0]]));
