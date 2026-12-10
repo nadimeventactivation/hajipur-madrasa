@@ -169,8 +169,28 @@ html,body{background:#0f4a2c fixed}
 .ad-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px;background:#edf6ef;font-size:23px}
 .ad-copy{min-width:0;flex:1}.ad-copy b{display:block;font-size:14px;line-height:1.3;color:#10452e}.ad-copy small{display:block;margin-top:4px;font-size:11px;line-height:1.35;color:#65786d}
 .ad-arrow{font-size:24px;color:#b18a32;line-height:1;flex:none}
-@media(max-width:390px){.ad-grid{grid-template-columns:1fr}.ad-tile{min-height:78px}.ad-hero{padding:14px}.ad-hero h2{font-size:19px}}
+@media(max-width:390px){.home-arch .hd{margin-top:108px}.home-arch .hd img{width:48px;height:48px}.home-arch .hd div{font-size:12px}.ad-grid{grid-template-columns:1fr}.ad-tile{min-height:78px}.ad-hero{padding:14px}.ad-hero h2{font-size:19px}}
 @media(min-width:900px){.ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ad-tile{min-height:105px;padding:15px}}
+
+
+/* Home top mihrab ornament inspired by the supplied reference */
+.home-arch{position:relative;isolation:isolate;margin:-12px -12px 12px;padding:10px 12px 14px;overflow:hidden;background:radial-gradient(ellipse at 50% 5%,#147b55 0%,#07583e 55%,#06432f 100%);border-bottom:3px solid var(--gold);border-radius:0 0 30px 30px;}
+.home-arch:before{content:"";position:absolute;z-index:-1;left:50%;top:-96px;transform:translateX(-50%);width:min(94vw,620px);height:255px;border:5px solid #e7c65e;border-bottom:0;border-radius:52% 52% 0 0 / 42% 42% 0 0;clip-path:polygon(50% 0,100% 48%,100% 100%,0 100%,0 48%);opacity:.98;}
+.home-arch:after{content:"";position:absolute;z-index:-1;left:50%;top:4px;transform:translateX(-50%);width:min(70vw,430px);height:132px;background:radial-gradient(ellipse at 50% 92%,rgba(191,235,206,.28),transparent 62%);clip-path:polygon(50% 0,57% 25%,57% 35%,68% 47%,68% 100%,32% 100%,32% 47%,43% 35%,43% 25%);opacity:.9;}
+.home-arch .hd{position:relative;z-index:1;margin-top:116px;margin-bottom:4px;padding:8px 2px 2px;}
+.home-arch .hd:before{content:"";position:absolute;inset:0 -2px;border-radius:18px;background:linear-gradient(90deg,rgba(4,67,47,.78),rgba(7,91,62,.72));z-index:-1;}
+.home-arch .hd button{box-shadow:0 2px 8px #002b1d55;}
+.home-arch .arch-scene{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(66vw,390px);height:132px;opacity:.62;z-index:-1;pointer-events:none}.home-arch .arch-moon{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-size:22px;color:#f2d36e;text-shadow:0 1px 6px #063c2b;}
+.qibla-tile{background:linear-gradient(145deg,#f7fff3,#dcefdc)!important;border:2px solid var(--gold)!important;}
+.qibla-panel{background:linear-gradient(145deg,#f6fff8,#e5f4e9);border:1px solid #c8dfcf;border-radius:24px;padding:18px;text-align:center;color:#0c5139;}
+.qibla-dial{width:min(72vw,290px);aspect-ratio:1;margin:12px auto 16px;border-radius:50%;border:8px double #c8a24a;background:repeating-conic-gradient(from 0deg,#fff 0deg 1deg,#d6ded9 1deg 1.5deg,#fff 1.5deg 15deg);box-shadow:0 5px 18px #053c2b33,inset 0 0 0 8px #fff;position:relative;display:grid;place-items:center;}
+.qibla-dial:before{content:"N";position:absolute;top:10px;font-weight:800;font-size:20px;color:#08744d;}
+.qibla-dial:after{content:"S";position:absolute;bottom:10px;font-weight:800;font-size:18px;color:#173b2c;}
+.qibla-needle{width:100%;height:100%;position:absolute;inset:0;transform:rotate(var(--qibla-rotation,0deg));transition:transform .25s ease;}
+.qibla-needle:before{content:"";position:absolute;left:calc(50% - 10px);top:16%;width:20px;height:36%;background:linear-gradient(#087d4e,#0a9a62);clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);}
+.qibla-needle:after{content:"";position:absolute;left:calc(50% - 10px);bottom:16%;width:20px;height:30%;background:linear-gradient(#e3c04d,#a57a1f);clip-path:polygon(0 0,100% 0,50% 100%);}
+.qibla-center{position:relative;z-index:2;width:24px;height:24px;border-radius:50%;background:#10251b;border:5px solid #fff;box-shadow:0 0 0 2px #c8a24a;}
+.qibla-readout{display:inline-block;background:#dff2e4;border-radius:99px;padding:7px 16px;font-weight:800;color:#07563a;}
 
 </style>
 </head>
@@ -579,17 +599,17 @@ function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;
 setInterval(()=>{if(S.view==='app'&&S.tab==='home'&&slides()&&!S.menu)slideBy(1)},5000);
 function homeTop(){
   const w=mName().split(' '),k=Math.ceil(w.length/2),n=unread(),p=S.profile;
-  return `<div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">🔔${n?`<i class="badge">${toBn(n)}</i>`:''}</button><button aria-label="language" style="font-size:14px" onclick="setLang('${L('en','bn')}')">${L('EN','বাং')}</button></div>`;
+  return `<div class="home-arch"><svg class="arch-scene" viewBox="0 0 360 140" aria-hidden="true"><g fill="#bfe5cb"><path d="M95 126V79h10v47M255 126V79h10v47M90 80h20l-10-24zM250 80h20l-10-24z"/><path d="M128 126V91a52 52 0 0 1 104 0v35z"/><path d="M146 82a34 34 0 0 1 68 0z"/><path d="M172 48a8 8 0 0 1 16 0v-9h-16z"/><path d="M180 28c-7-7-4-15 2-20-2 8 4 10 7 15-1 4-4 6-9 5z"/><path d="M119 126V102a12 12 0 0 1 24 0v24M217 126v-24a12 12 0 0 1 24 0v24"/></g></svg><div class="arch-moon">☾</div><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div><button aria-label="notifications" onclick="go('app','${p&&p.role!=='public'?'notifs':'notices'}')">🔔${n?`<i class="badge">${toBn(n)}</i>`:''}</button><button aria-label="language" style="font-size:14px" onclick="setLang('${L('en','bn')}')">${L('EN','বাং')}</button></div></div>`;
 }
 function sliderHtml(){
   const sl=slides(),n=sl?sl.length:1,i=(S.slide||0)%n;
   return `<div class="slider" id="sl" ontouchstart="S.tx=event.touches[0].clientX" ontouchend="const d=event.changedTouches[0].clientX-S.tx;if(Math.abs(d)>40)slideBy(d<0?1:-1)"><img src="${sl?esc(sl[i].url):esc(M().banner_url||'/hero.jpg')}" alt="">${n>1?`<button class="sa l" onclick="slideBy(-1)">‹</button><button class="sa r" onclick="slideBy(1)">›</button><div class="sd">${sl.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`:''}</div>`;
 }
-Object.assign(IC,{book:'<path d="M12 7C9 4 5 4 2 5v13c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2zv13"/>',horn:'<path d="M3 10v4h4l11 5V5L7 10zM7 14l2 6h3l-2-5M21 9v6"/>',cal:'<path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 15l3 3 5-5"/>',books:'<path d="M4 4h16v4H4zM5 10h15v4H5zM3 16h17v4H3z"/>',gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'});
+Object.assign(IC,{book:'<path d="M12 7C9 4 5 4 2 5v13c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2zv13"/>',horn:'<path d="M3 10v4h4l11 5V5L7 10zM7 14l2 6h3l-2-5M21 9v6"/>',cal:'<path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 15l3 3 5-5"/>',books:'<path d="M4 4h16v4H4zM5 10h15v4H5zM3 16h17v4H3z"/>',gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',compass:'<circle cx="12" cy="12" r="10"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/>'});
 function adminGo(){const p=S.profile;if(!p)go('login');else go('app',p.role==='admin'?'admin':'profile')}
 function timesHtml(){const pt=ptimes(),nx=nextP();return `<div class="times">${PN.map((p,i)=>{const [a,b]=f12(pt[p[0]]).split(' ');return `<div class="${i===nx.i?'on':''}">${L(p[1],p[2])}<b>${a}</b><small>${b}</small></div>`}).join('')}</div>`}
 const HOME_TILE_DEFAULTS=[
- ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],['people','people','শিক্ষক ও শিক্ষার্থী','Teachers & Students'],['notices','horn','নোটিশ বোর্ড','Notice Board'],['gallery','image','ফটো গ্যালারী','Photo Gallery'],['prayer','cal','নামাজের সময়সূচি','Prayer Times'],['contact','pin','যোগাযোগ ও অবস্থান','Contact & Location'],['edu','books','শিক্ষা কার্যক্রম','Education'],['islamic','books','ইসলামিক কনটেন্ট','Islamic Content'],['hafez','cap','আমাদের হাফেজ','Our Hafez'],['donors','people','মাসিক অনুদান সদস্য','Regular Members'],['results','books','ফলাফল','Results'],['ramadan','mosque','রমজানের সময়সূচি','Ramadan Times'],['activities','image','বছরভিত্তিক কার্যক্রম','Yearly Activities']
+ ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],['people','people','শিক্ষক ও শিক্ষার্থী','Teachers & Students'],['notices','horn','নোটিশ বোর্ড','Notice Board'],['gallery','image','ফটো গ্যালারী','Photo Gallery'],['prayer','cal','নামাজের সময়সূচি','Prayer Times'],['contact','pin','যোগাযোগ ও অবস্থান','Contact & Location'],['edu','books','শিক্ষা কার্যক্রম','Education'],['islamic','books','ইসলামিক কনটেন্ট','Islamic Content'],['hafez','cap','আমাদের হাফেজ','Our Hafez'],['donors','people','মাসিক অনুদান সদস্য','Regular Members'],['results','books','ফলাফল','Results'],['ramadan','mosque','রমজানের সময়সূচি','Ramadan Times'],['activities','image','বছরভিত্তিক কার্যক্রম','Yearly Activities'],['qibla','compass','কিবলা কম্পাস','Qibla Compass']
 ];
 const HOME_SECTION_DEFAULTS=[['prayer','নামাজের সময়','Prayer Times'],['ramadan','সাহরি ও ইফতারের সময়','Sehri & Iftar Times'],['islamic','ইসলামিক জ্ঞান (সূরা, দোয়া, তাসবিহ)','Islamic Knowledge (Surah, Dua, Tasbih)',false],['notices','সর্বশেষ নোটিশ','Latest Notice'],['glance','সংক্ষিপ্ত তথ্য','At a Glance'],['about','আমাদের সম্পর্কে','About Us'],['donate','অনুদান','Donation']];
 function homeCfg(){const d={tiles:HOME_TILE_DEFAULTS.map((x,i)=>({id:x[0],show:true,order:i+1})),sections:HOME_SECTION_DEFAULTS.map((x,i)=>({id:x[0],show:x[3]!==false,order:i+1}))},c=S.homeConfig||{};return {tiles:d.tiles.map(x=>({...x,...(c.tiles||[]).find(y=>y.id===x.id)})),sections:d.sections.map(x=>({...x,...(c.sections||[]).find(y=>y.id===x.id)}))}}
@@ -855,7 +875,7 @@ function openMenu(){S.menu=true;pushSt();render()}
 function mGo(tab){closeMenu();if(tab==='finance'){S.fv=null;return openFin()}go('app',tab)}
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
-  const I=[['home',t('home')],['aboutus',L('📁 আমাদের সম্পর্কে','📁 About Us')],['notices',t('notice')]];
+  const I=[['home',t('home')],['aboutus',L('📁 আমাদের সম্পর্কে','📁 About Us')],...(homeCfg().tiles.find(x=>x.id==='qibla')?.show?[['qibla',L('🧭 কিবলা কম্পাস','🧭 Qibla Compass')]]:[]),['notices',t('notice')]];
   if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')]);
   if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:[['finance',L('মাদ্রাসার আর্থিক বিবরণ','Madrasa Financial Summary')],['notifs',t('notifs')]]));
   if(p)I.push(['profile',t('profile')]);
@@ -953,6 +973,25 @@ function vMod(){
   h+=`<button class="btn" onclick="addNew()">＋ ${L('নতুন যোগ করুন','Add new')}</button>`;
   return h+(S.data[S.mod]||[]).map(r=>card(m,r)+`<div style="margin:-6px 0 10px"><button class="btn sm" onclick="editRow('${r.id}')">${L('সম্পাদনা','Edit')}</button><button class="btn ghost sm" onclick="toggleRow('${r.id}',${r.is_active===false})">${r.is_active===false?t('activate'):t('deactivate')}</button><button class="btn red sm" onclick="delRow('${r.id}')">${L('মুছুন','Delete')}</button></div>`).join('');
 }
+
+function qiblaBearing(lat,lon){const R=Math.PI/180,la=lat*R,lo=lon*R,ka=21.4225*R,ko=39.8262*R;const y=Math.sin(ko-lo),x=Math.cos(la)*Math.tan(ka)-Math.sin(la)*Math.cos(ko-lo);return (Math.atan2(y,x)/R+360)%360;}
+function vQibla(){
+ const lat=S.geo?.lat??+(M().lat||23.95),lon=S.geo?.lon??+(M().lon||91.12),bearing=qiblaBearing(lat,lon);
+ const heading=Number.isFinite(S.compassHeading)?S.compassHeading:null,rotation=heading===null?bearing:bearing-heading;
+ return backB()+`<div class="qibla-panel"><h2>🧭 ${L('কিবলা কম্পাস','Qibla Compass')}</h2><p>${L('কাবা শরিফের দিক নির্দেশনা','Direction towards the Holy Kaaba')}</p><div class="qibla-dial" style="--qibla-rotation:${rotation}deg"><div class="qibla-needle"></div><div class="qibla-center"></div></div><div class="qibla-readout">${L('কিবলার দিক','Qibla Direction')} · ${Math.round(bearing)}°</div><p style="margin:10px 0 4px">${heading===null?L('কম্পাস চালু করলে ফোন ঘোরানোর সঙ্গে দিক পরিবর্তন হবে।','Enable the compass to rotate the direction with your phone.'):L('কম্পাস সক্রিয়','Compass active')}</p><button class="btn" onclick="enableQiblaCompass()">${L('কম্পাস চালু / ক্যালিব্রেট করুন','Enable / Calibrate Compass')}</button><button class="btn ghost" onclick="useGeo()">📍 ${L('বর্তমান লোকেশন ব্যবহার করুন','Use current location')}</button><small>${S.geo?L('আপনার বর্তমান লোকেশন ব্যবহার হচ্ছে','Using your current location'):L('মাদ্রাসার সংরক্ষিত লোকেশন ব্যবহার হচ্ছে','Using the madrasa saved location')}</small></div>`;
+}
+async function enableQiblaCompass(){
+ try{
+  if(!navigator.geolocation)throw new Error('Geolocation is not supported');
+  if(!S.geo)await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(x=>{S.geo={lat:x.coords.latitude,lon:x.coords.longitude};resolve()},reject,{enableHighAccuracy:true,timeout:15000}));
+  const D=window.DeviceOrientationEvent;
+  if(D&&typeof D.requestPermission==='function'){const permission=await D.requestPermission();if(permission!=='granted')throw new Error('Compass permission denied');}
+  if(!D)throw new Error('Device compass sensor is not supported');
+  const handler=e=>{let h;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(typeof e.alpha==='number')h=(360-e.alpha)%360;if(Number.isFinite(h)){S.compassHeading=h;const dial=document.querySelector('.qibla-dial');if(dial){const b=qiblaBearing(S.geo?.lat??+(M().lat||23.95),S.geo?.lon??+(M().lon||91.12));dial.style.setProperty('--qibla-rotation',(b-h)+'deg');}}};
+  window.removeEventListener('deviceorientation',S.qiblaHandler);S.qiblaHandler=handler;window.addEventListener('deviceorientation',handler,true);render();
+ }catch(e){alert(L('কম্পাস চালু করা যায়নি। Location ও Sensor permission দিন। ','Could not enable compass. Allow location and sensor permissions. ')+(e.message||''));}
+}
+
 function vHome(){
   return msgHtml()+homeTop()+gridHome();
 }
@@ -969,7 +1008,7 @@ function vApp(){
   if(!S.profile&&['notifs','users','profile','manage','mod','admin','entry'].includes(S.tab))S.tab='home';
   if(S.profile?.role!=='admin'&&['users','manage','mod','admin','homecontrol','site','membermgmt','entry'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
   return (S.tab==='home'?'':topBar())+`<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}`;
 }
 function render(){
