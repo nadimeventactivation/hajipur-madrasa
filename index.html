@@ -539,9 +539,6 @@ input,select,textarea,.facts .lite,.prayer-item,.time-card{
 @media(min-width:760px){.nsl-b{grid-template-columns:1fr;align-items:stretch}.nsl-im{aspect-ratio:16/9}.nsl-tx h3{font-size:21px}.nsl-tx p{font-size:16px;max-height:14em}}
 
 /* ===== App themes (html.th = a non-default theme is active) ===== */
-/* Default theme tile palette so contrast overrides never use undefined vars */
-html:not([data-theme]),html[data-theme="default"]{--t-tile1:#f5fff1;--t-tile2:#e8f6ee;--t-tx:#103d2a;--t-bd:#c9dfcf;--t-acc:#e6c85e;--t-bg1:#0a6848;--t-bg2:#032f22;}
-
 html[data-theme="eid"]{--em:#0b8a5c;--em2:#12a56f;--emd:#06573b;--gold:#f2cf5b;--t-bg1:#0d8f5e;--t-bg2:#054e37;--t-panel:rgba(6,92,63,.86);--t-bd:#f6d86f;--t-acc:#ffe58a;--t-tile1:#fffdf4;--t-tile2:#fff0c4;--t-tx:#0a4a33;--t-ic:#0b8a5c;--t-tint:#17b87a;--t-tint-op:.5;--t-foot:saturate(1.3) brightness(1.12);--t-sw:2.2;--t-rad:20px;--t-glow:drop-shadow(0 2px 2px rgba(214,160,30,.55));--t-rib1:#ffe58a;--t-rib2:#f0b93a;--t-ribtx:#4a3500}
 html[data-theme="ramadan"]{--em:#6a4bd6;--em2:#8466e8;--emd:#2a1b6b;--gold:#f0c75a;--t-bg1:#3b2a99;--t-bg2:#120a38;--t-panel:rgba(38,24,104,.88);--t-bd:#f0c75a;--t-acc:#ffd86b;--t-tile1:#faf6ff;--t-tile2:#e3d9ff;--t-tx:#241766;--t-ic:#5a3fc4;--t-tint:#6b4ae0;--t-tint-op:.82;--t-foot:grayscale(1) sepia(1) hue-rotate(215deg) saturate(2.2);--t-sw:1.6;--t-rad:26px 26px 14px 14px;--t-glow:drop-shadow(0 0 5px rgba(255,216,107,.65));--t-rib1:#ffd86b;--t-rib2:#e9a93a;--t-ribtx:#2b1d00}
 html[data-theme="hijri"]{--em:#0b86ad;--em2:#16a2cc;--emd:#073f57;--gold:#e8c76a;--t-bg1:#0d7396;--t-bg2:#04293d;--t-panel:rgba(7,72,100,.88);--t-bd:#e8c76a;--t-acc:#f6dc8f;--t-tile1:#f3fcff;--t-tile2:#d3eef8;--t-tx:#08394f;--t-ic:#0a7fa6;--t-tint:#12a0c8;--t-tint-op:.78;--t-foot:grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.4);--t-sw:1.9;--t-rad:18px;--t-glow:drop-shadow(0 2px 2px rgba(7,63,87,.35));--t-rib1:#f6dc8f;--t-rib2:#d9a93f;--t-ribtx:#3a2a00}
@@ -3121,322 +3118,149 @@ async function addProvidedSurahs(){
 }
 </script>
 <style id="theme-aware-text-contrast-final">
+
 /* =========================================================
-   THEME-AWARE TEXT CONTRAST — final override (v2)
-   Beats #app ID rules. Light surfaces = dark ink.
-   Dark surfaces = light ink. Forms = dark field + light typed text.
+   THEME-AWARE TEXT CONTRAST — final override
+   Light surfaces use each theme's own tile/text palette.
+   Dark surfaces and form controls use their matching UI palette.
    ========================================================= */
-
-html.th,html[data-theme]{
-  --tx:var(--ui-text,#f8fff9);
-  --mut:var(--ui-muted,#d3e6dc);
-  --emd:var(--ui-text,#f8fff9);
+html.th .card,
+html.th .stat,
+html.th .ayah-card,
+html.th .dstrip,
+html.th .thcard,
+html[data-theme] .card,
+html[data-theme] .stat,
+html[data-theme] .ayah-card,
+html[data-theme] .dstrip,
+html[data-theme] .thcard {
+  background-color:var(--t-tile1)!important;
+  background-image:linear-gradient(145deg,var(--t-tile1),var(--t-tile2))!important;
+  color:var(--t-tx)!important;
+  border-color:var(--t-bd)!important;
 }
 
-/* ---- LIGHT surfaces ---- */
-html.th #app :is(.card,.stat,.ayah-card,.ayah-edit,.dstrip,.thcard,.ad-sum,.ad-sum>div,.lite,.facts .lite,.nb),
-html[data-theme] #app :is(.card,.stat,.ayah-card,.ayah-edit,.dstrip,.thcard,.ad-sum,.ad-sum>div,.lite,.facts .lite,.nb){
-  background-color:var(--t-tile1,#ffffff)!important;
-  background-image:linear-gradient(145deg,var(--t-tile1,#ffffff),var(--t-tile2,#e8f0f6))!important;
-  color:#0a2f22!important;
-  border-color:var(--t-bd,#c9dfcf)!important;
-}
-
-/* Force every text node inside light surfaces to dark (beat #app :is) */
-html.th #app :is(.card,.stat,.ayah-card,.ayah-edit,.dstrip,.thcard,.ad-sum,.ad-sum>div,.lite,.nb) *,
-html[data-theme] #app :is(.card,.stat,.ayah-card,.ayah-edit,.dstrip,.thcard,.ad-sum,.ad-sum>div,.lite,.nb) *{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
+/* All text inside light cards inherits the active theme's readable dark ink. */
+html.th .card :is(h1,h2,h3,h4,h5,p,small,label,span,b,strong,em,li,dt,dd,legend),
+html.th .stat :is(h1,h2,h3,p,small,label,span,b,strong),
+html.th .ayah-card :is(h1,h2,h3,p,small,label,span,b,strong,li),
+html.th .dstrip :is(small,span,b,strong),
+html[data-theme] .card :is(h1,h2,h3,h4,h5,p,small,label,span,b,strong,em,li,dt,dd,legend),
+html[data-theme] .stat :is(h1,h2,h3,p,small,label,span,b,strong),
+html[data-theme] .ayah-card :is(h1,h2,h3,p,small,label,span,b,strong,li),
+html[data-theme] .dstrip :is(small,span,b,strong) {
+  color:var(--t-tx)!important;
   opacity:1!important;
   text-shadow:none!important;
 }
 
-/* Soften only secondary lines slightly, still dark */
-html.th #app :is(.card,.stat,.ayah-card,.dstrip,.ad-sum,.lite,.nb) :is(small,.muted,.sub,.mut,.hint,.help,.ayah-pr,.ayah-mn,p),
-html[data-theme] #app :is(.card,.stat,.ayah-card,.dstrip,.ad-sum,.lite,.nb) :is(small,.muted,.sub,.mut,.hint,.help,.ayah-pr,.ayah-mn,p){
-  color:#1a3d30!important;
-  -webkit-text-fill-color:#1a3d30!important;
-  opacity:.92!important;
+/* Secondary descriptions stay softer, but retain strong contrast on light surfaces. */
+html.th .card :is(p,small,.muted,.help,.hint,.subtext),
+html.th .stat small,
+html.th .ayah-card :is(.ayah-pr,.ayah-mn),
+html[data-theme] .card :is(p,small,.muted,.help,.hint,.subtext),
+html[data-theme] .stat small,
+html[data-theme] .ayah-card :is(.ayah-pr,.ayah-mn) {
+  color:var(--t-tx)!important;
+  opacity:.82!important;
 }
 
-/* Accent amounts / headings on light tiles */
-html.th #app :is(.card,.stat,.ad-sum,.lite,.dstrip) :is(b,strong,h1,h2,h3),
-html[data-theme] #app :is(.card,.stat,.ad-sum,.lite,.dstrip) :is(b,strong,h1,h2,h3){
-  color:#06432f!important;
-  -webkit-text-fill-color:#06432f!important;
+/* Quran Arabic and translation: dark ink on the theme's light reading card. */
+html.th .ayah-card .ayah-ar,
+html.th .ayah-card [dir="rtl"],
+html[data-theme] .ayah-card .ayah-ar,
+html[data-theme] .ayah-card [dir="rtl"] {
+  color:var(--t-tx)!important;
   opacity:1!important;
+  text-shadow:none!important;
 }
-html.th #app .stat b,
-html[data-theme] #app .stat b,
-html.th #app .ad-sum b,
-html[data-theme] #app .ad-sum b{
-  color:var(--em,#08734f)!important;
-  -webkit-text-fill-color:var(--em,#08734f)!important;
-}
-
-/* Theme picker */
-html.th #app .thcard,
-html.th #app .thcard *,
-html[data-theme] #app .thcard,
-html[data-theme] #app .thcard *{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-}
-html.th #app .thcard em,
-html[data-theme] #app .thcard em{
-  background:var(--t-tile2,#e8f6ee)!important;
-  border:1px solid var(--t-bd,#c9dfcf)!important;
+html.th .ayah-card .ayah-no,
+html[data-theme] .ayah-card .ayah-no {
+  background:var(--t-tile2)!important;
+  color:var(--t-tx)!important;
+  border-color:var(--t-bd)!important;
 }
 
-/* Quran blocks */
-html.th #app .ayah-card .ayah-ar,
-html.th #app .ayah-card [dir="rtl"],
-html.th #app .blk-ar,
-html[data-theme] #app .ayah-card .ayah-ar,
-html[data-theme] #app .ayah-card [dir="rtl"],
-html[data-theme] #app .blk-ar{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-}
-html.th #app :is(.ayah-no,.blk-h,.s-no),
-html[data-theme] #app :is(.ayah-no,.blk-h,.s-no){
-  background:var(--t-tile2,#e8f6ee)!important;
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-  border-color:var(--t-bd,#c9dfcf)!important;
-}
-html.th #app :is(.isl-sum,.s-nm,.s-ct),
-html[data-theme] #app :is(.isl-sum,.s-nm,.s-ct){
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-}
-
-/* Labels on forms inside cards */
-html.th #app .card label,
-html[data-theme] #app .card label{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-}
-
-/* Links in light cards */
-html.th #app .card a:not(.btn),
-html[data-theme] #app .card a:not(.btn){
-  color:var(--em,#08734f)!important;
-  -webkit-text-fill-color:var(--em,#08734f)!important;
-}
-
-/* Error text stays red */
-html.th #app .card :is(.msg.err,.btn.red),
-html[data-theme] #app .card :is(.msg.err){
-  color:var(--red,#c62828)!important;
-  -webkit-text-fill-color:var(--red,#c62828)!important;
-}
-
-/* ---- FORM fields: dark bg + light typed text (exception to * rule) ---- */
-html.th #app :is(.card,.stat,.ayah-edit,.nb) :is(input,textarea,select),
-html[data-theme] #app :is(.card,.stat,.ayah-edit,.nb) :is(input,textarea,select),
-html.th #app :is(input,textarea,select),
-html[data-theme] #app :is(input,textarea,select){
-  background:var(--ui-input,rgba(1,42,30,.95))!important;
+/* Keep dark form fields dark, with light entered text and visible placeholders. */
+html.th .card input,
+html.th .card textarea,
+html.th .card select,
+html[data-theme] .card input,
+html[data-theme] .card textarea,
+html[data-theme] .card select {
+  background:var(--ui-input)!important;
   background-image:none!important;
-  color:#ffffff!important;
-  -webkit-text-fill-color:#ffffff!important;
-  border:1.5px solid var(--t-bd,var(--ui-border,#c9dfcf))!important;
+  color:var(--ui-input-text)!important;
+  border:1.5px solid var(--t-bd)!important;
   opacity:1!important;
-  caret-color:var(--ui-accent,#e6c85e)!important;
+  -webkit-text-fill-color:var(--ui-input-text)!important;
 }
-html.th #app :is(input,textarea)::placeholder,
-html[data-theme] #app :is(input,textarea)::placeholder{
-  color:#cfe0d6!important;
-  -webkit-text-fill-color:#cfe0d6!important;
-  opacity:.95!important;
+html.th .card input::placeholder,
+html.th .card textarea::placeholder,
+html[data-theme] .card input::placeholder,
+html[data-theme] .card textarea::placeholder {
+  color:var(--ui-muted)!important;
+  opacity:.9!important;
+  -webkit-text-fill-color:var(--ui-muted)!important;
 }
-html.th #app input[type="file"],
-html[data-theme] #app input[type="file"]{
-  color:#ffffff!important;
-  -webkit-text-fill-color:#ffffff!important;
-}
-html.th #app select option,
-html[data-theme] #app select option{
-  background:var(--ui-page,#032f22)!important;
-  color:#f8fff9!important;
+html.th .card input[type="file"],
+html[data-theme] .card input[type="file"] {
+  color:var(--ui-input-text)!important;
+  -webkit-text-fill-color:var(--ui-input-text)!important;
 }
 
-/* Buttons */
-html.th #app .btn:not(.ghost):not(.gold),
-html[data-theme] #app .btn:not(.ghost):not(.gold){
-  color:#ffffff!important;
-  -webkit-text-fill-color:#ffffff!important;
+/* Theme picker is a light tile: theme name, description and active badge must contrast. */
+html.th .thcard,
+html[data-theme] .thcard {
+  color:var(--t-tx)!important;
 }
-html.th #app .btn.ghost,
-html[data-theme] #app .btn.ghost,
-html.th #app .card .btn.ghost,
-html[data-theme] #app .card .btn.ghost{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-  background:#ffffff!important;
-  border:1.5px solid var(--em,#08734f)!important;
-}
-html.th #app .btn.gold,
-html[data-theme] #app .btn.gold{
-  color:#2b2100!important;
-  -webkit-text-fill-color:#2b2100!important;
-}
-
-/* ---- DARK surfaces: light text ---- */
-html.th #app :is(.pn,.ad-tile,.ad-hero,.tiles button,.gridm button,.kgrid button,.times,.strip,.nh,.top,nav,.drawer>div,.desktop-sidebar,.msg.ok,.nsl,.qibla-panel),
-html[data-theme] #app :is(.pn,.ad-tile,.ad-hero,.tiles button,.gridm button,.kgrid button,.times,.strip,.nh,.top,nav,.drawer>div,.desktop-sidebar,.msg.ok,.nsl,.qibla-panel){
-  color:var(--ui-text,#f8fff9)!important;
-}
-html.th #app :is(.pn,.ad-tile,.ad-hero,.tiles button,.gridm button,.kgrid button,.times,.strip,.nh,.drawer>div,.desktop-sidebar,.nsl,.qibla-panel) *,
-html[data-theme] #app :is(.pn,.ad-tile,.ad-hero,.tiles button,.gridm button,.kgrid button,.times,.strip,.nh,.drawer>div,.desktop-sidebar,.nsl,.qibla-panel) *{
-  color:var(--ui-text,#f8fff9)!important;
-  -webkit-text-fill-color:var(--ui-text,#f8fff9)!important;
+html.th .thcard b,
+html.th .thcard small,
+html.th .thcard em,
+html[data-theme] .thcard b,
+html[data-theme] .thcard small,
+html[data-theme] .thcard em {
+  color:var(--t-tx)!important;
   opacity:1!important;
 }
-html.th #app :is(.pn,.ad-tile,.ad-hero,.drawer>div) :is(small,.muted,.sub),
-html[data-theme] #app :is(.pn,.ad-tile,.ad-hero,.drawer>div) :is(small,.muted,.sub){
-  color:var(--ui-muted,#d3e6dc)!important;
-  -webkit-text-fill-color:var(--ui-muted,#d3e6dc)!important;
+html.th .thcard em,
+html[data-theme] .thcard em {
+  background:var(--t-tile2)!important;
+  border:1px solid var(--t-bd)!important;
 }
 
-/* ad-tile stays dark panel */
-html.th #app .ad-tile,
-html[data-theme] #app .ad-tile{
-  background-color:var(--ui-panel,rgba(0,65,45,.84))!important;
-  background-image:linear-gradient(145deg,var(--ui-panel-strong,rgba(0,78,53,.88)),var(--ui-panel,rgba(0,65,45,.84)))!important;
-  border-color:var(--ui-border,rgba(222,190,92,.62))!important;
-  color:var(--ui-text,#f8fff9)!important;
+/* Account balance summaries are light surfaces too; never use pale text on white. */
+html.th .dstrip,
+html[data-theme] .dstrip {
+  color:var(--t-tx)!important;
 }
-
-/* times row: inactive slots on light bar need dark text; active keeps dark-on-gold from base */
-html.th #app .times,
-html[data-theme] #app .times{
-  background:var(--t-tile1,#ffffff)!important;
-  color:#0a2f22!important;
-}
-html.th #app .times *,
-html[data-theme] #app .times *{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-}
-html.th #app .times .on,
-html.th #app .times .on *,
-html[data-theme] #app .times .on,
-html[data-theme] #app .times .on *{
-  color:var(--ui-page,#032f22)!important;
-  -webkit-text-fill-color:var(--ui-page,#032f22)!important;
-}
-
-/* Inner lite tiles inside dark pn panels (Sehri/Iftar, Islamic Knowledge) */
-html.th #app .pn .lite,
-html.th #app .pn .lite *,
-html[data-theme] #app .pn .lite,
-html[data-theme] #app .pn .lite *{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
+html.th .dstrip small,
+html.th .dstrip b,
+html[data-theme] .dstrip small,
+html[data-theme] .dstrip b {
+  color:var(--t-tx)!important;
   opacity:1!important;
 }
-html.th #app .pn .lite,
-html[data-theme] #app .pn .lite{
-  background:var(--t-tile1,#ffffff)!important;
-  background-image:linear-gradient(145deg,var(--t-tile1,#ffffff),var(--t-tile2,#e8f0f6))!important;
-}
 
-/* Page titles on dark wallpaper */
-html.th #app .wrap > :is(h1,h2,.page-title),
-html[data-theme] #app .wrap > :is(h1,h2,.page-title){
-  color:var(--ui-text,#f8fff9)!important;
-  -webkit-text-fill-color:var(--ui-text,#f8fff9)!important;
+/* Dark navigation and dark dashboard tiles retain light theme-aware text. */
+html.th .drawer>div,
+html[data-theme] .drawer>div {
+  background:var(--ui-panel-strong)!important;
+  color:var(--ui-text)!important;
 }
-html[data-theme="mono"] #app .wrap > :is(h1,h2,.page-title){
-  color:#111111!important;
-  -webkit-text-fill-color:#111111!important;
+html.th .drawer :is(h1,h2,h3,p,small,label,span,b,strong,button),
+html[data-theme] .drawer :is(h1,h2,h3,p,small,label,span,b,strong,button) {
+  color:var(--ui-text)!important;
+  opacity:1!important;
 }
-
-/* Mono drawer special-case */
-html[data-theme="mono"] #app .drawer>div{
-  background:#ffffff!important;
-  color:#111111!important;
-}
-html[data-theme="mono"] #app .drawer>div *,
-html[data-theme="mono"] #app .drawer button{
-  color:#111111!important;
-  -webkit-text-fill-color:#111111!important;
-  border-bottom-color:#dddddd!important;
-}
-
-/* qibla readout */
-html.th #app .qibla-readout,
-html[data-theme] #app .qibla-readout{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-}
-
-/* Inline muted styles inside cards */
-html.th #app .card [style*="color:var(--mut)"],
-html.th #app .card [style*="color: var(--mut)"],
-html[data-theme] #app .card [style*="color:var(--mut)"],
-html[data-theme] #app .card [style*="color: var(--mut)"]{
-  color:#1a3d30!important;
-  -webkit-text-fill-color:#1a3d30!important;
+html.th .ad-tile,
+html.th .ad-tile :is(h1,h2,h3,p,small,span,b,strong),
+html[data-theme] .ad-tile,
+html[data-theme] .ad-tile :is(h1,h2,h3,p,small,span,b,strong) {
+  color:var(--ui-text)!important;
+  opacity:1!important;
 }
 
 </style>
-<style id="theme-tiles-contrast-v3">
-/* Home shortcut tiles & similar light buttons: always dark ink on light face */
-html.th #app .tiles button,
-html[data-theme] #app .tiles button,
-html.th #app .gridm button,
-html[data-theme] #app .gridm button,
-html.th #app .kgrid button,
-html[data-theme] #app .kgrid button{
-  background:var(--t-tile1,#ffffff)!important;
-  background-image:linear-gradient(145deg,var(--t-tile1,#ffffff),var(--t-tile2,#e8f0f6))!important;
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-  border:1.5px solid var(--t-bd,#c9dfcf)!important;
-  opacity:1!important;
-}
-html.th #app .tiles button *,
-html[data-theme] #app .tiles button *,
-html.th #app .gridm button *,
-html[data-theme] #app .gridm button *,
-html.th #app .kgrid button *,
-html[data-theme] #app .kgrid button *{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-  opacity:1!important;
-  fill:#0a2f22!important;
-}
-html.th #app .tiles svg,
-html[data-theme] #app .tiles svg,
-html.th #app .gridm span,
-html[data-theme] #app .gridm span,
-html.th #app .kgrid span,
-html[data-theme] #app .kgrid span{
-  color:var(--em,#08734f)!important;
-  -webkit-text-fill-color:var(--em,#08734f)!important;
-  opacity:1!important;
-  stroke:var(--em,#08734f)!important;
-}
-
-/* Prayer inactive slots + any residual light panels */
-html.th #app .times > div:not(.on),
-html[data-theme] #app .times > div:not(.on),
-html.th #app .times > div:not(.on) *,
-html[data-theme] #app .times > div:not(.on) *{
-  color:#0a2f22!important;
-  -webkit-text-fill-color:#0a2f22!important;
-  opacity:1!important;
-}
-
-/* Nuclear: any white/near-white looking surface text inside #app when themed */
-html.th #app .tiles,
-html[data-theme] #app .tiles{
-  color:#0a2f22!important;
-}
-</style>
-
 </body>
 </html>
