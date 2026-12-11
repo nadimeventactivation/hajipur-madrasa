@@ -1748,13 +1748,13 @@ function vThemes(){
   const cur=themeId(),act=S.theme||'default';
   return `<div class="card"><h2>🎨 ${L('অ্যাপ থিম','App Theme')}</h2><p>${L('একটি থিমে চাপলে সাথে সাথে প্রিভিউ দেখবেন, শুধু আপনার ফোনে। "সবার জন্য চালু করুন" চাপলে সব ব্যবহারকারীর অ্যাপে বদলে যাবে।','Tap a theme to preview it on your phone only. Press "Apply for everyone" to change the app for all users.')}</p><div class="thgrid">${Object.keys(THEMES).map(id=>{const t=THEMES[id];return `<button class="thcard ${cur===id?'on':''}" onclick="previewTheme('${id}')"><span class="thsw">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${t.e} ${L(t.n[0],t.n[1])}</b><small>${L(t.d[0],t.d[1])}</small>${act===id?`<em>${L('এখন চালু','Active')}</em>`:''}</button>`}).join('')}</div>${S.themePrev?`<button class="btn" onclick="saveTheme()">✅ ${L('সবার জন্য চালু করুন','Apply for everyone')}: ${L(THEMES[S.themePrev].n[0],THEMES[S.themePrev].n[1])}</button><button class="btn ghost" onclick="previewTheme(null)">↩ ${L('প্রিভিউ বাদ দিন','Cancel preview')}</button>`:`<p><small>${L('এখন সবার জন্য চালু: ','Currently active for everyone: ')}<b>${L(THEMES[act].n[0],THEMES[act].n[1])}</b></small></p>`}
   <div style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.06)">
-    <h3 style="margin:0 0 6px">✨ ${L('থিম অ্যানিমেশন ইফেক্ট','Theme animation effects')}</h3>
-    <p style="margin:0 0 10px;font-size:13px;color:var(--mut)">${L('থিম পরিবর্তনের সময় কনফেটি, ঝিলমিল বা শীতের তুষার পড়ার অ্যানিমেশন সবার জন্য চালু/বন্ধ করুন। শুধু Super Admin নিয়ন্ত্রণ করতে পারবেন।','Control falling confetti, sparkles and winter snow animations for everyone. Super Admin only.')}</p>
+    <h3 style="margin:0 0 6px">🎊 ${L('কনফেটি ও তুষার অ্যানিমেশন নিয়ন্ত্রণ','Confetti & Snowfall Animation Control')}</h3>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--mut)">${L('এই সুইচ OFF করলে ঈদ/বিজয় দিবসের কনফেটি, শীতের তুষার, ঝিলমিলসহ সব Theme Animation সঙ্গে সঙ্গে বন্ধ ও Hide হবে। Theme-এর রং ও ডিজাইন অপরিবর্তিত থাকবে। এই নিয়ন্ত্রণ শুধু Super Admin-এর জন্য।','Turn this OFF to immediately stop and hide all theme animations, including Eid/Victory confetti, winter snowfall and sparkles. Theme colours and design remain unchanged. Super Admin only.')}</p>
     <label style="display:flex;align-items:center;gap:9px;font-weight:700;margin:0">
       <input type="checkbox" style="width:20px;height:20px;margin:0" ${S.themeEffects===false?'':'checked'} onchange="saveThemeEffects(this.checked)">
-      ${L('অ্যানিমেশন চালু রাখুন','Enable theme animations')}
+      ${L('সব Theme Animation চালু রাখুন (OFF = Stop / Hide)','Show Theme Animations (OFF = Stop / Hide')}
     </label>
-    <small>${L('বন্ধ করলে থিমের রং ও ডিজাইন থাকবে, শুধু পড়ন্ত অ্যানিমেশন লুকানো হবে।','When disabled, theme colours and styling remain; only falling animations are hidden.')}</small>
+    <small>${L('OFF করলে সব ডিভাইসে কনফেটি, তুষার ও অন্যান্য অ্যানিমেশন বন্ধ থাকবে। আবার ON করলে চালু হবে।','OFF stops confetti, snow and all other theme effects on every device. Turn ON to show them again.')}</small>
   </div>
   </div>`;
 }
