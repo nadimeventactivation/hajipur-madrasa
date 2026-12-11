@@ -568,6 +568,26 @@ html.th .home-arch:after{content:""!important;display:block!important;position:a
 .thsw{display:flex;height:28px;border-radius:8px;overflow:hidden;margin-bottom:8px}.thsw i{flex:1}
 .thcard b{display:block}.thcard small{display:block;color:#5d7668;margin-top:3px;line-height:1.35}
 .thcard em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;background:#e6f4ee;color:#065f46;padding:1px 8px;border-radius:99px}
+
+/* Desktop Home Page: follow the mobile composition, but use the full main canvas. */
+@media (min-width:1024px){
+  .app-main{width:calc(100% - 258px)!important;max-width:none!important;min-width:0!important}
+  .app-main>.wrap{width:100%!important;max-width:none!important;margin:0!important;padding:16px 18px 30px!important;box-sizing:border-box!important}
+  .app-main>.wrap>*{box-sizing:border-box}
+  .app-main>.wrap>.home-arch{width:100%!important;max-width:none!important;margin:0 0 14px!important}
+  .app-main>.wrap>.pn{width:100%!important;max-width:none!important;margin:12px 0!important}
+  .app-main .slider{display:block;width:100%!important;max-width:none!important;max-height:none!important;margin:12px 0!important;aspect-ratio:16/9!important}
+  .app-main .nsl{width:100%!important;max-width:none!important;margin:12px 0!important}
+  .app-main .nsl-b{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+  .app-main .nsl-im{width:100%!important;max-width:none!important;margin:0!important;aspect-ratio:16/9!important}
+  .app-main .nsl-tx{width:100%!important}
+  .app-main .tiles,.app-main .gridm{width:100%!important}
+  .app-main>.fa{width:100%!important;max-width:none!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box!important}
+}
+@media (min-width:1440px){
+  .app-main{width:calc(100% - 280px)!important}
+  .app-main>.wrap{padding-left:22px!important;padding-right:22px!important}
+}
 </style>
 <script>try{var __t=JSON.parse(localStorage.getItem('snap')||'{}').theme;if(__t&&__t!=='default'){document.documentElement.dataset.theme=__t;document.documentElement.classList.add('th')}}catch(e){}</script>
 </head>
