@@ -752,7 +752,7 @@ function vAuth(mode){
       <h2>${isReg?t('register'):t('login')}</h2>
       ${isReg?`<label>${t('fullname')}</label><input id="fn" required autocomplete="name">
       <label>${t('mobile')}</label><input id="mb" type="tel" required autocomplete="tel">`:''}
-      <label>${L('ইমেইল / মোবাইল নম্বর','Email / Mobile Number')}</label><input id="email" type="text" required autocomplete="username">
+      <label>${L('মোবাইল নম্বর / ইমেইল','Mobile Number / Email')}</label><input id="email" type="text" required autocomplete="username">
       <label>${t('password')}</label><div style="display:flex;gap:8px;align-items:center"><input id="pw" type="password" required minlength="6" autocomplete="${isReg?'new-password':'current-password'}" style="flex:1;min-width:0"><button type="button" class="btn ghost sm" onclick="togglePasswordVisibility('pw',this)">${L('দেখুন','Show')}</button></div>
       <button class="btn" type="submit">${isReg?t('register'):t('login')}</button>
       ${isReg?'':`<div class="center"><button type="button" class="link" onclick="doReset()">${t('forgot')}</button></div>`}
@@ -1277,8 +1277,19 @@ async function loadHome(){
   if(!a.error)S.slides=a.data||[];
   if(!b.error)S.latest=(b.data||[])[0]||null;
   if(!dn.error){
-    if(role==='public'){S.donorsCount=Number(dn.data||0);S.donors=[];}
-    else {S.donors=(dn.data||[]).map(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.value?x.value:x);S.donorsCount=S.donors.length;}
+    // Public and Visitor accounts receive a scalar public donor count, never a directory array.
+    // Do not call .map() on the scalar RPC result for Visitor sessions.
+    if(role==='public'||role==='visitor'){
+      const countValue = dn.data && typeof dn.data==='object' ? (dn.data.count ?? dn.data.total ?? dn.data.value ?? 0) : dn.data;
+      S.donorsCount=Number(countValue)||0;
+      S.donors=[];
+    } else {
+      const donorRows = Array.isArray(dn.data) ? dn.data
+        : (dn.data && Array.isArray(dn.data.data) ? dn.data.data
+        : (dn.data && Array.isArray(dn.data.rows) ? dn.data.rows : []));
+      S.donors=donorRows.map(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.value?x.value:x);
+      S.donorsCount=S.donors.length;
+    }
   }
   if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
   saveSnap();
@@ -1376,6 +1387,9 @@ function financePeriodCard(entries){
   const periodLabel=mode==='year'?val:val;
   return `<div class="card"><h3>📅 ${L('মাসিক ও বাৎসরিক হিসাব','Monthly & Yearly Accounts')}</h3><form onsubmit="event.preventDefault();setFinancePeriod(this)" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:120px"><label>${L('হিসাবের ধরন','Report type')}</label><select name="periodMode" onchange="this.form.periodMonth.style.display=this.value==='month'?'block':'none';this.form.periodYear.style.display=this.value==='year'?'block':'none'"><option value="month" ${mode==='month'?'selected':''}>${L('মাসিক','Monthly')}</option><option value="year" ${mode==='year'?'selected':''}>${L('বাৎসরিক','Yearly')}</option></select></div><div style="flex:1;min-width:140px"><input name="periodMonth" type="month" value="${mode==='month'?esc(val):now.slice(0,7)}" style="${mode==='month'?'':'display:none'}"></div><div style="flex:1;min-width:120px"><select name="periodYear" style="${mode==='year'?'':'display:none'}">${yearOptions.map(y=>`<option value="${y}" ${(mode==='year'&&val===y)?'selected':''}>${toBn(y)}</option>`).join('')}</select></div><button class="btn" type="submit">${L('দেখুন','View')}</button></form><p class="muted">${L('নির্বাচিত সময়: ','Selected period: ')}${esc(periodLabel)}</p><b>${L('এই সময়ে কোন খাত থেকে কত এসেছে','Income by category')}</b><div class="row"><span>${L('দাতা সদস্য','Donor Member')}</span><b>${tk(member)}</b></div><div class="row"><span>${L('সাধারণ অনুদান','General Donation')}</span><b>${tk(general)}</b></div><div class="row"><span>${L('যাকাত','Zakat')}</span><b>${tk(zakat)}</b></div><div class="row"><b>${L('মোট টাকা এসেছে','Total received')}</b><b style="color:var(--em)">${tk(received)}</b></div><b>${L('এই সময়ে খরচ','Expenses in selected period')}</b><div class="row"><span>${L('সাধারণ ফান্ডের খরচ','General Fund Expense')}</span><b>${tk(generalExpense)}</b></div><div class="row"><span>${L('যাকাতের খরচ','Zakat Expense')}</span><b>${tk(zakatExpense)}</b></div><div class="row"><b>${L('মোট টাকা খরচ','Total spent')}</b><b style="color:var(--red)">${tk(spent)}</b></div><div class="row"><span>${L('নিট পরিবর্তন (আয় − ব্যয়)','Net change (income − expense)')}</span><b>${tk(received-spent)}</b></div>${selected.length?`<details style="margin-top:10px"><summary>${L('লেনদেনের বিস্তারিত দেখুন','View transaction details')} (${toBn(moneyRows.length)})</summary>${moneyRows.map(x=>`<div class="row"><span>${fmtDate(x.date)}<br><small>${esc(x.type||'')} · ${esc(x.description||'')}</small></span><b>${tk(Math.abs(+x.amount||0))}${+x.amount<0?' −':' +'}</b></div>`).join('')}</details>`:`<p class="muted">${L('নির্বাচিত সময়ে কোনো আর্থিক লেনদেন নেই।','No financial transactions in this period.')}</p>`}</div>`;
 }
+
+// Visitor dashboard uses the same Bangladeshi Taka formatter as the finance module.
+const money=n=>'৳ '+toBn(Number(n||0).toLocaleString('en-IN'));
 
 async function loadVisitorFinance(){
  try{const {data,error}=await sb.rpc('visitor_financial_transparency');if(error)throw error;S.visitorFinance=data||{};render();}catch(e){alert(e.message)}
