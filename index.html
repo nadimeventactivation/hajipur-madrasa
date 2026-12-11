@@ -581,7 +581,7 @@ html.th .fa .footer-art{filter:var(--t-foot)}
 html.th .fa footer b,html.th .fa footer .credits b{color:var(--t-acc)!important}
 html.th .home-arch:after{content:""!important;display:block!important;position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--t-tint);mix-blend-mode:color;opacity:var(--t-tint-op,.8)}
 .thrib{margin:0 0 10px;padding:9px 14px;text-align:center;font-weight:700;font-size:clamp(14px,4vw,18px);border-radius:14px;background:linear-gradient(135deg,var(--t-rib1,#ffe58a),var(--t-rib2,#f0b93a));color:var(--t-ribtx,#3a2a00);box-shadow:0 3px 10px rgba(0,0,0,.25)}
-#thdeco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:7}
+#thdeco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;contain:strict}
 #thdeco span{position:absolute;top:-8vh;line-height:1;will-change:transform;user-select:none}
 #thdeco .thhang{top:0;transform-origin:50% 0;text-align:center}
 #thdeco .thhang:before{content:"";display:block;width:1px;height:var(--len,8vh);background:rgba(255,216,107,.75);margin:0 auto}
@@ -2549,7 +2549,7 @@ function ribbonAdminHtml(c){
 function readRibbonForm(f){if(!S.isSuper)return homeCfg().ribbon;const t={};Object.keys(THEMES).filter(k=>k!=='default').forEach(id=>{t[id]={bn:(f.elements['ribbn_'+id]?.value||'').trim(),en:(f.elements['ribbe_'+id]?.value||'').trim(),off:!f.elements['ribon_'+id]?.checked}});return {show:!!f.elements.rib_show?.checked,t}}
 function applyTheme(){
   if(S.tab!=='themes'&&S.themePrev)S.themePrev=null;
-  const id=themeId();if(applyTheme.cur===id)return;applyTheme.cur=id;
+  const id=themeId();if(applyTheme.cur===id&&document.documentElement.dataset.theme===id)return;applyTheme.cur=id;
   const h=document.documentElement;h.dataset.theme=id;h.classList.toggle('th',id!=='default');
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[id].meta;
   buildDeco(id);
@@ -3382,6 +3382,70 @@ html[data-theme] .ad-tile :is(h1,h2,h3,p,small,span,b,strong) {
   color:var(--ui-text)!important;
   opacity:1!important;
 }
+
+
+/* Final whole-app theme consistency pass (all 11 themes). */
+html[data-theme] #app { position:relative; isolation:isolate; }
+html[data-theme] #app :is(.card,.lite,.tile,.ad-tile,.ayah-card,.ad-sum>div,.stat,.dstrip,.time-card,.prayer-item,.gridm button,.tiles button,.kgrid button,.thcard) {
+  background-color:var(--t-tile1,#fff)!important;
+  background-image:linear-gradient(145deg,var(--t-tile1,#fff),var(--t-tile2,#eaf2f8))!important;
+  color:var(--t-tx,#123047)!important;
+  border-color:var(--t-bd,#c8dceb)!important;
+}
+html[data-theme] #app :is(.card,.lite,.tile,.ad-tile,.ayah-card,.ad-sum>div,.stat,.dstrip,.time-card,.prayer-item,.gridm button,.tiles button,.kgrid button,.thcard) :is(h1,h2,h3,h4,h5,h6,p,small,label,span,b,strong,em,a,li,dt,dd,legend,summary,div) {
+  color:var(--t-tx,#123047)!important;
+  -webkit-text-fill-color:var(--t-tx,#123047)!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+html[data-theme] #app :is(.card,.lite,.tile,.ad-tile,.ayah-card,.ad-sum>div,.stat,.dstrip,.time-card,.prayer-item,.gridm button,.tiles button,.kgrid button,.thcard) :is(p,small,.muted,.help,.hint,.subtext,.description) {
+  color:var(--t-tx,#123047)!important;
+  -webkit-text-fill-color:var(--t-tx,#123047)!important;
+  opacity:.82!important;
+}
+/* Dark structural surfaces keep light text, irrespective of legacy inline rules. */
+html[data-theme] #app :is(.top,.app-main>.top,.pn,.panel,.dashboard,.sheet,.modal,.modal-content,.modal-box,.popup,.popup-content,.desktop-sidebar,.desktop-sidebar .ds-brand,.desktop-sidebar .ds-user,.nsl,.menu-panel) {
+  background-color:var(--ui-panel)!important;
+  background-image:linear-gradient(145deg,var(--ui-panel-strong),var(--ui-panel))!important;
+  color:var(--ui-text)!important;
+  border-color:var(--ui-border)!important;
+}
+html[data-theme] #app :is(.top,.app-main>.top,.pn,.panel,.dashboard,.sheet,.modal,.modal-content,.modal-box,.popup,.popup-content,.desktop-sidebar,.desktop-sidebar .ds-brand,.desktop-sidebar .ds-user,.nsl,.menu-panel) :is(h1,h2,h3,h4,p,small,label,span,b,strong,a,button,i) {
+  color:var(--ui-text)!important;
+  -webkit-text-fill-color:var(--ui-text)!important;
+  opacity:1!important;
+}
+/* Drawer is intentionally a light reading surface, with dark legible menu text. */
+html[data-theme] #app .drawer>div {
+  background:linear-gradient(145deg,var(--t-tile1),var(--t-tile2))!important;
+  color:var(--t-tx)!important;
+  border-color:var(--t-bd)!important;
+}
+html[data-theme] #app .drawer>div :is(h1,h2,h3,p,small,label,span,b,strong,a,button,i) {
+  color:var(--t-tx)!important;
+  -webkit-text-fill-color:var(--t-tx)!important;
+  opacity:1!important;
+}
+/* Inputs remain visibly distinct from both dark panels and light cards. */
+html[data-theme] #app :is(input,textarea,select) {
+  background:var(--ui-input)!important;
+  color:var(--ui-input-text)!important;
+  -webkit-text-fill-color:var(--ui-input-text)!important;
+  border:1px solid var(--ui-border)!important;
+}
+html[data-theme] #app :is(input,textarea)::placeholder { color:var(--ui-muted)!important; -webkit-text-fill-color:var(--ui-muted)!important; opacity:.85!important; }
+html[data-theme] #app :is(.btn,button.primary,.drawer button,.desktop-sidebar>button) { text-shadow:none!important; }
+html[data-theme] #app .btn:not(.ghost):not(.red):not(.gold),
+html[data-theme] #app button.primary {
+  background:linear-gradient(135deg,var(--ui-button),var(--ui-page))!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border:1px solid var(--ui-border)!important;border-bottom:2px solid var(--ui-accent)!important;
+}
+html[data-theme] #app .btn.ghost { background:transparent!important;color:var(--ui-text)!important;-webkit-text-fill-color:var(--ui-text)!important;border:1px solid var(--ui-border)!important; }
+html[data-theme] #app .btn.gold { background:linear-gradient(135deg,var(--ui-accent),var(--ui-border))!important;color:var(--ui-page)!important;-webkit-text-fill-color:var(--ui-page)!important; }
+/* Decorative particles stay behind text and never intercept interaction. */
+#thdeco { z-index:1!important; pointer-events:none!important; }
+#app { position:relative; z-index:2; }
 
 </style>
 </body>
