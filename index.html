@@ -525,7 +525,7 @@ async function initSb(){
     try{await loadScript(u)}catch(e){}
   }
   if(!window.supabase)throw new Error('Supabase library could not load (network).');
-  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:(u,o)=>lockFetch(u,o)}});
 }
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 
@@ -657,6 +657,8 @@ async function doInstall(){
 }
 async function skipInstall(){localStorage.setItem('installChoice','skipped');await afterBoot()}
 async function afterBoot(){
+  await refreshLock();
+  if(S.lockOn&&!S.isSuper){await enterLock();return}
   await loadProfile();
   if(S.session&&!S.profile){
     const why=S.profErr||'profile row not found for '+(S.session.user.email||'');
@@ -902,6 +904,7 @@ function vAdminDash(){
   if(S.profile?.role!=='admin')return vHome();
   const G=a=>`go('app','${a}')`;
   return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('পুরো অ্যাপের ব্যবস্থাপনা','Manage the whole app')}</p></div></div>`
+  +(S.isSuper?adSection('view','🔒 মাস্টার প্রাইভেসি লক (শুধু Super Admin)','🔒 Master Privacy Lock (Super Admin only)',adItem('toggleMasterLock()',S.lockOn?'🔓':'🔒',S.lockOn?'লক OFF করুন':'লক ON করুন',S.lockOn?'Turn lock OFF':'Turn lock ON',S.lockOn?'এখন লক ON — শুধু আপনি অ্যাপ দেখছেন':'এখন লক OFF — অ্যাপ সবার জন্য চালু',S.lockOn?'Lock is ON — only you can use the app':'Lock is OFF — app is open to everyone')+adItem("go('app','adminedit')",'🛡️','অন্য Admin-এর তথ্য সম্পাদনা','Edit other admins','নাম, মোবাইল, চালু/বন্ধ','Name, mobile, active/inactive')):'')
   +adSection('view','ব্যবস্থাপনা','Management',
      adItem(G('accounts'),'📒','হিসাব (Accounts)','Accounts','জমা, খরচ, রিপোর্ট ও ব্যালেন্স','Income, expenses, reports and balances')
     +adItem(G('idmgmt'),'👥','সদস্য ব্যবস্থাপনা','Member management','দাতা সদস্য ও মাসিক জমা/বাকি','Donor members and monthly paid/due')
@@ -1596,13 +1599,14 @@ function desktopSidebar(){
 function vApp(){
   if(S.tab==='notices')S.tab='home';
   if(!S.profile&&['notifs','users','profile','manage','mod','admin','accounts','idmgmt','entry'].includes(S.tab))S.tab='home';
-  if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry'].includes(S.tab))S.tab='home';
+  if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry','adminedit'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='visitors')c=vVisitors();else if(S.tab==='visitorfinance')c=vVisitorFinance();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='accounts')c=vAdminAccounts();else if(S.tab==='idmgmt')c=vAdminIds();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='visitors')c=vVisitors();else if(S.tab==='visitorfinance')c=vVisitorFinance();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='accounts')c=vAdminAccounts();else if(S.tab==='adminedit')c=vAdminEdit();else if(S.tab==='idmgmt')c=vAdminIds();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
   if(S.tab!=='home'&&c&&!c.includes('←'))c=backB()+c;
   return `${desktopSidebar()}<div class="app-main">${(S.tab==='home'?'':topBar())}<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}</div>`;
 }
 function render(){
+  if(S.lockOn&&!S.isSuper&&S.view!=='locked')S.view='locked';
   const a=$('app');
   let h='';
   if(S.view==='welcome')h=vWelcome();
@@ -1610,6 +1614,7 @@ function render(){
   else if(S.view==='register')h=vAuth('register');
   else if(S.view==='recover')h=vRecover();
   else if(S.view==='app')h=vApp();
+  else if(S.view==='locked')h=vLocked();
   else h=`<div class="spin">${t('loading')}</div>`;
   a.innerHTML=h;
   document.title=mName();
@@ -1960,6 +1965,25 @@ function vFinance(){
     +`<div class="card">${mem?`<div class="row"><b>${L('দাতা সদস্য তালিকা','Donor Member List')}</b><small>${rows.length} ${L('জন','members')}</small></div>`:''}${(mem?rows:rows.slice(0,100)).map(r=>{const mp=mem?monthPaid(r.id):0,md=mem?monthDue(r):0;return `<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))+(r.fund?' · '+esc((FUNDS.find(x=>x[0]===r.fund)||[])[1]):'')}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(md>0?L('বকেয়া','Due'):L('পরিশোধিত','Paid'))):(k==='in_kind_donations'||k==='in_kind_usage'?esc(toBn(r.qty||'')+' '+(r.unit||'')+(r.estimated_value?' · '+tk(r.estimated_value):'')):tk(r.amount))}</b>${mem&&isAdm()?`<br><small>${L('এই মাসে জমা','Paid this month')}: ${tk(mp)} · ${L('বাকি','Due')}: ${tk(md)}</small><br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button>${r.user_id?`<button class="btn sm ghost" onclick="openLogin('${r.user_id}')">${L('লগইন','Login')}</button>`:''}<button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`}).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
 }
 
+
+/* ===== Master Privacy Lock (backend: master_lock.sql) ===== */
+async function lockFetch(u,o){const r=await fetch(u,o);if(r.status===403&&!(S.lockOn&&S.view==='locked')){try{const t=await r.clone().text();if(t.includes('APP_LOCKED')){S.lockOn=true;S.isSuper=false;enterLock()}}catch(e){}}return r}
+function wipeLocal(){try{localStorage.removeItem('snap')}catch(e){}S.data={};S.notifs=[];S.users=[];S.donors=[];S.donorsCount=0;S.slides=null;S.notices=[];S.latest=null;S.library=[];S.profile=null;S.session=null;S.adSum=null}
+async function enterLock(){S.lockOn=true;S.isSuper=false;wipeLocal();try{await sb.auth.signOut({scope:'local'})}catch(e){}S.view='locked';S.menu=false;render()}
+async function refreshLock(){try{const r=await sb.rpc('master_lock_status');if(r.error){if(/APP_LOCKED/.test(r.error.message||'')||r.error.code==='PT403'){S.lockOn=true;S.isSuper=false}return}const d=r.data||{};S.lockOn=!!d.locked;S.isSuper=!!d.is_super}catch(e){}}
+setInterval(async()=>{if(!sb||document.hidden||S.view==='welcome')return;await refreshLock();if(S.lockOn&&!S.isSuper&&S.view!=='locked')enterLock();else if(!S.lockOn&&S.view==='locked'){S.view='app';S.tab='home';await afterBoot()}},30000);
+function vLocked(){return `<div class="wrap grow center" style="padding-top:36px"><img class="logo" src="/logo.png" alt="" style="max-width:110px"><div style="font-size:56px;margin-top:10px">🔒</div><h2>${L('অ্যাপ সাময়িকভাবে বন্ধ আছে','The app is temporarily locked')}</h2><p>${L('এই মুহূর্তে কোনো তথ্য দেখা যাবে না। পরে আবার চেষ্টা করুন।','No information is available right now. Please try again later.')}</p>${msgHtml()}<form class="card" onsubmit="lockLogin(event)" style="text-align:left;margin-top:18px"><h3>🛡️ ${L('Super Admin প্রবেশ','Super Admin access')}</h3><label>${L('ইমেইল','Email')}</label><input id="lk_e" type="email" autocomplete="username" required><label>${L('পাসওয়ার্ড','Password')}</label><input id="lk_p" type="password" autocomplete="current-password" required><button class="btn" style="margin-top:10px">${L('প্রবেশ করুন','Enter')}</button></form></div>`}
+async function lockLogin(e){e.preventDefault();const em=$('lk_e').value.trim().toLowerCase(),pw=$('lk_p').value;const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){msg('err',L('ইমেইল বা পাসওয়ার্ড ভুল','Wrong email or password'));render();return}await refreshLock();if(S.lockOn&&!S.isSuper){try{await sb.auth.signOut({scope:'local'})}catch(x){}msg('err',L('অ্যাপ বন্ধ আছে। শুধু Super Admin প্রবেশ করতে পারবেন।','App is locked. Only the Super Admin can enter.'));render();return}S.view='app';S.tab='home';await afterBoot()}
+async function toggleMasterLock(){if(!S.isSuper)return;const to=!S.lockOn;if(!confirm(to?L('লক ON করলে আপনি ছাড়া কেউ (Visitor, Member, অন্য Admin) অ্যাপের কিছুই দেখতে পারবে না এবং সবাই লগআউট হয়ে যাবে। চালু করবেন?','With the lock ON nobody except you can see anything and everyone is signed out. Turn it ON?'):L('লক OFF করে অ্যাপ সবার জন্য আবার খুলে দেবেন?','Turn the lock OFF and reopen the app for everyone?')))return;const r=await sb.rpc('set_master_lock',{p_lock:to});if(r.error){msg('err',r.error.message);render();return}S.lockOn=!!(r.data&&r.data.locked);msg(r.data&&r.data.storage_ok===false?'err':'ok',r.data&&r.data.storage_ok===false?L('লক বদলেছে, কিন্তু ছবির ফাইল-লিংক আপডেট হয়নি। SQL-এর জরুরি অংশ দেখুন।','Lock changed, but file links could not be updated. See the emergency section of the SQL.'):(S.lockOn?L('Master Lock ON — এখন শুধু আপনি অ্যাপ দেখছেন','Master Lock ON — only you can use the app'):L('Master Lock OFF — অ্যাপ সবার জন্য চালু','Master Lock OFF — app open to everyone')));render()}
+function vAdminEdit(){
+  if(S.profile?.role!=='admin'||!S.isSuper)return vHome();
+  const me=S.session?.user?.id,list=(S.users||[]).filter(u=>u.role==='admin'&&u.id!==me);
+  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">🛡️</div><div><h2>${L('অন্য Admin-এর তথ্য','Other admins')}</h2><p>${L('শুধু Super Admin সম্পাদনা করতে পারেন','Only the Super Admin can edit')}</p></div></div>`
+  +(list.length?list.map(u=>`<div class="card"><b>${esc(u.full_name||'')}</b><br><small>${esc(u.email||'')}</small><label>${L('নাম','Name')}</label><input id="ae_n_${u.id}" value="${esc(u.full_name||'')}"><label>${L('মোবাইল','Mobile')}</label><input id="ae_m_${u.id}" value="${esc(u.mobile||'')}"><label>${L('অবস্থা','Status')}</label><select id="ae_s_${u.id}"><option value="active" ${u.status!=='inactive'?'selected':''}>${L('সক্রিয়','Active')}</option><option value="inactive" ${u.status==='inactive'?'selected':''}>${L('নিষ্ক্রিয় (লগইন বন্ধ)','Inactive (login blocked)')}</option></select><button class="btn" style="margin-top:10px" onclick="saveAdminEdit('${u.id}')">${L('সেভ করুন','Save')}</button></div>`).join(''):`<div class="card center">${L('অন্য কোনো Admin নেই।','There are no other admins.')}</div>`)
+  +`<p class="muted"><small>${L('ইমেইল ও পাসওয়ার্ড বদলাতে Supabase → Authentication ব্যবহার করুন।','To change email or password use Supabase → Authentication.')}</small></p>`;
+}
+async function saveAdminEdit(id){const r=await sb.rpc('super_update_admin',{p_id:id,p_name:$('ae_n_'+id).value,p_mobile:$('ae_m_'+id).value,p_status:$('ae_s_'+id).value});msg(r.error?'err':'ok',r.error?r.error.message:t('saved'));if(!r.error)await loadAdminData();render()}
+
 /* ---------- boot ---------- */
 function bootError(e){
   $('app').innerHTML=`<div class="wrap grow center"><img class="logo" style="margin-top:40px" src="/logo.png" alt=""><h1>${esc(TR[S.lang].name)}</h1><div class="msg err">${esc(TR[S.lang].err)}: ${esc(e&&e.message||e)}</div><button class="btn" onclick="location.reload()">Reload</button></div>`;
@@ -1975,6 +1999,7 @@ function bootError(e){
     addEventListener('offline',()=>render());addEventListener('online',()=>{loadHome().then(render).catch(()=>{})});
     try{await initSb()}catch(e){S.offline=true;render();return}
     sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){go('recover')}});
+    await refreshLock();if(S.lockOn&&!S.isSuper){await enterLock();return}
     try{await withTimeout(loadSettings(),5000)}catch(e){}
     if(location.hash.includes('type=recovery'))return;
     await withTimeout(afterBoot(),10000);
