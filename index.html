@@ -191,6 +191,11 @@ html,body{background:#0f4a2c fixed}
 .ayah-edit .ae-ar{font:22px/1.8 Amiri,'Traditional Arabic',serif;text-align:right}
 .ayah-bulk{margin:14px 0;border:1px dashed #c8a24a;border-radius:12px;padding:10px}
 .ayah-bulk summary{cursor:pointer;font-weight:700;color:#145437}
+.blk{margin:14px 0}
+.blk-h{display:inline-block;background:#e8f3eb;color:#145437;border:1px solid #c8a24a;border-radius:99px;padding:2px 12px;font-size:12px;font-weight:700;margin-bottom:6px}
+.blk-ar{direction:rtl;text-align:right;font:28px/2.1 Amiri,'Traditional Arabic',serif;color:#123d2a;white-space:pre-wrap;overflow-wrap:anywhere}
+.blk-pr,.blk-mn{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.9;color:#183f30}
+#tripleBox textarea[name="ar"]{font:22px/1.8 Amiri,'Traditional Arabic',serif;text-align:right}
 
 
 
@@ -2266,7 +2271,6 @@ function ayahsOf(x){
   return Array.from({length:n},(_,i)=>({number:i+1,arabic:ar[i]||'',pronunciation:pr[i]||'',meaning:mn[i]||''}));
 }
 function detailsText(list){return list.map((a,i)=>'Ayah '+(i+1)+'\nArabic: '+(a.arabic||'')+'\nPronunciation: '+(a.pronunciation||'')+'\nMeaning: '+(a.meaning||'')).join('\n\n')}
-function plainDetails(e){return e.body_bn||[e.arabic_text,e.bangla_pronunciation,e.bangla_meaning].filter(Boolean).join('\n\n').replace(/\\n/g,'\n')}
 function ayahEditHtml(i,a){
   a=a||{};
   return `<div class="ayah-edit"><div class="ayah-edit-h"><span class="ayah-no">${L('আয়াত','Ayah')} <span class="ayn">${toBn(i+1)}</span></span><button type="button" class="btn sm red" onclick="rmAyah(this)">✕ ${L('বাদ দিন','Remove')}</button></div>`
@@ -2289,27 +2293,45 @@ function bulkToAyahs(){
   $('ayahList').innerHTML=list.map((a,i)=>ayahEditHtml(i,a)).join('');t.value='';ayahRenum();
   alert(L('আয়াতগুলো সাজানো হয়েছে। এবার নিচে স্ক্রল করে "সেভ করুন" চাপুন।','Ayahs are ready. Scroll down and press Save.'));
 }
+/* সূরা / দোয়া / তাসবিহ: পুরো আরবি → পুরো উচ্চারণ → পুরো অর্থ */
+function joinArabic(list){const dg='۰۱۲۳۴۵۶৭۸۹'.replace('৭','۷');return list.map((a,i)=>(a.arabic||'')+' ﴿'+String(i+1).replace(/\d/g,d=>dg[d])+'﴾').join(' ')}
+function blocksOf(x){
+  const nl=s=>String(s||'').replace(/\\n/g,'\n').trim();
+  let ar=nl(x.arabic_text),pr=nl(x.bangla_pronunciation),mn=nl(x.bangla_meaning),extra='';
+  const body=x.body_bn?String(x.body_bn):'',list=body?parseAyahDetails(body):[];
+  if(list.length){
+    if(!ar&&!pr&&!mn){ar=joinArabic(list);pr=list.map(a=>a.pronunciation).filter(Boolean).join(' ');mn=list.map(a=>a.meaning).filter(Boolean).join(' ')}
+  }else if(body.trim())extra=body.trim();
+  return {ar,pr,mn,extra};
+}
 function libCatChange(c){
-  const s=c==='surah'||c==='full_quran',show=(id,on)=>{const el=$(id);if(el)el.style.display=on?'':'none'};
-  show('sNoBox',s);show('ayahBox',s);show('simpleBox',!s);
-  const d=document.querySelector('#simpleBox textarea[name="details"]'),n=document.querySelector('#sNoBox input[name="sno"]');
-  if(d)d.required=!s;if(n)n.required=s;
+  const tri=c==='surah'||c==='dua'||c==='tasbih',num=c==='surah'||c==='full_quran',fq=c==='full_quran',show=(id,on)=>{const el=$(id);if(el)el.style.display=on?'':'none'};
+  show('sNoBox',num);show('ayahBox',fq);show('tripleBox',tri);
+  const a=document.querySelector('#tripleBox textarea[name="ar"]'),n=document.querySelector('#sNoBox input[name="sno"]');
+  if(a)a.required=tri;if(n)n.required=num;
 }
 function libForm(e){
-  const cur=e.category||e.cat||S.libNewCat||'surah',isS=cur==='surah'||cur==='full_quran',v=k=>esc(e[k]||'');
-  const name=isS?surahName(e):(e.title_bn||''),sno=isS&&e.id?(surahNo(e)||''):'';
-  const list=isS?ayahsOf(e):[],blocks=(list.length?list:[{}]).map((a,i)=>ayahEditHtml(i,a)).join('');
+  const cur=e.category||e.cat||S.libNewCat||'surah',tri=cur==='surah'||cur==='dua'||cur==='tasbih',num=cur==='surah'||cur==='full_quran',fq=cur==='full_quran';
+  const name=num?surahName(e):(e.title_bn||''),sno=num&&e.id?(surahNo(e)||''):'';
+  const bl=tri?blocksOf(e):{ar:'',pr:'',mn:'',extra:''};
+  const list=fq?ayahsOf(e):[],blocks=(list.length?list:[{}]).map((a,i)=>ayahEditHtml(i,a)).join('');
   const opt=(k,ic,bn,en)=>`<option value="${k}" ${cur===k?'selected':''}>${ic} ${L(bn,en)}</option>`;
   return `<div class="card"><button type="button" class="btn sm ghost" onclick="S.libAddOpen=false;S.libEdit=null;render()">← ${L('ফিরে যান','Back')}</button><form onsubmit="saveLib(event)"><h2>＋ ${e.id?L('কনটেন্ট সম্পাদনা','Edit Content'):L('নতুন ইসলামিক কনটেন্ট যোগ করুন','Add New Islamic Content')}</h2>
   <label>${L('ক্যাটাগরি','Category')}</label><select name="cat" required ${e.id?'disabled':''} onchange="libCatChange(this.value)">${opt('surah','📖','সূরা','Surah')}${opt('dua','🤲','দোয়া','Dua')}${opt('tasbih','📿','তাসবিহ','Tasbih')}${opt('full_quran','📚','সম্পূর্ণ কুরআন','Full Quran')}</select>
   <label>${L('নাম / শিরোনাম','Name / Title')}</label><input name="title" required value="${esc(name)}" placeholder="${L('যেমন: সূরা আল-ফাতিহা','e.g. Surah Al-Faatiha')}">
-  <div id="sNoBox" style="${isS?'':'display:none'}"><label>${L('সূরার নম্বর (১–১১৪)','Surah number (1–114)')}</label><input name="sno" type="number" inputmode="numeric" min="1" max="114" value="${sno}" ${isS?'required':''}><small>${L('এই নম্বর অনুযায়ী সূরাগুলো কুরআনের ক্রমে সাজানো থাকবে।','Surahs are listed in Quran order by this number.')}</small></div>
-  <div id="ayahBox" style="${isS?'':'display:none'}"><h3 style="margin:16px 0 0">${L('আয়াতসমূহ','Ayahs')}</h3><small>${L('প্রতিটি আয়াতে: আরবি → বাংলা উচ্চারণ → বাংলা অর্থ','For each ayah: Arabic → Bangla pronunciation → Bangla meaning')}</small>
+  <div id="sNoBox" style="${num?'':'display:none'}"><label>${L('সূরার নম্বর (১–১১৪)','Surah number (1–114)')}</label><input name="sno" type="number" inputmode="numeric" min="1" max="114" value="${sno}" ${num?'required':''}><small>${L('এই নম্বর অনুযায়ী সূরাগুলো কুরআনের ক্রমে সাজানো থাকবে।','Surahs are listed in Quran order by this number.')}</small></div>
+  <div id="tripleBox" style="${tri?'':'display:none'}">
+    <label>${L('আরবি (পুরোটা একসাথে)','Arabic (whole text)')}</label><textarea name="ar" dir="rtl" rows="8" ${tri?'required':''}>${esc(bl.ar)}</textarea>
+    <label>${L('বাংলা উচ্চারণ (পুরোটা একসাথে)','Bangla pronunciation (whole text)')}</label><textarea name="pr" rows="7">${esc(bl.pr)}</textarea>
+    <label>${L('বাংলা অর্থ (পুরোটা একসাথে)','Bangla meaning (whole text)')}</label><textarea name="mn" rows="7">${esc(bl.mn)}</textarea>
+    <label>${L('অতিরিক্ত লেখা (ঐচ্ছিক)','Extra note (optional)')}</label><textarea name="extra" rows="3">${esc(bl.extra)}</textarea>
+    <small>${L('দেখানোর সময় প্রথমে পুরো আরবি, তারপর পুরো উচ্চারণ, তারপর পুরো অর্থ দেখাবে। লাইন ব্রেক যেভাবে দেবেন সেভাবেই থাকবে।','Shown as: full Arabic, then full pronunciation, then full meaning. Line breaks are kept.')}</small>
+  </div>
+  <div id="ayahBox" style="${fq?'':'display:none'}"><h3 style="margin:16px 0 0">${L('আয়াতসমূহ','Ayahs')}</h3><small>${L('প্রতিটি আয়াতে: আরবি → বাংলা উচ্চারণ → বাংলা অর্থ','For each ayah: Arabic → Bangla pronunciation → Bangla meaning')}</small>
     <div id="ayahList">${blocks}</div>
     <button type="button" class="btn ghost" onclick="addAyah()">＋ ${L('নতুন আয়াত যোগ করুন','Add another ayah')}</button>
     <details class="ayah-bulk"><summary>${L('বড় সূরা? সব আয়াত একসাথে পেস্ট করুন','Long surah? Paste all ayahs at once')}</summary><p><small>${L('প্রতিটি আয়াত এই ফরম্যাটে লিখুন, তারপর "আয়াত সাজান" চাপুন:','Write each ayah in this format, then press "Arrange ayahs":')}</small></p><textarea id="ayahBulk" rows="10" placeholder="Ayah 1&#10;Arabic: ...&#10;Pronunciation: ...&#10;Meaning: ...&#10;&#10;Ayah 2&#10;Arabic: ..."></textarea><button type="button" class="btn sm" onclick="bulkToAyahs()">${L('আয়াত সাজান','Arrange ayahs')}</button></details>
   </div>
-  <div id="simpleBox" style="${isS?'display:none':''}"><label>${L('সম্পূর্ণ বিস্তারিত','Full details')}</label><textarea name="details" rows="14" ${isS?'':'required'} placeholder="${L('আরবি, বাংলা উচ্চারণ ও বাংলা অর্থ এখানে লিখুন।','Write the Arabic, Bangla pronunciation and Bangla meaning here.')}">${esc(plainDetails(e))}</textarea><small>${L('আপনি যেভাবে লিখবেন, ঠিক সেভাবেই দেখানো হবে। লাইন ব্রেক বজায় থাকবে।','It will be shown exactly as written, with line breaks.')}</small></div>
   <button type="submit" class="btn" style="margin-top:12px">${L('সেভ করুন','Save Content')}</button></form></div>`;
 }
 function splitAyahLines(value){
@@ -2341,13 +2363,16 @@ function renderAyahCards(ayahs){
   return ayahs.map((a,i)=>`<section class="ayah-card"><span class="ayah-no">${L('আয়াত','Ayah')} ${toBn(a.number||i+1)}</span>${a.arabic?`<div class="ayah-ar" dir="rtl">${esc(a.arabic)}</div>`:''}${a.pronunciation?`<p class="ayah-pr"><b>${L('উচ্চারণ:','Pronunciation:')}</b> ${esc(a.pronunciation)}</p>`:''}${a.meaning?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(a.meaning)}</p>`:''}</section>`).join('');
 }
 function renderIslamicEntry(x,admin){
-  const isS=x.category==='surah'||x.category==='full_quran';let body='',head=esc(x.title_bn);
-  if(isS){
+  const fq=x.category==='full_quran';let body='',head=`<span class="s-nm">${esc(x.title_bn)}</span>`;
+  const sec=(cls,label,txt)=>txt?`<div class="blk"><span class="blk-h">${label}</span><div class="${cls}"${cls==='blk-ar'?' dir="rtl"':''}>${esc(txt)}</div></div>`:'';
+  if(fq){
     const list=ayahsOf(x),no=surahNo(x);
     body=list.length?renderAyahCards(list):(x.body_bn?`<div class="islamic-full-details" style="white-space:pre-wrap;line-height:1.9">${esc(x.body_bn)}</div>`:'');
     head=`<span class="s-no">${no?toBn(no):'•'}</span><span class="s-nm">${esc(surahName(x))}</span>${list.length?`<span class="s-ct">${toBn(list.length)} ${L('আয়াত','ayah')}</span>`:''}`;
   }else{
-    body=`${x.arabic_text?`<p class="ayah-ar" dir="rtl">${esc(x.arabic_text)}</p>`:''}${x.bangla_pronunciation?`<p class="ayah-pr"><b>${L('উচ্চারণ:','Pronunciation:')}</b> ${esc(x.bangla_pronunciation)}</p>`:''}${x.bangla_meaning?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(x.bangla_meaning)}</p>`:''}${x.body_bn?`<div class="islamic-full-details" style="white-space:pre-wrap;line-height:1.9">${esc(x.body_bn)}</div>`:''}`;
+    const b=blocksOf(x);
+    body=sec('blk-ar',L('আরবি','Arabic'),b.ar)+sec('blk-pr',L('বাংলা উচ্চারণ','Bangla pronunciation'),b.pr)+sec('blk-mn',L('বাংলা অর্থ','Bangla meaning'),b.mn)+(b.extra?`<div class="blk"><div class="blk-pr">${esc(b.extra)}</div></div>`:'');
+    if(x.category==='surah'){const no=surahNo(x);head=`<span class="s-no">${no?toBn(no):'•'}</span><span class="s-nm">${esc(surahName(x))}</span>`}
   }
   return `<div class="card"><details><summary class="isl-sum">${head}</summary>${body}${admin&&x.source_name?`<small>${L('সূত্র: ','Source: ')}${esc(x.source_name)}</small>`:''}</details>${admin?`<div><button class="btn sm" onclick="editLib('${x.id}')">${L('এডিট','Edit')}</button><button class="btn sm red" onclick="delLib('${x.id}')">${L('মুছুন','Delete')}</button></div>`:''}</div>`;
 }
@@ -2362,12 +2387,12 @@ function vIslamic(){
     return backB()+`<div class="card"><h2>📚 ${L('ইসলামিক জ্ঞান','Islamic Knowledge')}</h2>${isl4().map(x=>`<button class="btn" style="margin-top:8px;padding:18px" onclick="openIslCat('${x[0]}')">${x[1]} ${L(x[2],x[3])}</button>`).join('')}</div>`
       +(admin?`<div class="card"><h3>${L('অ্যাডমিন কনটেন্ট ম্যানেজমেন্ট','Admin Content Management')}</h3><p>${L('নতুন সূরা, দোয়া, তাসবিহ বা কুরআন যোগ করতে নিচের বাটন চাপুন।','Press the button below to add a Surah, Dua, Tasbih or Quran entry.')}</p><button class="btn" onclick="S.libAddOpen=true;S.libEdit=null;S.libNewCat='surah';render()">＋ ${L('নতুন কনটেন্ট যোগ করুন','Add New Content')}</button></div>`:'');
   }
-  const need=admin&&f==='surah'&&((S.libraryCount||0)<11||(S.library||[]).some(x=>!x.body_bn));
+  const need=admin&&f==='surah'&&((S.libraryCount||0)<11);
   return `<button class="btn sm" onclick="islBack()">← ${S.islFrom==='home'?L('হোম','Home'):L('সব বিভাগ','All sections')}</button><h2>${c[1]} ${L(c[2],c[3])}</h2>`
     +(S.libraryError?`<div class="card"><p style="color:var(--red)">${esc(S.libraryError)}</p></div>`:'')
     +(f==='tasbih'?`<button class="btn ghost" onclick="go('app','tasbih')">📿 ${L('ডিজিটাল তাসবিহ কাউন্টার খুলুন','Open the digital tasbih counter')}</button>`:'')
     +(admin?`<button class="btn" onclick="S.libAddOpen=true;S.libEdit=null;S.libNewCat='${f}';render()">＋ ${L('নতুন কনটেন্ট যোগ করুন','Add New Content')}</button>`:'')
-    +(need?`<div class="card"><h3>📖 ${L('আপনার দেওয়া ১১টি সূরা','Your 11 surahs')}</h3><p>${L('সূরা আল-ফাতিহা এবং সূরা আল-আসর থেকে সূরা আন-নাস পর্যন্ত ১১টি সূরা কুরআনের ক্রমে যোগ হবে। প্রতিটি আয়াত আলাদা করে: আরবি → উচ্চারণ → অর্থ। আগে যোগ করা থাকলে শুধু আয়াত-ভিত্তিক সাজানো ঠিক হবে; আপনার এডিট করা সূরা বদলাবে না।','Adds Al-Faatiha and Al-Asr to An-Nas (11 surahs) in Quran order, ayah by ayah. Surahs you already edited are not changed.')}</p><button class="btn" onclick="addProvidedSurahs()">${L('১১টি সূরা যোগ করুন','Add the 11 surahs')}</button><p id="imp_st"></p></div>`:'')
+    +(need?`<div class="card"><h3>📖 ${L('আপনার দেওয়া ১১টি সূরা','Your 11 surahs')}</h3><p>${L('সূরা আল-ফাতিহা এবং সূরা আল-আসর থেকে সূরা আন-নাস পর্যন্ত ১১টি সূরা কুরআনের ক্রমে যোগ হবে। প্রতিটি সূরায় প্রথমে পুরো আরবি, তারপর পুরো উচ্চারণ, তারপর পুরো অর্থ থাকবে। আগে যোগ করা সূরা আবার যোগ হবে না।','Adds Al-Faatiha and Al-Asr to An-Nas (11 surahs) in Quran order. Surahs already added are skipped.')}</p><button class="btn" onclick="addProvidedSurahs()">${L('১১টি সূরা যোগ করুন','Add the 11 surahs')}</button><p id="imp_st"></p></div>`:'')
     +libCtl()
     +(S.library||[]).map(x=>renderIslamicEntry(x,admin)).join('')
     +((S.library||[]).length?'':`<div class="card center">${f==='full_quran'?L('সম্পূর্ণ কুরআনের কনটেন্ট এখনো যোগ করা হয়নি।','Full Quran content has not been added yet.'):L('এখনো কিছু যোগ করা হয়নি।','Nothing added yet.')}${admin&&f==='full_quran'?`<p><small>${L('উপরের "নতুন কনটেন্ট যোগ করুন" চেপে সূরা ও আয়াত যোগ করুন।','Use "Add New Content" above to add surahs and ayahs.')}</small></p>`:''}</div>`);
@@ -2385,51 +2410,46 @@ async function delSurahs(){
 }
 async function saveLib(e){
   e.preventDefault();if(S.profile?.role!=='admin')return;
-  const f=e.target,fe=n=>f.elements[n],b=f.querySelector('button[type="submit"]'),ed=S.libEdit,cat=ed?ed.category:fe('cat').value,isS=cat==='surah'||cat==='full_quran',t=fe('title').value.trim();
-  let details='',sno=0;
-  if(isS){
+  const f=e.target,fe=n=>f.elements[n],b=f.querySelector('button[type="submit"]'),ed=S.libEdit,cat=ed?ed.category:fe('cat').value,fq=cat==='full_quran',num=cat==='surah'||fq,t=fe('title').value.trim();
+  let sno=0,o={};
+  if(num){
     sno=parseInt(fe('sno').value,10);
     if(!(sno>=1&&sno<=114))return alert(L('সূরার নম্বর ১ থেকে ১১৪ এর মধ্যে দিন।','Enter a surah number between 1 and 114.'));
+  }
+  if(!t)return alert(L('নাম / শিরোনাম লিখুন।','Enter a name.'));
+  if(fq){
     const list=[...f.querySelectorAll('#ayahList .ayah-edit')].map(el=>({arabic:el.querySelector('.ae-ar').value.trim(),pronunciation:el.querySelector('.ae-pr').value.trim(),meaning:el.querySelector('.ae-mn').value.trim()})).filter(a=>a.arabic||a.pronunciation||a.meaning);
     if(!list.length)return alert(L('কমপক্ষে একটি আয়াত লিখুন।','Add at least one ayah.'));
     if(list.some(a=>!a.arabic))return alert(L('প্রতিটি আয়াতে আরবি লিখতে হবে।','Every ayah needs its Arabic text.'));
-    details=detailsText(list);
-  }else details=fe('details').value;
-  if(!t||!details.trim())return alert(L('নাম ও বিস্তারিত লিখুন।','Enter a name and the details.'));
+    o={body_bn:detailsText(list),arabic_text:null,bangla_pronunciation:null,bangla_meaning:null};
+  }else{
+    const ar=fe('ar').value.trim(),pr=fe('pr').value.trim(),mn=fe('mn').value.trim(),ex=fe('extra').value.trim();
+    if(!ar)return alert(L('আরবি লিখুন।','Enter the Arabic text.'));
+    o={arabic_text:ar,bangla_pronunciation:pr||null,bangla_meaning:mn||null,body_bn:ex||null};
+  }
   if(b)b.disabled=true;
   try{
-    const o={category:cat,title_bn:t,body_bn:details,arabic_text:null,bangla_pronunciation:null,bangla_meaning:null,source_name:'অ্যাডমিন',source_reference:cat==='surah'?(ed?.source_reference||('admin:'+Date.now())):(ed?.source_reference||null),status:'published',updated_by:S.session.user.id};
-    if(isS)o.sort_order=sno;
+    o={...o,category:cat,title_bn:t,source_name:'অ্যাডমিন',source_reference:cat==='surah'?(ed?.source_reference||('admin:'+Date.now())):(ed?.source_reference||null),status:'published',updated_by:S.session.user.id};
+    if(num)o.sort_order=sno;
     const r=ed?await sb.from('islamic_library_items').update(o).eq('id',ed.id):await sb.from('islamic_library_items').insert({...o,sort_order:o.sort_order??Math.floor(Date.now()/1000),created_by:S.session.user.id});
     if(r.error)throw r.error;
     S.libEdit=null;S.libAddOpen=false;S.libraryFilter=cat;S.libraryPage=0;S.libraryQ='';await loadIslamic();render();scrollTo(0,0);
   }catch(err){if(b)b.disabled=false;alert(err.message)}
 }
-/* অ্যাডমিনের দেওয়া ১১টি সূরার উচ্চারণ ও অর্থ আয়াত অনুযায়ী ভাগ করা (শব্দ অপরিবর্তিত) */
-function provSplit(){return {"103": {"pr": ["অল আসর।","ইন্নাল ইনসা-না লাফী খু সর।","ইল্লাল্লাযীনা আ-মানূ অআ’মিলুস স্বা-লিহা-তি অতাওয়াস্বাউবিলহাক্বি অতাওয়াস্বাউবিসস্বাবর।"],"mn": ["মহাকালের শপথ!","মানুষ অবশ্যই ক্ষতিগ্রস্ত।","তবে তারা নয়, যারা ঈমান এনে সৎকর্ম করেছে এবং একে অপরকে সত্য ও ধৈর্যের উপদেশ দিয়েছে।"]},"105": {"pr": ["আলাম তারা কাইফা ফাআলা রব্বুকা বিআস্বহা-বিল ফীল।","আলাম য়্যাজ্‌আল কাইদাহুম ফী তায্বলীল।","অআরসালা আলাইহিম ত্বাইরান আবা-বিল।","তারমীহিম বিহিজারাতিম মিন সিজ্জীল।","ফাজাআলাহুম কাআস্বফিম মা’কূল।"],"mn": ["তুমি কি দেখ নি, তোমার প্রতিপালক হস্তীবাহিনীর সঙ্গে কি করেছিলেন?","তিনি কি ওদের কৌশলকে ব্যর্থ করে দেন নি?","তিনি তাদের উপর ঝাঁকে ঝাঁকে পাখি প্রেরণ করেন।","যারা ওদের উপর নিক্ষেপ করে কঙ্কর।","অতঃপর তিনি ওদেরকে ভক্ষিত তৃণসদৃশ করে দেন।"]},"106": {"pr": ["লিঈলা-ফি ক্বুরাইশ্‌","ঈলা-ফিহিম রিহ্‌লাতাশ শিতা-ই অস্‌স্বাইফ্‌","ফাল য়্যা’বুদু রব্বাহা-যাল বাইত্","আল্লাযী আত্বআমাহুম মিন জু’ । অআ-মানাহুম মিন খাঊফ।"],"mn": ["যেহেতু কুরাইশের জন্য","শীত ও গ্রীষ্মের সফরকে তাদের স্বভাব সুলভ করা হয়েছে,","সেহেতু ওরা উপাসনা করুক এই গৃহের রক্ষকের।","যিনি ক্ষুধায় ওদেরকে আহার দিয়েছেন এবং ভীতি হতে নিরাপদ করেছেন।"]},"108": {"pr": ["ইন্না- আ’ত্বাইনা-কাল কাউষার।","ফাস্বাল্লি লিরব্বিকা অন্‌হার।","ইন্না- শা-নিআকা হুওয়াল আবতার।"],"mn": ["নিঃসন্দেহে আমি তোমাকে কাউসার (হাওয) দান করেছি।","সুতরাং তুমি তোমার প্রতিপালকের উদ্দেশ্যে নামায পড় এবং কুরবানী কর।","নিশ্চয় তোমার শত্রুই হল নির্বংশ।"]},"109": {"pr": ["ক্বুল ইয়া আই য়ুহাল কা-ফিরুন।","লা- আ’বুদু মা- তা’বুদূন।","অলা- আন্তুম আ’-বিদূনা মা- আ’বুদ।","অলা- আনা আ’-বিদুম মা আ’বাত্তুম।","অলা- আন্তুম আ’-বিদূনা মা- আ’বুদ।","লাকুম দ্বীনুকুম অলিয়া দ্বীন।"],"mn": ["বল, হে কাফের দল!","আমি তার উপাসনা করি না, যার উপাসনা তোমরা কর।","তোমরাও তাঁর উপাসক নও, যাঁর উপাসনা আমি করি।","আমি তার উপাসক হ্‌ব না, যার উপাসনা তোমরা কর।","আর তোমরাও তাঁর উপাসক নও, যাঁর উপাসনা আমি করি।","তোমাদের ধর্ম তোমাদের এবং আমার ধর্ম আমার (কাছে প্রিয়)।"]},"110": {"pr": ["ইযা জা-আ নাস্বরুল্লা-হি অল ফাতহ।","অরাআইতান্‌ না-সা ইয়্যাদখুলুনা ফী দ্বীনিল্লা-হি আফওয়াজা।","ফাসাব্বিহ্‌ বিহামদি রাব্বিকা অস্তাগফিরহু; ইন্নাহু কা-না তাউওয়া-বা।"],"mn": ["যখন আসবে আল্লাহর সাহায্য ও বিজয়।","তুমি দেখবে মানুষকে দলে দলে আল্লাহর দ্বীনে প্রবেশ করতে।","তখন তুমি তোমার প্রতিপালকের সপ্রশংস পবিত্রতা ঘোষণা কর এবং তাঁর নিকট ক্ষমা প্রার্থনা কর। নিশ্চয় তিনি ক্ষমাশীল।"]},"111": {"pr": ["তাব্বাৎ য়্যাদা আবী লাহাবিঁউঅতাব্ব","মা আগনা আনহু মা-লুহু অমা কাসাব।","সায়্যাস্বলা না-রান যা-তা লাহাব।","অমরাআতুহুহাম্মা-লাতালহাত্বাব।","ফী জীদিহাহাবলুম মিম মাসাদ।"],"mn": ["ধ্বংস হোক আবূ লাহাবের দুইহাত এবং ধ্বংস হোক সে নিজেও।","তার ধন-সম্পদ ও উপর্জিত বস্তু তার কোন উপকারে আসবে না।","সে প্রবেশ করবে লেলিহান শিখাবিশিষ্ট অগ্নিকুন্ডে।","আর তার স্ত্রীও -যে কাঠের বোঝা বহনকারিণী।","ওর গলদেশে খেজুর চোকার রশি হবে।"]},"112": {"pr": ["ক্বুল হুওয়াল্লা-হু আহাদ।","আল্লা-হুস সামাদ।","লাম য়্যালিদ, অলাম ইউলাদ।","অলাম য়্যাকুল্‌ লাহু কুফুওয়ান আহাদ।"],"mn": ["বল, তিনি আল্লাহ একক।","আল্লাহ ভরসাস্থল।","তিনি জনক নন এবং জাতকও নন।","আর তাঁর সমকক্ষ কেউই নেই।"]},"113": {"pr": ["ক্বুল আঊযু বিরব্বিল ফালাক্ব।","মিন শার্রি মা খালাক্ব।","অমিন শার্রি গা-সিক্বিন ইযা অক্বাব।","অমিন শার্রিন্‌ নাফ্‌ফা-ষা-তি ফিল উক্বাদ।","অমিন শার্রিহা-সিদিন ইযাহাসাদ।"],"mn": ["তুমি বল, আমি আশ্রয় প্রার্থনা করছি ঊষার প্রভুর নিকট।","তিনি যা সৃষ্টি করেছেন তার অনিষ্ট হতে।","এবং রাতের অনিষ্ট হতে যখন তা গভীর অন্ধকারে আচ্ছন্ন হয়।","এবং গ্রন্থিতে ফুত্কারিণী (যাদুকরী)দের অনিষ্ট হতে।","এবং হিংসুকের অনিষ্ট হতে যখন সে হিংসা করে।"]},"114": {"pr": ["ক্বুল আঊযু বিরব্বিন্‌ না-স।","মালিকিন্‌ না-স।","ইলা-হিন্‌ না-স।","মিন্‌ শার্রিল অসওয়া-সিল খান্না-স।","আল্লাযী ইউওয়াসবিসু ফী সুদূরিন্‌ না-স।","মিনাল জিন্নাতি অন্‌ না-স।"],"mn": ["তুমি বল, আমি আশ্রয় প্রার্থনা করছি, মানুষের প্রতিপালক,","মানুষের অধীশ্বর,","মানুষের উপাস্যের কাছে-","তার কুমন্ত্রণার অনিষ্ট হতে, যে সুযোগমত আসে ও (কুমন্ত্রণা দিয়ে) সরে পড়ে।","যে কুমন্ত্রণা দেয় মানুষের হৃদয়ে,","জিন ও মানুষের মধ্য হতে।"]}}}
-function provDetails(x){
-  const ar=splitArabicAyahs(x.ar),s=provSplit()[x.no],pr=s?s.pr:splitAyahLines(x.pr),mn=s?s.mn:splitAyahLines(x.mn);
-  return detailsText(ar.map((a,i)=>({arabic:a,pronunciation:pr[i]||'',meaning:mn[i]||''})));
-}
 async function addProvidedSurahs(){
   if(S.profile?.role!=='admin')return alert(L('শুধু Admin এই কাজ করতে পারবেন।','Admin only.'));
-  if(!confirm(L('আপনার দেওয়া ১১টি সূরা কুরআনের ক্রমে যোগ করব? আগে যোগ করা থাকলে আয়াত-ভিত্তিক সাজানো ঠিক করা হবে; আপনার এডিট করা সূরা বদলাবে না।','Add the 11 supplied surahs in Quran order? Existing ones get ayah-by-ayah layout; surahs you edited stay unchanged.')))return;
+  if(!confirm(L('আপনার দেওয়া ১১টি সূরা কুরআনের ক্রমে যোগ করব? আগে যোগ করা সূরা আবার যোগ হবে না।','Add the 11 supplied surahs in Quran order? Surahs already added are skipped.')))return;
   const st=$('imp_st');if(st)st.textContent=L('সূরা যোগ হচ্ছে...','Adding surahs...');
-  const refs=PROVIDED_SURAHS.map(x=>'user-provided:surah:'+x.no),ex=await sb.from('islamic_library_items').select('id,source_reference,body_bn').in('source_reference',refs);
+  const refs=PROVIDED_SURAHS.map(x=>'user-provided:surah:'+x.no),ex=await sb.from('islamic_library_items').select('source_reference').in('source_reference',refs);
   if(ex.error){alert(ex.error.message);if(st)st.textContent='';return}
-  const have=new Map((ex.data||[]).map(x=>[x.source_reference,x]));let added=0,fixed=0;
+  const have=new Set((ex.data||[]).map(x=>x.source_reference)),nl=s=>String(s||'').replace(/\\n/g,'\n').trim(),uid=S.session.user.id;let added=0;
   for(const x of PROVIDED_SURAHS){
-    const ref='user-provided:surah:'+x.no,old=have.get(ref),body=provDetails(x),uid=S.session.user.id;
-    if(!old){
-      const r=await sb.from('islamic_library_items').insert({category:'surah',title_bn:x.bn,title_en:x.en,body_bn:body,arabic_text:null,bangla_pronunciation:null,bangla_meaning:null,source_name:'অ্যাডমিন',source_reference:ref,sort_order:x.no,status:'published',created_by:uid,updated_by:uid});
-      if(r.error){alert(r.error.message);if(st)st.textContent='';return}added++;
-    }else if(!old.body_bn){
-      const r=await sb.from('islamic_library_items').update({title_bn:x.bn,body_bn:body,arabic_text:null,bangla_pronunciation:null,bangla_meaning:null,sort_order:x.no,updated_by:uid}).eq('id',old.id);
-      if(r.error){alert(r.error.message);if(st)st.textContent='';return}fixed++;
-    }
+    const ref='user-provided:surah:'+x.no;if(have.has(ref))continue;
+    const r=await sb.from('islamic_library_items').insert({category:'surah',title_bn:x.bn,title_en:x.en,arabic_text:nl(x.ar),bangla_pronunciation:nl(x.pr),bangla_meaning:nl(x.mn),body_bn:null,source_name:'অ্যাডমিন',source_reference:ref,sort_order:x.no,status:'published',created_by:uid,updated_by:uid});
+    if(r.error){alert(r.error.message);if(st)st.textContent='';return}added++;
   }
   S.libraryFilter='surah';S.libraryStatus='all';S.libraryPage=0;S.libraryQ='';await loadIslamic();render();
-  alert(L('নতুন যোগ হয়েছে: ','Added: ')+toBn(added)+L('টি। ঠিক করা হয়েছে: ','; fixed: ')+toBn(fixed)+L('টি।','.'));
+  alert(L('নতুন যোগ হয়েছে: ','Added: ')+toBn(added)+L('টি। আগে থেকে ছিল: ','; already existed: ')+toBn(have.size)+L('টি।','.'));
 }
 </script>
 </body>
