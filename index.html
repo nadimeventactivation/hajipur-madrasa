@@ -1355,7 +1355,30 @@ async function toggleAbout(id){const x=S.about.find(y=>y.id===id),r=await sb.fro
 async function delAbout(id){const x=S.about.find(y=>y.id===id);if(!confirm(x.title+' — '+L('মুছে ফেলবেন?','Delete?')))return;const r=await sb.from('about_sections').delete().eq('id',id);if(r.error)return alert(r.error.message);await loadAbout();saveSnap();render()}
 function vSite(){
   if(S.profile?.role!=='admin')return vHome();const m=M();
-  return vAbout()+`<form class="card" onsubmit="saveSite(event)"><h2>${L('মাদ্রাসার মূল তথ্য ও লোগো','Basic info & logo')}</h2>${SF.map(([k,lb,ty])=>{const v=k==='mission'?(m.mission||[]).join('\n'):(m[k]??'');return `<label>${lb}</label>`+(ty==='area'?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" type="${ty}" value="${esc(v)}">`)}).join('')}${S.isSuper?`<div style="margin:12px 0;padding:12px;border:1px solid var(--gold);border-radius:12px"><h3 style="margin:0 0 8px">🛡️ ${L('Super Admin — মাদ্রাসার মূল লোগো','Super Admin — Madrasa Identity Logo')}</h3><p style="margin:0 0 8px;color:var(--mut)">${L('এই লোগো সব থিমে একই থাকবে। শুধু Super Admin চাইলে পরিবর্তন করতে পারবেন।','This logo stays the same across every theme. Only Super Admin can change it.')}</p><img src="${esc(m.logo_url||'/logo.png')}" alt="Current madrasa logo" style="width:76px;height:76px;object-fit:contain;background:#fff;border:2px solid var(--gold);border-radius:50%;padding:4px"><label>${L('নতুন লোগো নির্বাচন করুন','Choose a new logo')}</label><input name="logo" type="file" accept="image/*"></div>`:''}<label>${L('হোম ব্যানার (স্লাইড না থাকলে এটি দেখাবে, ১৬:৯ মাপের ছবি ভালো)','Home banner')}</label><input name="banner" type="file" accept="image/*"><button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
+  return vAbout()+`<form class="card" onsubmit="saveSite(event)"><h2>${L('মাদ্রাসার মূল তথ্য ও লোগো','Basic info & logo')}</h2>${SF.map(([k,lb,ty])=>{const v=k==='mission'?(m.mission||[]).join('\n'):(m[k]??'');return `<label>${lb}</label>`+(ty==='area'?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" type="${ty}" value="${esc(v)}">`)}).join('')}${S.isSuper?`<div style="margin:12px 0;padding:12px;border:1px solid var(--gold);border-radius:12px"><h3 style="margin:0 0 8px">🛡️ ${L('Super Admin — মাদ্রাসার মূল লোগো','Super Admin — Madrasa Identity Logo')}</h3><p style="margin:0 0 8px;color:var(--mut)">${L('এই লোগো সব থিমে একই থাকবে। শুধু Super Admin চাইলে পরিবর্তন করতে পারবেন।','This logo stays the same across every theme. Only Super Admin can change it.')}</p><img id="currentMadrasaLogo" src="${esc(m.logo_url||'/logo.png')}" alt="Current madrasa logo" style="width:76px;height:76px;object-fit:contain;background:#fff;border:2px solid var(--gold);border-radius:50%;padding:4px"><label>${L('নতুন লোগো নির্বাচন করুন','Choose a new logo')}</label><input id="madrasaLogoFile" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button type="button" class="btn" style="margin-top:8px" onclick="saveMadrasaLogo()">${L('শুধু লোগো পরিবর্তন করুন','Upload & Save Logo')}</button><small style="display:block;color:var(--mut);margin-top:6px">${L('লোগো আলাদাভাবে সেভ হবে; নিচের সাধারণ Save বাটনের প্রয়োজন নেই।','Logo is saved separately; no need to use the general Save button.')}</small></div>`:''}<label>${L('হোম ব্যানার (স্লাইড না থাকলে এটি দেখাবে, ১৬:৯ মাপের ছবি ভালো)','Home banner')}</label><input name="banner" type="file" accept="image/*"><button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
+}
+async function saveMadrasaLogo(){
+  if(!S.isSuper||S.profile?.role!=='admin')return alert(L('শুধু Super Admin এই কাজ করতে পারবেন','Only Super Admin can change the logo'));
+  const input=document.getElementById('madrasaLogoFile'),file=input?.files?.[0];
+  if(!file)return alert(L('আগে Gallery থেকে একটি লোগো নির্বাচন করুন','Please choose a logo image first'));
+  if(!file.type.startsWith('image/'))return alert(L('শুধু ছবির ফাইল নির্বাচন করুন','Please select an image file'));
+  const btn=input.parentElement.querySelector('button[onclick="saveMadrasaLogo()"]');
+  if(btn){btn.disabled=true;btn.textContent=L('আপলোড হচ্ছে...','Uploading...')}
+  try{
+    const logoUrl=await upImg(file,'media/branding');
+    const current={...M(),logo_url:logoUrl};
+    const {data,error}=await sb.from('app_settings').update({value:current,updated_by:S.session.user.id}).eq('key','madrasa').select('key,value');
+    if(error)throw error;
+    if(!data||!data.length)throw new Error(L('মাদ্রাসার সেটিংস রেকর্ড পাওয়া যায়নি। app_settings-এ key=madrasa আছে কি না দেখুন।','Madrasa settings row was not found. Check app_settings for key=madrasa.'));
+    S.settings=data[0].value||current;
+    saveSnap();
+    alert(L('লোগো সফলভাবে পরিবর্তন হয়েছে। নতুন লোগো দেখতে অ্যাপ রিফ্রেশ করুন।','Logo updated successfully. Refresh the app to see it everywhere.'));
+    render();
+  }catch(err){
+    const msg=err?.message||String(err);
+    if(/bucket|storage|policy|permission|row-level|not found/i.test(msg))alert(L('লোগো Storage-এ আপলোড হয়নি। Supabase-এর public-media bucket এবং Storage upload policy পরীক্ষা করুন। বিস্তারিত: ','Logo upload failed. Check the Supabase public-media bucket and Storage upload policy. Details: ')+msg);
+    else alert(L('লোগো পরিবর্তন করা যায়নি: ','Could not change logo: ')+msg);
+  }finally{if(btn){btn.disabled=false;btn.textContent=L('শুধু লোগো পরিবর্তন করুন','Upload & Save Logo')}}
 }
 async function saveSite(e){
   e.preventDefault();const f=e.target,b=f.querySelector('button'),o={};b.disabled=true;
