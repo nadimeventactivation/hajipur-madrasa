@@ -539,6 +539,9 @@ input,select,textarea,.facts .lite,.prayer-item,.time-card{
 @media(min-width:760px){.nsl-b{grid-template-columns:1fr;align-items:stretch}.nsl-im{aspect-ratio:16/9}.nsl-tx h3{font-size:21px}.nsl-tx p{font-size:16px;max-height:14em}}
 
 /* ===== App themes (html.th = a non-default theme is active) ===== */
+/* Default theme tile palette so contrast overrides never use undefined vars */
+html:not([data-theme]),html[data-theme="default"]{--t-tile1:#f5fff1;--t-tile2:#e8f6ee;--t-tx:#103d2a;--t-bd:#c9dfcf;--t-acc:#e6c85e;--t-bg1:#0a6848;--t-bg2:#032f22;}
+
 html[data-theme="eid"]{--em:#0b8a5c;--em2:#12a56f;--emd:#06573b;--gold:#f2cf5b;--t-bg1:#0d8f5e;--t-bg2:#054e37;--t-panel:rgba(6,92,63,.86);--t-bd:#f6d86f;--t-acc:#ffe58a;--t-tile1:#fffdf4;--t-tile2:#fff0c4;--t-tx:#0a4a33;--t-ic:#0b8a5c;--t-tint:#17b87a;--t-tint-op:.5;--t-foot:saturate(1.3) brightness(1.12);--t-sw:2.2;--t-rad:20px;--t-glow:drop-shadow(0 2px 2px rgba(214,160,30,.55));--t-rib1:#ffe58a;--t-rib2:#f0b93a;--t-ribtx:#4a3500}
 html[data-theme="ramadan"]{--em:#6a4bd6;--em2:#8466e8;--emd:#2a1b6b;--gold:#f0c75a;--t-bg1:#3b2a99;--t-bg2:#120a38;--t-panel:rgba(38,24,104,.88);--t-bd:#f0c75a;--t-acc:#ffd86b;--t-tile1:#faf6ff;--t-tile2:#e3d9ff;--t-tx:#241766;--t-ic:#5a3fc4;--t-tint:#6b4ae0;--t-tint-op:.82;--t-foot:grayscale(1) sepia(1) hue-rotate(215deg) saturate(2.2);--t-sw:1.6;--t-rad:26px 26px 14px 14px;--t-glow:drop-shadow(0 0 5px rgba(255,216,107,.65));--t-rib1:#ffd86b;--t-rib2:#e9a93a;--t-ribtx:#2b1d00}
 html[data-theme="hijri"]{--em:#0b86ad;--em2:#16a2cc;--emd:#073f57;--gold:#e8c76a;--t-bg1:#0d7396;--t-bg2:#04293d;--t-panel:rgba(7,72,100,.88);--t-bd:#e8c76a;--t-acc:#f6dc8f;--t-tile1:#f3fcff;--t-tile2:#d3eef8;--t-tx:#08394f;--t-ic:#0a7fa6;--t-tint:#12a0c8;--t-tint-op:.78;--t-foot:grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.4);--t-sw:1.9;--t-rad:18px;--t-glow:drop-shadow(0 2px 2px rgba(7,63,87,.35));--t-rib1:#f6dc8f;--t-rib2:#d9a93f;--t-ribtx:#3a2a00}
@@ -3117,150 +3120,310 @@ async function addProvidedSurahs(){
   alert(L('নতুন যোগ হয়েছে: ','Added: ')+toBn(added)+L('টি। আগে থেকে ছিল: ','; already existed: ')+toBn(have.size)+L('টি।','.'));
 }
 </script>
-<style id="theme-aware-text-contrast-final">
+<style id="theme-contrast-final-v4">
+/* ============================================================
+   ONE clean contrast system for ALL themes (including default).
+   Light faces  -> dark ink  (#0a2f22)
+   Dark faces   -> light ink (var(--ui-text))
+   No conflicting rules for the same selector.
+   ============================================================ */
 
-/* =========================================================
-   THEME-AWARE TEXT CONTRAST — final override
-   Light surfaces use each theme's own tile/text palette.
-   Dark surfaces and form controls use their matching UI palette.
-   ========================================================= */
-html.th .card,
-html.th .stat,
-html.th .ayah-card,
-html.th .dstrip,
-html.th .thcard,
-html[data-theme] .card,
-html[data-theme] .stat,
-html[data-theme] .ayah-card,
-html[data-theme] .dstrip,
-html[data-theme] .thcard {
-  background-color:var(--t-tile1)!important;
-  background-image:linear-gradient(145deg,var(--t-tile1),var(--t-tile2))!important;
-  color:var(--t-tx)!important;
-  border-color:var(--t-bd)!important;
+/* Legacy tokens follow UI when themed */
+html.th, html[data-theme] {
+  --tx: var(--ui-text, #f8fff9);
+  --mut: var(--ui-muted, #d3e6dc);
+  --emd: var(--ui-text, #f8fff9);
 }
 
-/* All text inside light cards inherits the active theme's readable dark ink. */
-html.th .card :is(h1,h2,h3,h4,h5,p,small,label,span,b,strong,em,li,dt,dd,legend),
-html.th .stat :is(h1,h2,h3,p,small,label,span,b,strong),
-html.th .ayah-card :is(h1,h2,h3,p,small,label,span,b,strong,li),
-html.th .dstrip :is(small,span,b,strong),
-html[data-theme] .card :is(h1,h2,h3,h4,h5,p,small,label,span,b,strong,em,li,dt,dd,legend),
-html[data-theme] .stat :is(h1,h2,h3,p,small,label,span,b,strong),
-html[data-theme] .ayah-card :is(h1,h2,h3,p,small,label,span,b,strong,li),
-html[data-theme] .dstrip :is(small,span,b,strong) {
-  color:var(--t-tx)!important;
-  opacity:1!important;
-  text-shadow:none!important;
+/* ========== LIGHT FACES (cards, tiles, lite, times bar, ad-sum, thcard, ayah) ========== */
+html.th #app :is(
+  .card, .stat, .nb, .ayah-card, .ayah-edit, .dstrip, .thcard,
+  .ad-sum, .ad-sum > div, .lite, .facts .lite,
+  .tiles button, .gridm button, .kgrid button, .times
+),
+html[data-theme] #app :is(
+  .card, .stat, .nb, .ayah-card, .ayah-edit, .dstrip, .thcard,
+  .ad-sum, .ad-sum > div, .lite, .facts .lite,
+  .tiles button, .gridm button, .kgrid button, .times
+) {
+  background-color: var(--t-tile1, #ffffff) !important;
+  background-image: linear-gradient(145deg, var(--t-tile1, #ffffff), var(--t-tile2, #eef4f0)) !important;
+  color: #0a2f22 !important;
+  -webkit-text-fill-color: #0a2f22 !important;
+  border-color: var(--t-bd, #c9dfcf) !important;
+  opacity: 1 !important;
 }
 
-/* Secondary descriptions stay softer, but retain strong contrast on light surfaces. */
-html.th .card :is(p,small,.muted,.help,.hint,.subtext),
-html.th .stat small,
-html.th .ayah-card :is(.ayah-pr,.ayah-mn),
-html[data-theme] .card :is(p,small,.muted,.help,.hint,.subtext),
-html[data-theme] .stat small,
-html[data-theme] .ayah-card :is(.ayah-pr,.ayah-mn) {
-  color:var(--t-tx)!important;
-  opacity:.82!important;
+/* Every descendant text on light faces */
+html.th #app :is(
+  .card, .stat, .nb, .ayah-card, .ayah-edit, .dstrip, .thcard,
+  .ad-sum, .ad-sum > div, .lite, .facts .lite,
+  .tiles button, .gridm button, .kgrid button, .times
+) *,
+html[data-theme] #app :is(
+  .card, .stat, .nb, .ayah-card, .ayah-edit, .dstrip, .thcard,
+  .ad-sum, .ad-sum > div, .lite, .facts .lite,
+  .tiles button, .gridm button, .kgrid button, .times
+) * {
+  color: #0a2f22 !important;
+  -webkit-text-fill-color: #0a2f22 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
 }
 
-/* Quran Arabic and translation: dark ink on the theme's light reading card. */
-html.th .ayah-card .ayah-ar,
-html.th .ayah-card [dir="rtl"],
-html[data-theme] .ayah-card .ayah-ar,
-html[data-theme] .ayah-card [dir="rtl"] {
-  color:var(--t-tx)!important;
-  opacity:1!important;
-  text-shadow:none!important;
-}
-html.th .ayah-card .ayah-no,
-html[data-theme] .ayah-card .ayah-no {
-  background:var(--t-tile2)!important;
-  color:var(--t-tx)!important;
-  border-color:var(--t-bd)!important;
+/* Icons on light tiles use theme emerald/gold, still visible */
+html.th #app :is(.tiles button, .gridm button, .kgrid button) :is(svg, span),
+html[data-theme] #app :is(.tiles button, .gridm button, .kgrid button) :is(svg, span) {
+  color: var(--em, #08734f) !important;
+  -webkit-text-fill-color: var(--em, #08734f) !important;
+  fill: var(--em, #08734f) !important;
+  stroke: var(--em, #08734f) !important;
+  filter: none !important; /* disable glow that washes icons on light tiles */
+  opacity: 1 !important;
 }
 
-/* Keep dark form fields dark, with light entered text and visible placeholders. */
-html.th .card input,
-html.th .card textarea,
-html.th .card select,
-html[data-theme] .card input,
-html[data-theme] .card textarea,
-html[data-theme] .card select {
-  background:var(--ui-input)!important;
-  background-image:none!important;
-  color:var(--ui-input-text)!important;
-  border:1.5px solid var(--t-bd)!important;
-  opacity:1!important;
-  -webkit-text-fill-color:var(--ui-input-text)!important;
-}
-html.th .card input::placeholder,
-html.th .card textarea::placeholder,
-html[data-theme] .card input::placeholder,
-html[data-theme] .card textarea::placeholder {
-  color:var(--ui-muted)!important;
-  opacity:.9!important;
-  -webkit-text-fill-color:var(--ui-muted)!important;
-}
-html.th .card input[type="file"],
-html[data-theme] .card input[type="file"] {
-  color:var(--ui-input-text)!important;
-  -webkit-text-fill-color:var(--ui-input-text)!important;
+/* Active prayer slot keeps gold contrast */
+html.th #app .times .on,
+html.th #app .times .on *,
+html[data-theme] #app .times .on,
+html[data-theme] #app .times .on * {
+  color: #1a1400 !important;
+  -webkit-text-fill-color: #1a1400 !important;
 }
 
-/* Theme picker is a light tile: theme name, description and active badge must contrast. */
-html.th .thcard,
-html[data-theme] .thcard {
-  color:var(--t-tx)!important;
+/* Labels & secondary on light cards stay dark */
+html.th #app .card label,
+html[data-theme] #app .card label {
+  color: #0a2f22 !important;
+  -webkit-text-fill-color: #0a2f22 !important;
 }
-html.th .thcard b,
-html.th .thcard small,
-html.th .thcard em,
-html[data-theme] .thcard b,
-html[data-theme] .thcard small,
-html[data-theme] .thcard em {
-  color:var(--t-tx)!important;
-  opacity:1!important;
-}
-html.th .thcard em,
-html[data-theme] .thcard em {
-  background:var(--t-tile2)!important;
-  border:1px solid var(--t-bd)!important;
+html.th #app .card :is(small, .muted, .sub, p),
+html[data-theme] #app .card :is(small, .muted, .sub, p) {
+  color: #1a3d30 !important;
+  -webkit-text-fill-color: #1a3d30 !important;
+  opacity: 0.95 !important;
 }
 
-/* Account balance summaries are light surfaces too; never use pale text on white. */
-html.th .dstrip,
-html[data-theme] .dstrip {
-  color:var(--t-tx)!important;
-}
-html.th .dstrip small,
-html.th .dstrip b,
-html[data-theme] .dstrip small,
-html[data-theme] .dstrip b {
-  color:var(--t-tx)!important;
-  opacity:1!important;
+/* Amounts */
+html.th #app :is(.stat b, .ad-sum b, .dstrip b),
+html[data-theme] #app :is(.stat b, .ad-sum b, .dstrip b) {
+  color: var(--em, #08734f) !important;
+  -webkit-text-fill-color: var(--em, #08734f) !important;
 }
 
-/* Dark navigation and dark dashboard tiles retain light theme-aware text. */
-html.th .drawer>div,
-html[data-theme] .drawer>div {
-  background:var(--ui-panel-strong)!important;
-  color:var(--ui-text)!important;
+/* Quran */
+html.th #app :is(.ayah-ar, .blk-ar, [dir="rtl"]),
+html[data-theme] #app :is(.ayah-ar, .blk-ar, [dir="rtl"]) {
+  color: #0a2f22 !important;
+  -webkit-text-fill-color: #0a2f22 !important;
 }
-html.th .drawer :is(h1,h2,h3,p,small,label,span,b,strong,button),
-html[data-theme] .drawer :is(h1,h2,h3,p,small,label,span,b,strong,button) {
-  color:var(--ui-text)!important;
-  opacity:1!important;
-}
-html.th .ad-tile,
-html.th .ad-tile :is(h1,h2,h3,p,small,span,b,strong),
-html[data-theme] .ad-tile,
-html[data-theme] .ad-tile :is(h1,h2,h3,p,small,span,b,strong) {
-  color:var(--ui-text)!important;
-  opacity:1!important;
+html.th #app :is(.ayah-no, .blk-h, .s-no, .isl-sum, .s-nm, .s-ct),
+html[data-theme] #app :is(.ayah-no, .blk-h, .s-no, .isl-sum, .s-nm, .s-ct) {
+  color: #0a2f22 !important;
+  -webkit-text-fill-color: #0a2f22 !important;
 }
 
+/* Form fields: dark box, white typed text (exception) */
+html.th #app :is(input, textarea, select),
+html[data-theme] #app :is(input, textarea, select) {
+  background: var(--ui-input, rgba(1,42,30,.95)) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1.5px solid var(--t-bd, var(--ui-border, #c9dfcf)) !important;
+  opacity: 1 !important;
+  caret-color: var(--ui-accent, #e6c85e) !important;
+}
+html.th #app :is(input, textarea)::placeholder,
+html[data-theme] #app :is(input, textarea)::placeholder {
+  color: #cfe0d6 !important;
+  -webkit-text-fill-color: #cfe0d6 !important;
+  opacity: 0.95 !important;
+}
+html.th #app select option,
+html[data-theme] #app select option {
+  background: var(--ui-page, #032f22) !important;
+  color: #f8fff9 !important;
+}
+
+/* Primary buttons: white text */
+html.th #app .btn:not(.ghost):not(.gold),
+html[data-theme] #app .btn:not(.ghost):not(.gold) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html.th #app .btn.ghost,
+html[data-theme] #app .btn.ghost {
+  color: #0a2f22 !important;
+  -webkit-text-fill-color: #0a2f22 !important;
+  background: #ffffff !important;
+  border: 1.5px solid var(--em, #08734f) !important;
+}
+html.th #app .btn.gold,
+html[data-theme] #app .btn.gold {
+  color: #2b2100 !important;
+  -webkit-text-fill-color: #2b2100 !important;
+}
+
+/* ========== DARK FACES (pn, ad-tile, ad-hero, drawer, nav, top, strip, nsl) ========== */
+html.th #app :is(.pn, .ad-tile, .ad-hero, .strip, .nh, .top, nav, .drawer > div, .desktop-sidebar, .nsl, .qibla-panel, .msg.ok),
+html[data-theme] #app :is(.pn, .ad-tile, .ad-hero, .strip, .nh, .top, nav, .drawer > div, .desktop-sidebar, .nsl, .qibla-panel, .msg.ok) {
+  color: var(--ui-text, #f8fff9) !important;
+  -webkit-text-fill-color: var(--ui-text, #f8fff9) !important;
+}
+html.th #app :is(.pn, .ad-tile, .ad-hero, .strip, .nh, .drawer > div, .desktop-sidebar, .nsl, .qibla-panel) *:not(input):not(textarea):not(select),
+html[data-theme] #app :is(.pn, .ad-tile, .ad-hero, .strip, .nh, .drawer > div, .desktop-sidebar, .nsl, .qibla-panel) *:not(input):not(textarea):not(select) {
+  color: var(--ui-text, #f8fff9) !important;
+  -webkit-text-fill-color: var(--ui-text, #f8fff9) !important;
+  opacity: 1 !important;
+}
+/* lite boxes INSIDE dark pn panels stay light face + dark text */
+html.th #app .pn .lite,
+html.th #app .pn .lite *,
+html[data-theme] #app .pn .lite,
+html[data-theme] #app .pn .lite * {
+  color: #0a2f22 !important;
+  -webkit-text-fill-color: #0a2f22 !important;
+  opacity: 1 !important;
+}
+html.th #app .pn .lite,
+html[data-theme] #app .pn .lite {
+  background-color: var(--t-tile1, #ffffff) !important;
+  background-image: linear-gradient(145deg, var(--t-tile1, #ffffff), var(--t-tile2, #eef4f0)) !important;
+}
+
+/* ad-tile keeps dark panel look */
+html.th #app .ad-tile,
+html[data-theme] #app .ad-tile {
+  background-color: var(--ui-panel, rgba(0,65,45,.84)) !important;
+  background-image: linear-gradient(145deg, var(--ui-panel-strong, rgba(0,78,53,.88)), var(--ui-panel, rgba(0,65,45,.84))) !important;
+  border-color: var(--ui-border, rgba(222,190,92,.62)) !important;
+}
+
+/* Page titles on dark wallpaper */
+html.th #app .wrap > :is(h1, h2, .page-title),
+html[data-theme] #app .wrap > :is(h1, h2, .page-title) {
+  color: var(--ui-text, #f8fff9) !important;
+  -webkit-text-fill-color: var(--ui-text, #f8fff9) !important;
+}
+
+/* Mono specials */
+html[data-theme="mono"] #app .wrap > :is(h1, h2, .page-title) {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+html[data-theme="mono"] #app .drawer > div {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+html[data-theme="mono"] #app .drawer > div *,
+html[data-theme="mono"] #app .drawer button {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+
+/* Error stays red on light cards */
+html.th #app .card :is(.msg.err),
+html[data-theme] #app .card :is(.msg.err) {
+  color: var(--red, #c62828) !important;
+  -webkit-text-fill-color: var(--red, #c62828) !important;
+}
+
+/* Inline muted in cards */
+html.th #app .card [style*="color:var(--mut)"],
+html.th #app .card [style*="color: var(--mut)"],
+html[data-theme] #app .card [style*="color:var(--mut)"],
+html[data-theme] #app .card [style*="color: var(--mut)"] {
+  color: #1a3d30 !important;
+  -webkit-text-fill-color: #1a3d30 !important;
+}
+
+/* Links in light cards */
+html.th #app .card a:not(.btn),
+html[data-theme] #app .card a:not(.btn) {
+  color: var(--em, #08734f) !important;
+  -webkit-text-fill-color: var(--em, #08734f) !important;
+}
+
+
+/* ========== Theme-colored top chrome (was stuck on default green) ========== */
+html.th #app :is(.top, .app-main > .top, nav, .ad-hero, .pn, .nh, .strip, .menu-panel, .modal-header),
+html[data-theme] #app :is(.top, .app-main > .top, nav, .ad-hero, .pn, .nh, .strip, .menu-panel, .modal-header),
+html.th :is(.top, nav, .ad-hero, .pn),
+html[data-theme] :is(.top, nav, .ad-hero, .pn) {
+  background-color: var(--ui-panel-strong, var(--t-panel, #06432f)) !important;
+  background-image: linear-gradient(135deg, var(--ui-panel-strong, var(--t-bg1, #0a6848)), var(--ui-page, var(--t-bg2, #032f22))) !important;
+  border-color: var(--ui-border, var(--t-bd, #c9dfcf)) !important;
+  color: var(--ui-text, #f8fff9) !important;
+}
+
+/* Home header row / hd buttons follow theme */
+html.th #app .hd button,
+html[data-theme] #app .hd button,
+html.th .hd button,
+html[data-theme] .hd button {
+  background: var(--ui-button, var(--em, #08734f)) !important;
+  border-color: var(--ui-border, var(--t-bd, #c9dfcf)) !important;
+  color: var(--ui-accent, var(--gold, #e6c85e)) !important;
+}
+
+/* Drawer panel follows theme (not permanent green) */
+html.th #app .drawer > div,
+html[data-theme] #app .drawer > div {
+  background: var(--ui-panel-strong, rgba(0,78,53,.95)) !important;
+  background-image: linear-gradient(180deg, var(--ui-panel-strong), var(--ui-page)) !important;
+  color: var(--ui-text, #f8fff9) !important;
+}
+html.th #app .drawer h2,
+html[data-theme] #app .drawer h2,
+html.th #app .drawer button,
+html[data-theme] #app .drawer button {
+  color: var(--ui-text, #f8fff9) !important;
+  -webkit-text-fill-color: var(--ui-text, #f8fff9) !important;
+  border-bottom-color: var(--ui-border, rgba(222,190,92,.4)) !important;
+}
+
+/* "Logged in" chip — theme accent, not always emerald */
+html.th #app .drawer .msg.ok,
+html[data-theme] #app .drawer .msg.ok {
+  background: var(--ui-button, var(--em, #08734f)) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid var(--ui-border, transparent) !important;
+}
+
+/* Language box in drawer */
+html.th #app .drawer-language,
+html[data-theme] #app .drawer-language {
+  background: rgba(255,255,255,.06) !important;
+  border-color: var(--ui-border, rgba(222,190,92,.45)) !important;
+}
+html.th #app .drawer-language > div,
+html[data-theme] #app .drawer-language > div {
+  color: var(--ui-text, #f8fff9) !important;
+  -webkit-text-fill-color: var(--ui-text, #f8fff9) !important;
+}
+html.th #app .drawer-language button,
+html[data-theme] #app .drawer-language button {
+  background: rgba(255,255,255,.08) !important;
+  color: var(--ui-text, #f8fff9) !important;
+  -webkit-text-fill-color: var(--ui-text, #f8fff9) !important;
+  border-color: var(--ui-border, rgba(222,190,92,.45)) !important;
+}
+
+/* Kill hardcoded green texture overrides when a theme is active */
+html.th #app :is(.pn, .ad-hero, .top, footer, nav, .drawer, .menu-panel, .modal-header),
+html[data-theme] #app :is(.pn, .ad-hero, .top, footer, nav, .drawer, .menu-panel, .modal-header),
+html.th :is(.pn, .ad-hero, .top, nav),
+html[data-theme] :is(.pn, .ad-hero, .top, nav) {
+  background-image: linear-gradient(135deg, var(--ui-panel-strong, var(--t-bg1)), var(--ui-page, var(--t-bg2))) !important;
+}
+
+/* PWA / browser chrome color is set in JS; reinforce body top feel */
+html.th, html[data-theme] {
+  background-color: var(--ui-page, #032f22) !important;
+}
 </style>
+
 </body>
 </html>
