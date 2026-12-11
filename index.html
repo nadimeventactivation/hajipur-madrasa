@@ -233,6 +233,26 @@ html,body{background:radial-gradient(ellipse at 50% 0%,#0a6848 0%,#06452f 48%,#0
 .home-arch:before,.home-arch:after{content:none!important;display:none!important;}
 .home-arch .hd{position:absolute;inset:0;margin:0!important;padding:0!important;display:block!important;z-index:3;background:none!important;border:0!important;}
 .home-arch .hd:before{content:none!important;display:none!important;}
+/* Header name: bold, centered; decorative book-arch flourish centered directly beneath the name. */
+.home-arch .hd .hd-name{
+  text-align:center!important;
+  font-weight:900!important;
+  letter-spacing:.15px!important;
+  padding:0 8px 20px!important;
+  left:34.2%!important;width:59%!important;
+}
+.home-arch .hd .hd-name:after{
+  content:""!important;display:block!important;position:absolute!important;
+  left:10%!important;right:10%!important;bottom:0!important;height:17px!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 42'%3E%3Cpath d='M8 12 C105 12 125 30 210 24 C265 20 280 6 300 6 C320 6 335 20 390 24 C475 30 495 12 592 12' fill='none' stroke='%23f5d75f' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M260 23 Q300 18 300 39 Q300 18 340 23' fill='none' stroke='%23f5d75f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")!important;
+  filter:drop-shadow(0 1px 3px #002a1d)!important;
+}
+@media(max-width:390px){
+ .home-arch .hd .hd-name{font-weight:900!important;text-align:center!important;padding-bottom:15px!important;}
+ .home-arch .hd .hd-name:after{height:12px!important;left:8%!important;right:8%!important;}
+}
+
 /* Header identity is live HTML, not baked into the background artwork. */
 .home-arch .hd img{display:block!important;position:absolute!important;left:17.2%!important;top:57%!important;width:12.8%!important;height:auto!important;max-height:34%!important;object-fit:contain!important;background:#fff!important;border:3px solid #e6c85e!important;border-radius:50%!important;padding:2px!important;box-shadow:0 2px 10px #001f16aa!important;}
 .home-arch .hd .hd-name{display:block!important;position:absolute!important;left:34.2%!important;top:59%!important;width:59%!important;margin:0!important;padding:0 0 0 10px!important;border:0!important;background:none!important;color:#fff!important;font-weight:800!important;font-size:clamp(13px,2.8vw,38px)!important;line-height:1.15!important;text-shadow:0 2px 5px #002a1d!important;overflow-wrap:anywhere!important;}
