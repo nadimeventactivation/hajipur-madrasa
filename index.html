@@ -3458,5 +3458,78 @@ html[data-theme] #app :is(.card,.ayah-edit,.lite) :is(input,textarea)::placehold
 }
 
 </style>
+<style id="surgical-dashboard-login-fix">
+
+/* SURGICAL FIX for the two regressions shown in the latest screenshots.
+   1) Admin dashboard action tiles are dark theme panels, not white cards.
+   2) Authentication form is a white card; its labels/headings/links need dark ink.
+   No other surfaces are recolored here. */
+
+/* Admin dashboard tiles: dark panel + readable light text for every theme. */
+html.th #app .ad-grid .ad-tile,
+html[data-theme] #app .ad-grid .ad-tile {
+  background:var(--ui-panel-strong)!important;
+  background-image:linear-gradient(145deg,var(--ui-panel-strong),var(--ui-panel))!important;
+  color:var(--ui-text)!important;
+  border-color:var(--ui-border)!important;
+}
+html.th #app .ad-grid .ad-tile .ad-copy b,
+html.th #app .ad-grid .ad-tile .ad-copy small,
+html.th #app .ad-grid .ad-tile .ad-arrow,
+html[data-theme] #app .ad-grid .ad-tile .ad-copy b,
+html[data-theme] #app .ad-grid .ad-tile .ad-copy small,
+html[data-theme] #app .ad-grid .ad-tile .ad-arrow {
+  color:var(--ui-text)!important;
+  -webkit-text-fill-color:var(--ui-text)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html.th #app .ad-grid .ad-tile .ad-icon,
+html[data-theme] #app .ad-grid .ad-tile .ad-icon {
+  color:var(--ui-text)!important;
+}
+
+/* Login / registration: white form card uses the active theme's dark ink. */
+html.th #app .wrap.grow > form.card,
+html[data-theme] #app .wrap.grow > form.card {
+  background:var(--t-tile1,#fff)!important;
+  background-image:linear-gradient(145deg,var(--t-tile1,#fff),var(--t-tile2,#f5f7f5))!important;
+  color:var(--t-tx,#173b2d)!important;
+  border-color:var(--t-bd,#cbd9d0)!important;
+}
+html.th #app .wrap.grow > form.card :is(h2,label,p,small,.center,.link),
+html[data-theme] #app .wrap.grow > form.card :is(h2,label,p,small,.center,.link) {
+  color:var(--t-tx,#173b2d)!important;
+  -webkit-text-fill-color:var(--t-tx,#173b2d)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html.th #app .wrap.grow > form.card input,
+html[data-theme] #app .wrap.grow > form.card input {
+  background:var(--ui-input)!important;
+  color:var(--ui-input-text)!important;
+  -webkit-text-fill-color:var(--ui-input-text)!important;
+  border-color:var(--t-bd,#cbd9d0)!important;
+}
+html.th #app .wrap.grow > form.card input::placeholder,
+html[data-theme] #app .wrap.grow > form.card input::placeholder {
+  color:var(--ui-muted)!important;
+  -webkit-text-fill-color:var(--ui-muted)!important;
+  opacity:1!important;
+}
+html.th #app .wrap.grow > form.card .btn.ghost,
+html[data-theme] #app .wrap.grow > form.card .btn.ghost {
+  background:var(--ui-button)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border-color:var(--ui-border)!important;
+}
+html.th #app .wrap.grow > .center .link,
+html[data-theme] #app .wrap.grow > .center .link {
+  color:var(--ui-accent)!important;
+  -webkit-text-fill-color:var(--ui-accent)!important;
+}
+
+</style>
 </body>
 </html>
