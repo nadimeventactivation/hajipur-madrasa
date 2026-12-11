@@ -2210,9 +2210,14 @@ async function loadIslamic(){
   if(!S.libraryFilter){S.library=[];S.libraryCount=0;return}
   let q=sb.from('islamic_library_items').select('*',{count:'exact'}).eq('category',S.libraryFilter).order('sort_order').order('created_at');
   if(S.profile?.role!=='admin')q=q.eq('status','published');
+  // Prayer Surahs: show only the selected 15 Quran imports plus Admin-created entries.
+  if(S.libraryFilter==='surah'){
+    const allowed=NAMAZ_SURAHS.map(n=>'quran:'+n).join(',');
+    q=q.or('source_reference.is.null,source_reference.in.('+allowed+')');
+  }
   const kw=(S.libraryQ||'').replace(/[%,()*]/g,' ').trim();if(kw)q=q.or(`title_bn.ilike.%${kw}%,arabic_text.ilike.%${kw}%`);
   const pg=S.libraryPage||0,{data,error,count}=await q.range(pg*20,pg*20+19);
-  if(error){S.libraryError=error.message;S.library=[];return}
+  if(error){S.libraryError=error.message;S.library=[];S.libraryCount=0;return}
   S.libraryError='';S.library=data||[];S.libraryCount=count||0;
 }
 function homeIsl(k){if(k==='tasbih'){go('app','tasbih');return}S.islFrom='home';S.keepIsl=true;S.libraryFilter=k;S.libraryStatus='all';S.libraryPage=0;S.libraryQ='';S.libEdit=null;go('app','islamic')}
@@ -2224,8 +2229,8 @@ function libForm(e){
   const cur=e.category||e.cat||'dua',v=k=>esc(e[k]||'');
   return `<div class="card"><button type="button" class="btn sm ghost" onclick="S.libAddOpen=false;S.libEdit=null;render()">← ${L('ফিরে যান','Back')}</button><form onsubmit="saveLib(event)"><h2>＋ ${e.id?L('কনটেন্ট সম্পাদনা','Edit Content'):L('নতুন ইসলামিক কনটেন্ট যোগ করুন','Add New Islamic Content')}</h2>
   <label>${L('শিরোনাম / Title','Title')}</label><input name="title" required value="${v('title_bn')}" placeholder="${L('যেমন: সূরা আল-ফাতিহা','e.g. Surah Al-Faatiha')}">
-  <label>${L('ক্যাটাগরি / Category','Category')}</label><select name="cat" required ${e.id?'disabled':''}><option value="dua" ${cur==='dua'?'selected':''}>🤲 ${L('দোয়া','Dua')}</option><option value="surah" ${cur==='surah'?'selected':''}>📖 ${L('সূরা','Surah')}</option><option value="tasbih" ${cur==='tasbih'?'selected':''}>📿 ${L('তাসবিহ','Tasbih')}</option></select>
-  <label>${L('সম্পূর্ণ বিস্তারিত / Full Details','Full Details')}</label><textarea name="details" rows="18" required placeholder="${L('এখানে সম্পূর্ণ কনটেন্ট লিখুন। সূরার ক্ষেত্রে প্রতিটি আয়াত এভাবে লিখুন: Ayah 1, Arabic, Pronunciation, Meaning; এরপর Ayah 2...','Write the complete content here. For a Surah, enter each verse in order: Ayah 1, Arabic, Pronunciation, Meaning; then Ayah 2...')}">${v('body_bn')||v('arabic_text')}</textarea>
+  <label>${L('ক্যাটাগরি / Category','Category')}</label><select name="cat" required ${e.id?'disabled':''}><option value="dua" ${cur==='dua'?'selected':''}>🤲 ${L('দোয়া','Dua')}</option><option value="surah" ${cur==='surah'?'selected':''}>📖 ${L('সূরা','Surah')}</option><option value="full_quran" ${cur==='full_quran'?'selected':''}>📚 ${L('সম্পূর্ণ কুরআন','Full Quran')}</option><option value="tasbih" ${cur==='tasbih'?'selected':''}>📿 ${L('তাসবিহ','Tasbih')}</option></select>
+  <label>${L('সম্পূর্ণ বিস্তারিত / Full Details','Full Details')}</label><textarea name="details" rows="18" required placeholder="${L('প্রতিটি আয়াত আলাদা ব্লকে লিখুন: Ayah 1, Arabic: ..., Pronunciation: ..., Meaning: ... এরপর Ayah 2 একইভাবে।','For each verse, enter a separate block: Ayah 1, Arabic: ..., Pronunciation: ..., Meaning: ...; then Ayah 2 in the same format.')}">${v('body_bn')||v('arabic_text')}</textarea>
   <small>${L('আপনি যেভাবে লিখবেন, প্রকাশিত কনটেন্টে ঠিক সেভাবেই দেখানো হবে। লাইন ব্রেক ও ফরম্যাট বজায় থাকবে।','The published content will display exactly as entered, preserving line breaks and formatting.')}</small>
   <button class="btn" style="margin-top:12px">${L('সেভ করুন','Save Content')}</button></form></div>`;
 }
@@ -2233,14 +2238,42 @@ function splitAyahLines(value){
   let s=String(value||'').replace(/\\r\\n/g,'\n').replace(/\\n/g,'\n').replace(/<br\s*\/?\s*>/gi,'\n').replace(/\r/g,'');
   return s.split('\n').map(x=>x.trim()).filter(Boolean);
 }
+function splitArabicAyahs(value){
+  const s=String(value||'').replace(/\\n/g,'\n').trim();if(!s)return [];
+  const marker=/(?:۝|﴿|۞|۩)\s*([٠-٩۰-۹0-9]+)\s*(?:۝|﴾|۞|۩)?/gu;
+  const out=[];let last=0,m;
+  while((m=marker.exec(s))!==null){const verse=s.slice(last,m.index).trim();if(verse)out.push(verse);last=marker.lastIndex;}
+  const tail=s.slice(last).trim();if(tail)out.push(tail);
+  return out.length>1?out:splitAyahLines(s);
+}
+function parseAyahDetails(value){
+  const lines=String(value||'').replace(/\\r\\n/g,'\n').replace(/\\n/g,'\n').replace(/<br\s*\/?\s*>/gi,'\n').split(/\r?\n/);
+  const items=[];let cur=null,field='';
+  for(const raw of lines){const line=raw.trim();if(!line)continue;
+    const m=line.match(/^\s*(?:\*\*)?Ayah\s*(\d+)(?:\*\*)?\s*$/i);
+    if(m){if(cur)items.push(cur);cur={number:+m[1],arabic:'',pronunciation:'',meaning:''};field='';continue;}
+    if(!cur)continue;
+    const fm=line.match(/^\s*(Arabic|Pronunciation|Meaning)\s*:\s*(.*)$/i);
+    if(fm){field=fm[1].toLowerCase();cur[field]=fm[2].replace(/^\*\*|\*\*$/g,'').trim();continue;}
+    if(field)cur[field]+=(cur[field]?'\n':'')+line;
+  }
+  if(cur)items.push(cur);return items;
+}
+function renderAyahCards(ayahs){
+  return ayahs.map((a,i)=>`<section class="ayah-card"><span class="ayah-no">${L('আয়াত','Ayah')} ${toBn(a.number||i+1)}</span>${a.arabic?`<div class="ayah-ar" dir="rtl">${esc(a.arabic)}</div>`:''}${a.pronunciation?`<p class="ayah-pr"><b>Pronunciation:</b> ${esc(a.pronunciation)}</p>`:''}${a.meaning?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(a.meaning)}</p>`:''}</section>`).join('');
+}
 function renderIslamicEntry(x,admin){
   let body='';
-  if(x.body_bn){body=`<div class="islamic-full-details" style="white-space:pre-wrap;line-height:1.9">${esc(x.body_bn)}</div>`}
-  else if(x.category==='surah'||x.category==='full_quran'){
-    const ar=splitAyahLines(x.arabic_text),pr=splitAyahLines(x.bangla_pronunciation),mn=splitAyahLines(x.bangla_meaning),n=Math.max(ar.length,pr.length,mn.length);
-    body=Array.from({length:n},(_,i)=>`<section class="ayah-card"><span class="ayah-no">${L('আয়াত','Ayah')} ${toBn(i+1)}</span>${ar[i]?`<div class="ayah-ar" dir="rtl">${esc(ar[i])}</div>`:''}${pr[i]?`<p class="ayah-pr"><b>Pronunciation:</b> ${esc(pr[i])}</p>`:''}${mn[i]?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(mn[i])}</p>`:''}</section>`).join('');
+  if(x.category==='surah'||x.category==='full_quran'){
+    const parsed=x.body_bn?parseAyahDetails(x.body_bn):[];
+    if(parsed.length){body=renderAyahCards(parsed)}
+    else{
+      const ar=splitArabicAyahs(x.arabic_text),pr=splitAyahLines(x.bangla_pronunciation),mn=splitAyahLines(x.bangla_meaning),n=Math.max(ar.length,pr.length,mn.length);
+      body=renderAyahCards(Array.from({length:n},(_,i)=>({number:i+1,arabic:ar[i]||'',pronunciation:pr[i]||'',meaning:mn[i]||''})));
+      if(!n&&x.body_bn)body=`<div class="islamic-full-details" style="white-space:pre-wrap;line-height:1.9">${esc(x.body_bn)}</div>`;
+    }
   }else{
-    body=`${x.arabic_text?`<p class="ayah-ar" dir="rtl">${esc(x.arabic_text)}</p>`:''}${x.bangla_pronunciation?`<p class="ayah-pr"><b>Pronunciation:</b> ${esc(x.bangla_pronunciation)}</p>`:''}${x.bangla_meaning?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(x.bangla_meaning)}</p>`:''}`;
+    body=`${x.arabic_text?`<p class="ayah-ar" dir="rtl">${esc(x.arabic_text)}</p>`:''}${x.bangla_pronunciation?`<p class="ayah-pr"><b>Pronunciation:</b> ${esc(x.bangla_pronunciation)}</p>`:''}${x.bangla_meaning?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(x.bangla_meaning)}</p>`:''}${x.body_bn?`<div class="islamic-full-details" style="white-space:pre-wrap;line-height:1.9">${esc(x.body_bn)}</div>`:''}`;
   }
   return `<div class="card"><details><summary style="cursor:pointer;font-weight:700;font-size:18px;padding:6px 0">${esc(x.title_bn)}</summary>${body}${x.source_name?`<small>${L('সূত্র: ','Source: ')}${esc(x.source_name)}</small>`:''}</details>${admin?`<div><button class="btn sm" onclick="editLib('${x.id}')">${L('এডিট','Edit')}</button><button class="btn sm red" onclick="delLib('${x.id}')">${L('মুছুন','Delete')}</button></div>`:''}</div>`;
 }
