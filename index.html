@@ -1219,7 +1219,7 @@ function noticeSliderHtml(){
 }
 function homeTop(){
   const w=mName().trim().split(/\s+/),k=Math.ceil(w.length/2);
-  return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(mLogo())}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div></div></div>`;
+  return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button></div></div>`;
 }
 function sliderHtml(){
   const sl=slides(),n=sl?sl.length:1,i=(S.slide||0)%n;
