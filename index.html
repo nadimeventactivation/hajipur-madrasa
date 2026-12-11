@@ -816,6 +816,33 @@ nav button.on,nav button:hover{color:var(--ui-accent)!important;}
 
 html,body{background-attachment:fixed!important;}
 
+
+/* Header refinement: lower the language-aware madrasa name and keep menu visible. */
+.home-arch .home-identity{
+  left:27.5%!important;top:59%!important;width:59%!important;
+  transform:none!important;text-align:center!important;
+  z-index:8!important;display:block!important;visibility:visible!important;opacity:1!important;
+  font-size:clamp(11px,2.7vw,25px)!important;line-height:1.25!important;
+}
+.home-arch .home-identity strong{
+  display:block!important;white-space:normal!important;
+  font-size:1em!important;line-height:1.25!important;
+}
+.home-arch .home-menu-toggle{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  position:absolute!important;left:auto!important;right:3.5%!important;top:55%!important;
+  width:10.5%!important;height:29%!important;min-width:38px!important;min-height:38px!important;
+  margin:0!important;padding:0!important;z-index:12!important;visibility:visible!important;
+  opacity:1!important;pointer-events:auto!important;cursor:pointer!important;
+  color:var(--ui-accent,#d8b65b)!important;background:var(--ui-panel-strong,#064b3a)!important;
+  border:2px solid var(--ui-border,#d8b65b)!important;border-radius:12px!important;
+  font-size:clamp(19px,4vw,30px)!important;line-height:1!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.25)!important;
+}
+@media(max-width:480px){
+ .home-arch .home-identity{left:27%!important;top:59%!important;width:59%!important;font-size:clamp(10px,3.0vw,15px)!important;padding:0 1%!important;}
+ .home-arch .home-menu-toggle{right:3%!important;top:55%!important;width:11%!important;height:29%!important;min-width:36px!important;min-height:36px!important;border-radius:9px!important;}
+}
 </style>
 <script>try{var __t=JSON.parse(localStorage.getItem('snap')||'{}').theme;if(__t&&__t!=='default'){document.documentElement.dataset.theme=__t;document.documentElement.classList.add('th')}}catch(e){}</script>
 </head>
@@ -1394,13 +1421,12 @@ function noticeSliderHtml(){
   return `<div class="nsl" id="nsl" ontouchstart="S.tx2=event.touches[0].clientX" ontouchend="const d=event.changedTouches[0].clientX-S.tx2;if(Math.abs(d)>40){S.nslT=Date.now();nslBy(d<0?1:-1)}"><div class="nsl-h"><span>📢 ${L('নোটিশ','Notice')}</span>${n>1?`<small>${toBn(i+1)} / ${toBn(n)}</small>`:''}</div><div class="nsl-b"><div class="nsl-im">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.title||'')}">`:`<div class="nsl-no">📄</div>`}${n>1?`<button class="sa l" aria-label="prev" onclick="S.nslT=Date.now();nslBy(-1)">‹</button><button class="sa r" aria-label="next" onclick="S.nslT=Date.now();nslBy(1)">›</button>`:''}</div><div class="nsl-tx"><h3>${esc(x.title||'')}</h3>${x.published_on?`<small>${esc(fmtDate(x.published_on))}</small>`:''}${x.body?`<p>${esc(x.body)}</p>`:''}${x.contact_name||ph?`<div class="nsl-ct">${x.contact_name?`<span>👤 ${esc(x.contact_name)}</span>`:''}${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,''))}">📞 ${esc(ph)}</a>`:''}</div>`:''}</div></div>${n>1?`<div class="nsl-d">${a.map((_,j)=>`<i class="${j===i?'on':''}" onclick="S.nslT=Date.now();nslGo(${j})"></i>`).join('')}</div>`:''}</div>`;
 }
 function homeTop(){
-  const m=M(),bn=(m.name_bn||TR.bn.name||'হাজীপুর নূরে মদিনা মাদ্রাসা ও এতিমখানা').trim(),
-        en=(m.name_en||TR.en.name||'Hajipur Noore Madina Madrasa & Orphanage').trim();
+  const name=mName();
   return `<section class="home-arch" aria-label="Madrasa header">
     <div class="hd">
       <img src="${esc(mLogo())}" alt="Madrasa logo">
-      <div class="home-identity"><strong>${esc(bn)}</strong><span>${esc(en)}</span></div>
-      <button type="button" aria-label="Open menu" onclick="openMenu()">☰</button>
+      <div class="home-identity"><strong>${esc(name)}</strong></div>
+      <button type="button" class="home-menu-toggle" aria-label="Open menu" onclick="openMenu()">☰</button>
     </div>
   </section>`;
 }
