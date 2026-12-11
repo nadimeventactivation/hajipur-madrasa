@@ -801,7 +801,19 @@ nav button.on,nav button:hover{color:var(--ui-accent)!important;}
  .home-arch{width:100%!important;margin:0 0 16px!important;}
  .home-arch .home-identity{font-size:clamp(20px,2.0vw,28px)!important;}
 }
+
+/* Ensure the bilingual madrasa identity remains visible above legacy header rules. */
+.home-arch .hd .home-identity{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:absolute!important;z-index:5!important;
+}
+.home-arch .hd .home-identity strong,
+.home-arch .hd .home-identity span{visibility:visible!important;opacity:1!important;}
+.home-arch .hd>button{
+ display:grid!important;visibility:visible!important;opacity:1!important;z-index:6!important;
+}
 /* Keep the wallpaper fixed while only the page content scrolls. */
+
 html,body{background-attachment:fixed!important;}
 
 </style>
