@@ -2207,7 +2207,7 @@ function bootError(e){
 /* ===== Islamic Content: সূরা, দোয়া, ডিজিটাল তাসবিহ, নামাজের দোয়া ===== */
 function isl4(){return [['surah','📖','নামাজের ১৫টি সূরা','15 Prayer Surahs'],['full_quran','📚','সম্পূর্ণ কুরআন','Full Quran'],['dua','🤲','প্রয়োজনীয় দোয়া','Essential Duas'],['tasbih','📿','ডিজিটাল তাসবিহ (জিকির)','Digital Tasbih (Dhikr)'],['namaz','🕌','নামাজের সকল দোয়া','All Prayer Duas']]}
 async function loadIslamic(){
-  if(!S.libraryFilter||S.libraryFilter==='tasbih'){S.library=[];S.libraryCount=0;return}
+  if(!S.libraryFilter){S.library=[];S.libraryCount=0;return}
   let q=sb.from('islamic_library_items').select('*',{count:'exact'}).eq('category',S.libraryFilter).order('sort_order').order('created_at');
   if(S.profile?.role!=='admin')q=q.eq('status','published');
   const kw=(S.libraryQ||'').replace(/[%,()*]/g,' ').trim();if(kw)q=q.or(`title_bn.ilike.%${kw}%,arabic_text.ilike.%${kw}%`);
@@ -2218,51 +2218,46 @@ async function loadIslamic(){
 function homeIsl(k){if(k==='tasbih'){go('app','tasbih');return}S.islFrom='home';S.keepIsl=true;S.libraryFilter=k;S.libraryStatus='all';S.libraryPage=0;S.libraryQ='';S.libEdit=null;go('app','islamic')}
 function islBack(){if(S.islFrom==='home'){S.islFrom='';history.back();return}S.libraryFilter='';S.libEdit=null;render()}
 function openIslCat(k){
-  if(k==='tasbih'){go('app','tasbih');return}
   S.libraryFilter=k;S.libraryStatus='all';S.libraryPage=0;S.libraryQ='';S.libEdit=null;loadIslamic().then(render);
 }
 function libForm(e){
-  const cur=e.cat||S.libraryFilter||'surah',v=k=>esc(e[k]||'');
-  return `<form class="card" onsubmit="saveLib(event)"><h2>${e.id?L('সম্পাদনা','Edit'):'＋ '+L('নতুন কনটেন্ট যোগ করুন','Add new content')}</h2>
-  <label>${L('কোন বিভাগে যোগ হবে?','Which section?')}</label><select name="cat" ${e.id?'disabled':''}>${isl4().map(c=>`<option value="${c[0]}" ${cur===c[0]?'selected':''}>${c[1]} ${L(c[2],c[3])}</option>`).join('')}</select>
-  <label>${L('শিরোনাম / নাম','Title / name')}</label><input name="title" required value="${v('title_bn')}">
-  <div class="ayah-admin-note">${L('প্রতিটি ঘরে প্রতি লাইনে একটি করে আয়াত লিখুন। তিনটি ঘরের লাইনের ক্রম একই রাখুন।','Enter one ayah per line in each field. Keep the same verse order in all three fields.')}</div>
-  <label>${L('আরবি — প্রতি লাইনে একটি আয়াত','Arabic — one ayah per line')}</label><textarea name="ar" rows="6" dir="rtl" placeholder="${L('প্রতি লাইনে একটি আরবি আয়াত','One Arabic verse per line')}" style="font-family:Amiri,serif;font-size:24px">${v('arabic_text')}</textarea>
-  <label>${L('বাংলা উচ্চারণ — প্রতি লাইনে একটি আয়াত','Bangla pronunciation — one ayah per line')}</label><textarea name="pr" rows="6" placeholder="${L('প্রতি লাইনে একই নম্বরের আয়াতের বাংলা উচ্চারণ','Pronunciation for the matching verse on each line')}">${v('bangla_pronunciation')}</textarea>
-  <label>${L('বাংলা অর্থ — প্রতি লাইনে একটি আয়াত','Bangla meaning — one ayah per line')}</label><textarea name="mn" rows="6" placeholder="${L('প্রতি লাইনে একই নম্বরের আয়াতের বাংলা অর্থ','Meaning for the matching verse on each line')}">${v('bangla_meaning')}</textarea>
-  <label>${L('লক্ষ্য সংখ্যা (শুধু ডিজিটাল তাসবিহের জন্য)','Target count (Digital Tasbih only)')}</label><input name="target" type="number" min="1" value="33">
-  <label>${L('তথ্যসূত্র (ঐচ্ছিক)','Source (optional)')}</label><input name="src" value="${v('source_name')}">
-  <button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button>${e.id?`<button type="button" class="btn ghost" onclick="S.libEdit=null;render()">${L('বাদ দিন','Cancel')}</button>`:''}</form>`;
+  const cur=e.category||e.cat||'dua',v=k=>esc(e[k]||'');
+  return `<div class="card"><button type="button" class="btn sm ghost" onclick="S.libAddOpen=false;S.libEdit=null;render()">← ${L('ফিরে যান','Back')}</button><form onsubmit="saveLib(event)"><h2>＋ ${e.id?L('কনটেন্ট সম্পাদনা','Edit Content'):L('নতুন ইসলামিক কনটেন্ট যোগ করুন','Add New Islamic Content')}</h2>
+  <label>${L('শিরোনাম / Title','Title')}</label><input name="title" required value="${v('title_bn')}" placeholder="${L('যেমন: সূরা আল-ফাতিহা','e.g. Surah Al-Faatiha')}">
+  <label>${L('ক্যাটাগরি / Category','Category')}</label><select name="cat" required ${e.id?'disabled':''}><option value="dua" ${cur==='dua'?'selected':''}>🤲 ${L('দোয়া','Dua')}</option><option value="surah" ${cur==='surah'?'selected':''}>📖 ${L('সূরা','Surah')}</option><option value="tasbih" ${cur==='tasbih'?'selected':''}>📿 ${L('তাসবিহ','Tasbih')}</option></select>
+  <label>${L('সম্পূর্ণ বিস্তারিত / Full Details','Full Details')}</label><textarea name="details" rows="18" required placeholder="${L('এখানে সম্পূর্ণ কনটেন্ট লিখুন। সূরার ক্ষেত্রে প্রতিটি আয়াত এভাবে লিখুন: Ayah 1, Arabic, Pronunciation, Meaning; এরপর Ayah 2...','Write the complete content here. For a Surah, enter each verse in order: Ayah 1, Arabic, Pronunciation, Meaning; then Ayah 2...')}">${v('body_bn')||v('arabic_text')}</textarea>
+  <small>${L('আপনি যেভাবে লিখবেন, প্রকাশিত কনটেন্টে ঠিক সেভাবেই দেখানো হবে। লাইন ব্রেক ও ফরম্যাট বজায় থাকবে।','The published content will display exactly as entered, preserving line breaks and formatting.')}</small>
+  <button class="btn" style="margin-top:12px">${L('সেভ করুন','Save Content')}</button></form></div>`;
 }
 function splitAyahLines(value){
   let s=String(value||'').replace(/\\r\\n/g,'\n').replace(/\\n/g,'\n').replace(/<br\s*\/?\s*>/gi,'\n').replace(/\r/g,'');
   return s.split('\n').map(x=>x.trim()).filter(Boolean);
 }
 function renderIslamicEntry(x,admin){
-  const isVerseSet=x.category==='surah'||x.category==='full_quran';
-  const ar=splitAyahLines(x.arabic_text),pr=splitAyahLines(x.bangla_pronunciation),mn=splitAyahLines(x.bangla_meaning);
   let body='';
-  if(isVerseSet){
-    const n=Math.max(ar.length,pr.length,mn.length);
-    body=Array.from({length:n},(_,i)=>`<section class="ayah-card"><span class="ayah-no">${L('আয়াত','Ayah')} ${toBn(i+1)}</span>${ar[i]?`<div class="ayah-ar" dir="rtl">${esc(ar[i])}</div>`:''}${pr[i]?`<p class="ayah-pr"><b>${L('Pronunciation:','Pronunciation:')}</b> ${esc(pr[i])}</p>`:''}${mn[i]?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(mn[i])}</p>`:''}</section>`).join('');
+  if(x.body_bn){body=`<div class="islamic-full-details" style="white-space:pre-wrap;line-height:1.9">${esc(x.body_bn)}</div>`}
+  else if(x.category==='surah'||x.category==='full_quran'){
+    const ar=splitAyahLines(x.arabic_text),pr=splitAyahLines(x.bangla_pronunciation),mn=splitAyahLines(x.bangla_meaning),n=Math.max(ar.length,pr.length,mn.length);
+    body=Array.from({length:n},(_,i)=>`<section class="ayah-card"><span class="ayah-no">${L('আয়াত','Ayah')} ${toBn(i+1)}</span>${ar[i]?`<div class="ayah-ar" dir="rtl">${esc(ar[i])}</div>`:''}${pr[i]?`<p class="ayah-pr"><b>Pronunciation:</b> ${esc(pr[i])}</p>`:''}${mn[i]?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(mn[i])}</p>`:''}</section>`).join('');
   }else{
-    body=`${x.arabic_text?`<p class="ayah-ar" dir="rtl">${esc(x.arabic_text)}</p>`:''}${x.bangla_pronunciation?`<p class="ayah-pr"><b>${L('উচ্চারণ:','Pronunciation:')}</b> ${esc(x.bangla_pronunciation)}</p>`:''}${x.bangla_meaning?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(x.bangla_meaning)}</p>`:''}`;
+    body=`${x.arabic_text?`<p class="ayah-ar" dir="rtl">${esc(x.arabic_text)}</p>`:''}${x.bangla_pronunciation?`<p class="ayah-pr"><b>Pronunciation:</b> ${esc(x.bangla_pronunciation)}</p>`:''}${x.bangla_meaning?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(x.bangla_meaning)}</p>`:''}`;
   }
   return `<div class="card"><details><summary style="cursor:pointer;font-weight:700;font-size:18px;padding:6px 0">${esc(x.title_bn)}</summary>${body}${x.source_name?`<small>${L('সূত্র: ','Source: ')}${esc(x.source_name)}</small>`:''}</details>${admin?`<div><button class="btn sm" onclick="editLib('${x.id}')">${L('এডিট','Edit')}</button><button class="btn sm red" onclick="delLib('${x.id}')">${L('মুছুন','Delete')}</button></div>`:''}</div>`;
 }
 function vIslamic(){
-  const admin=S.profile?.role==='admin',f=S.libraryFilter,c=isl4().find(x=>x[0]===f&&f!=='tasbih');
+  const admin=S.profile?.role==='admin',f=S.libraryFilter,c=isl4().find(x=>x[0]===f);
+  if(admin&&(S.libAddOpen||S.libEdit))return backB()+libForm(S.libEdit||{});
   if(!c){
     return backB()+`<div class="card"><h2>📚 ${L('ইসলামিক কনটেন্ট','Islamic Content')}</h2>${isl4().map(x=>`<button class="btn" style="margin-top:8px;padding:18px" onclick="openIslCat('${x[0]}')">${x[1]} ${L(x[2],x[3])}</button>`).join('')}</div>`
-    +(admin?libForm(S.libEdit||{})+`<div class="card"><h3>${L('সূরা একসাথে আনুন','Import surahs')}</h3><p><small>${L('১৫টি সূরা আনা হবে। বাংলা উচ্চারণ নির্ভরযোগ্যভাবে যাচাই করে অ্যাডমিনকে প্রতি আয়াতের লাইনে যোগ করতে হবে।','Imports the 15 selected surahs. Admin must add verified Bangla pronunciation, one ayah per line.')}</small></p><button class="btn ghost" onclick="importSurahs('namaz')">${L('নামাজের সূরা (১৫টি)','Prayer surahs (15)')}</button><button class="btn red sm" onclick="delSurahs()">${L('আমদানি করা সূরা মুছুন','Delete imported surahs')}</button><p id="imp_st"></p></div>`:'');
+      +(admin?`<div class="card"><h3>${L('অ্যাডমিন কনটেন্ট ম্যানেজমেন্ট','Admin Content Management')}</h3><p>${L('নতুন সূরা, দোয়া বা তাসবিহ যোগ করতে আলাদা এন্ট্রি পেজ ব্যবহার করুন।','Use the separate entry page to add a Surah, Dua or Tasbih.')}</p><button class="btn" onclick="S.libAddOpen=true;S.libEdit=null;render()">＋ ${L('নতুন কনটেন্ট যোগ করুন','Add New Content')}</button></div>`:'');
   }
   return `<button class="btn sm" onclick="islBack()">← ${S.islFrom==='home'?L('হোম','Home'):L('সব বিভাগ','All sections')}</button><h2>${c[1]} ${L(c[2],c[3])}</h2>`
     +(S.libraryError?`<div class="card"><p style="color:var(--red)">${esc(S.libraryError)}</p></div>`:'')
-    +(admin?libForm(S.libEdit||{cat:f}):'')+libCtl()
+    +(admin?`<button class="btn" onclick="S.libAddOpen=true;S.libEdit=null;render()">＋ ${L('নতুন কনটেন্ট যোগ করুন','Add New Content')}</button>`:'')+libCtl()
     +(S.library||[]).map(x=>renderIslamicEntry(x,admin)).join('')
-    +((S.library||[]).length?'':`<div class="card center">${f==='full_quran'?L('সম্পূর্ণ কুরআনের কনটেন্ট এখনো যোগ করা হয়নি। পরবর্তীতে অ্যাডমিন প্রতিটি আয়াত আরবি, বাংলা উচ্চারণ ও বাংলা অর্থসহ যোগ করবেন।','Full Quran content has not been added yet. Admin will add each verse with Arabic, Bangla pronunciation and Bangla meaning later.') :L('এখনো কিছু যোগ করা হয়নি।','Nothing added yet.')}</div>`);
+    +((S.library||[]).length?'':`<div class="card center">${f==='full_quran'?L('সম্পূর্ণ কুরআনের কনটেন্ট এখনো যোগ করা হয়নি।','Full Quran content has not been added yet.') :L('এখনো কিছু যোগ করা হয়নি।','Nothing added yet.')}</div>`);
 }
-function editLib(id){const x=(S.library||[]).find(y=>y.id===id);if(!x)return;S.libEdit={...x,cat:x.category};render();scrollTo(0,0)}
+function editLib(id){const x=(S.library||[]).find(y=>y.id===id);if(!x)return;S.libEdit={...x,category:x.category};S.libAddOpen=true;render();scrollTo(0,0)}
 async function delLib(id){
   const x=(S.library||[]).find(y=>y.id===id);if(!x||!confirm(x.title_bn+' — '+L('মুছে ফেলবেন?','Delete?')))return;
   const r=await sb.from('islamic_library_items').delete().eq('id',id);if(r.error)return alert(r.error.message);
@@ -2274,17 +2269,14 @@ async function delSurahs(){
   alert(toBn(r.data.length)+' '+L('টি মুছেছে','deleted'));await loadIslamic();render();
 }
 async function saveLib(e){
-  e.preventDefault();const f=e.target,b=f.querySelector('button'),ed=S.libEdit,cat=ed?ed.category:f.cat.value,t=f.title.value.trim(),ar=f.ar.value.trim(),pr=f.pr.value.trim(),mn=f.mn.value.trim();
+  e.preventDefault();if(S.profile?.role!=='admin')return;const f=e.target,b=f.querySelector('button[type="submit"]'),ed=S.libEdit,cat=ed?ed.category:f.cat.value,t=f.title.value.trim(),details=f.details.value;
+  if(!t||!details.trim())return alert(L('শিরোনাম ও বিস্তারিত লিখুন।','Enter a title and full details.'));
   b.disabled=true;
   try{
-    if(cat==='tasbih'){
-      await saveZikir([...(S.zikir||[]),{name:t,arabic:ar,pronunciation:pr||t,meaning:mn,target:+f.target.value||33}]);
-      alert(L('ডিজিটাল তাসবিহে যোগ হয়েছে','Added to Digital Tasbih'));S.libEdit=null;go('app','tasbih');return;
-    }
-    const o={category:cat,title_bn:t,arabic_text:ar||null,bangla_pronunciation:pr||null,bangla_meaning:mn||null,source_name:f.src.value.trim()||'অ্যাডমিন',status:'published',updated_by:S.session.user.id};
+    const o={category:cat,title_bn:t,body_bn:details,arabic_text:null,bangla_pronunciation:null,bangla_meaning:null,source_name:'অ্যাডমিন',status:'published',updated_by:S.session.user.id};
     const r=ed?await sb.from('islamic_library_items').update(o).eq('id',ed.id):await sb.from('islamic_library_items').insert({...o,sort_order:Math.floor(Date.now()/1000),created_by:S.session.user.id});
     if(r.error)throw r.error;
-    S.libEdit=null;S.libraryFilter=cat;S.libraryPage=0;S.libraryQ='';await loadIslamic();render();scrollTo(0,0);
+    S.libEdit=null;S.libAddOpen=false;S.libraryFilter=cat;S.libraryPage=0;S.libraryQ='';await loadIslamic();render();scrollTo(0,0);
   }catch(err){b.disabled=false;alert(err.message)}
 }
 </script>
