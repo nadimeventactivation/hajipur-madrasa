@@ -487,6 +487,14 @@ input,select,textarea,.facts .lite,.prayer-item,.time-card{
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
 .fgrid>.card{margin:0}
 
+/* admin dashboard v2: grouped accounts */
+.ad-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px}
+.ad-sum div{background:#fff;border:1px solid #cfe6da;border-radius:14px;padding:10px 6px;text-align:center}
+.ad-sum small{display:block;color:var(--mut);font-size:11px;line-height:1.3}.ad-sum b{display:block;font-size:clamp(13px,4vw,18px);color:#10452e;margin-top:2px}
+.ad-section.in h3:before{background:#02894c}.ad-section.out h3:before{background:#b42318}.ad-section.view h3:before{background:#1d4ed8}.ad-section.mem h3:before{background:#c8a24a}
+.ad-section h3 small{margin-left:auto;font-weight:500;font-size:12px;color:#65786d}
+.ad-tile{min-height:72px}
+
 </style>
 </head>
 <body>
@@ -797,7 +805,7 @@ function infoCard(){
   </div>`;
 }
 const ENT={in:[['contribution_payments','💰 টাকা · মাসিক অনুদান','Money · Monthly donation'],['extra_donations','💰 টাকা · সাধারণ দান','Money · General donation'],['zakat_receipts','💰 টাকা · যাকাত','Money · Zakat'],['in_kind_donations','📦 মালামাল দান','In-kind donation']],out:[['expenses','💸 টাকা খরচ (মাসিক / সাধারণ তহবিল)','Money expense'],['zakat_expenses','💸 যাকাত ব্যয়','Zakat expense'],['in_kind_usage','📦 মালামাল ব্যবহার','Stock usage']]};
-async function openEntry(grp){S.ent={grp,k:ENT[grp][0][0]};await openFin(S.ent.k,true);if(S.fin&&S.fin.k===S.ent.k)go('app','entry')}
+async function openEntry(grp,k){S.ent={grp,k:k||ENT[grp][0][0]};await openFin(S.ent.k,true);if(S.fin&&S.fin.k===S.ent.k)go('app','entry')}
 function vEntry(){
   if(!isAdm()||!S.ent||!S.fin)return vHome();
   const g=S.ent.grp,k=S.ent.k,f=FIN[k];
@@ -878,14 +886,40 @@ function adminFinDash(){
 }
 function vAdminDash(){
   if(S.profile?.role!=='admin')return vHome();
-  const go_=a=>a==='finance'?'S.fv=null;openFin()':a==='entryin'?"openEntry('in')":a==='entryout'?"openEntry('out')":`go('app','${a}')`;
-  const item=(a,icon,bn,en,dBn,dEn)=>`<button class="ad-tile" onclick="${go_(a)}"><span class="ad-icon">${icon}</span><span class="ad-copy"><b>${L(bn,en)}</b><small>${L(dBn,dEn)}</small></span><span class="ad-arrow">›</span></button>`;
-  const section=(tb,te,c)=>`<section class="ad-section"><h3>${L(tb,te)}</h3><div class="ad-grid">${c}</div></section>`;
-  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2></div></div>`
-  +section('এন্ট্রি','ENTRY',item('entryin','💰','দান / জমা এন্ট্রি','Donation / Receipt','মাসিক, সাধারণ, যাকাত ও মালামাল','Monthly, general, zakat and in-kind')+item('entryout','💸','খরচ এন্ট্রি','Expense Entry','টাকা, যাকাত ব্যয় ও মালামাল ব্যবহার','Money, zakat and stock usage'))
-  +section('ব্যবস্থাপনা','MANAGEMENT',item('membermgmt','👥','দাতা সদস্য ব্যবস্থাপনা','Donor Member Management','দাতা সদস্যদের আইডি, লগইন, তালিকা ও মাসিক বকেয়া','Donor Member IDs, logins, directory and monthly dues')+item('visitors','👁️','Visitor ID তৈরি ও পরিচালনা','Create & Manage Visitor IDs','Public View এবং Financial Transparency দেখার ID','IDs for Public View and Financial Transparency')+item('finance','📒','আর্থিক হিসাব','Accounts','ব্যালেন্স, সব এন্ট্রি ও রিপোর্ট (শুধু দেখা)','Balances, all entries and reports (view only)'))
-  +section('কনটেন্ট','CONTENT',item('manage','🗂️','নোটিশ, গ্যালারি ও প্রোফাইল','Notices, Gallery & Profiles','শিক্ষক, শিক্ষার্থী, নোটিশ, ছবি','Teachers, students, notices, photos')+item('islamic','📚','ইসলামিক কনটেন্ট','Islamic Content','হাদিস, দোয়া, সূরা, নামাজ শিক্ষা','Hadith, duas, surahs, prayer'))
-  +section('ওয়েবসাইট','WEBSITE',item('site','🏫','মাদ্রাসার তথ্য','Madrasa Info','লোগো, ব্যানার, পরিচিতি','Logo, banner, about')+item('homecontrol','🏠','হোম পেজ কন্ট্রোল','Home Control','অপশন Show/Hide ও সাজান','Show/hide and arrange'));
+  if(!S.adSum&&!S.adLoad){S.adLoad=1;sb.from('fund_summary_v2').select('*').single().then(r=>{S.adLoad=0;S.adSum=r.data||{};if(S.tab==='admin')render()},()=>{S.adLoad=0})}
+  const sm=S.adSum,n=x=>+x||0,bal=sm?[n(sm.bal_general),n(sm.bal_zakat),n(sm.bal_general)+n(sm.bal_zakat)].map(tk):['…','…','…'];
+  const item=(js,icon,bn,en,dBn,dEn)=>`<button class="ad-tile" onclick="${js}"><span class="ad-icon">${icon}</span><span class="ad-copy"><b>${L(bn,en)}</b><small>${L(dBn,dEn)}</small></span><span class="ad-arrow">›</span></button>`;
+  const section=(cls,tb,te,c)=>`<section class="ad-section ${cls}"><h3>${L(tb,te)}</h3><div class="ad-grid">${c}</div></section>`;
+  const E=(g,k)=>`openEntry('${g}','${k}')`,G=a=>`go('app','${a}')`;
+  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('এখন হাতে যত টাকা আছে','Money in hand now')}</p></div></div>`
+  +`<div class="ad-sum"><div><small>${L('সাধারণ ফান্ড','General fund')}</small><b>${bal[0]}</b></div><div><small>${L('যাকাত ফান্ড','Zakat fund')}</small><b>${bal[1]}</b></div><div><small>${L('সব মিলিয়ে','Total')}</small><b>${bal[2]}</b></div></div>`
+  +section('in','জমা / আয় এন্ট্রি','Add income',
+     item(E('in','contribution_payments'),'👥','মাসিক অনুদান','Monthly donation','দাতা সদস্য, এক বা একাধিক মাস','Donor member, one or more months')
+    +item(E('in','extra_donations'),'🤲','সাধারণ দান','General donation','এককালীন বা অতিরিক্ত দান','One-time or extra donation')
+    +item(E('in','zakat_receipts'),'🌙','যাকাত গ্রহণ','Zakat received','যাকাত ফান্ডে জমা','Into the Zakat fund')
+    +item(E('in','in_kind_donations'),'📦','মালামাল গ্রহণ','In-kind received','চাল, ডাল ও অন্যান্য সামগ্রী','Rice, food and other goods'))
+  +section('out','খরচ / ব্যবহার এন্ট্রি','Add expense',
+     item(E('out','expenses'),'🧾','সাধারণ খরচ','General expense','খাত, মেমো ও পরিমাণ','Category, memo and amount')
+    +item(E('out','zakat_expenses'),'🕌','যাকাত ব্যয়','Zakat spent','যাকাতের খাতে বিতরণ','Distribution from Zakat')
+    +item(E('out','in_kind_usage'),'🍚','মালামাল ব্যবহার','Stock used','কোন মাল কত ও কী কাজে','Which item, how much, for what'))
+  +section('view','হিসাব ও রিপোর্ট','Accounts & reports',
+     item("S.fv=null;openFin()",'📊','আর্থিক ড্যাশবোর্ড','Financial dashboard','মাস/বছরের হিসাব, ব্যালেন্স, মালামাল','Monthly/yearly, balances, stock')
+    +item("openFin('all_entries')",'📋','সব এন্ট্রি','All entries','সব লেনদেনের তালিকা','Every transaction')
+    +item("openFin('all_expenses')",'💸','সব খরচ','All expenses','সাধারণ ও যাকাত খরচ','General and Zakat spending')
+    +item("S.fv='all';openFin()",'📒','তহবিল ও ব্যালেন্স','Funds & balances','আলাদা ফান্ডের হিসাব','Per-fund accounts')
+    +item("openReport()",'⬇️','রিপোর্ট ডাউনলোড','Download report','মাস অনুযায়ী বা সম্পূর্ণ','By month or complete')
+    +item("S.fv=null;saveOpening('general')",'🏁','সাধারণ ফান্ডের শুরুর ব্যালেন্স','General opening balance','একবার বসানোর জন্য','Set once')
+    +item("S.fv=null;saveOpening('zakat')",'🏁','যাকাত ফান্ডের শুরুর ব্যালেন্স','Zakat opening balance','একবার বসানোর জন্য','Set once'))
+  +section('mem','সদস্য ও ID','Members & IDs',
+     item("openFin('member_status')",'✅','এই মাসের জমা / বাকি','This month paid / due','সক্রিয় দাতা সদস্যের অবস্থা','Status of active donors')
+    +item("openFin('regular_members')",'👥','সকল দাতা সদস্য','All donor members','তালিকা, এডিট, চালু/বন্ধ','List, edit, activate')
+    +item(G('users'),'🆔','নতুন দাতা সদস্য ID','New donor member ID','ID তৈরি ও লগইন','Create ID and login')
+    +item(G('visitors'),'👁️','Visitor ID','Visitor IDs','স্বচ্ছতা দেখার ID','IDs to view transparency'))
+  +section('','কনটেন্ট ও ওয়েবসাইট','Content & website',
+     item(G('manage'),'🗂️','নোটিশ, গ্যালারি, প্রোফাইল','Notices, gallery, profiles','শিক্ষক, শিক্ষার্থী, ছবি','Teachers, students, photos')
+    +item(G('islamic'),'📚','ইসলামিক কনটেন্ট','Islamic content','হাদিস, দোয়া, সূরা','Hadith, duas, surahs')
+    +item(G('site'),'🏫','মাদ্রাসার তথ্য','Madrasa info','লোগো, ব্যানার, পরিচিতি','Logo, banner, about')
+    +item(G('homecontrol'),'🏠','হোম পেজ কন্ট্রোল','Home control','Show/Hide ও সাজান','Show/hide and arrange'));
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
@@ -1618,6 +1652,7 @@ const FIN={
 const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes(S.profile?.role);
 async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 async function openFin(k,stay){
+  S.adSum=null;
   try{
     // Monthly Paid / Due is a dashboard view, not a finance table.
     const monthlyStatusView = k==='member_status';
