@@ -1237,7 +1237,7 @@ function gridHome(){
  const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
  return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')
- +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`+themeRibbon()+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
+ +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`+((typeof window.deathHomeHtml==='function')?window.deathHomeHtml():'')+themeRibbon()+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
  +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x.id}')">${ico(x.icon)}${x.label}</button>`).join('')}</div>`
 
  +(section('prayer')?`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`:'')
@@ -2452,5 +2452,6 @@ async function addProvidedSurahs(){
   alert(L('নতুন যোগ হয়েছে: ','Added: ')+toBn(added)+L('টি। আগে থেকে ছিল: ','; already existed: ')+toBn(have.size)+L('টি।','.'));
 }
 </script>
+<script src="/madrasa-updates.js?v=1"></script>
 </body>
 </html>
