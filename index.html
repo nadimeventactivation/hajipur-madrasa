@@ -954,6 +954,86 @@ html,body{background-attachment:fixed!important;}
   }
 }
 
+
+/* FINAL GLOBAL TEXT-CONTRAST + THEME-AWARE MENU PASS
+   Keep all existing layouts and functionality; only normalize readability. */
+#app{
+  color:var(--ui-text,#f8fff9)!important;
+}
+#app :is(h1,h2,h3,h4,h5,h6,b,strong,span,em,i,label,legend,summary,figcaption,caption,th,td,dt,dd,li,.value,.title,.name,.amount,.number,.result,.status,.field-label,.form-label){
+  color:var(--ui-text,#f8fff9)!important;
+}
+#app :is(p,small,.sub,.muted,.mut,.hint,.help,.description,.desc,.secondary,.meta,.date,.time,.footnote,.stat small,.nsl-tx small,.nsl-tx p,footer,.empty,.placeholder-text){
+  color:var(--ui-muted,#d3e6dc)!important;
+}
+#app a:not(.btn){
+  color:var(--ui-accent,#e6c85e)!important;
+  text-decoration-color:currentColor;
+}
+#app :is(.card,.stat,.nb,.pn,.ad-hero,.ad-tile,.dstrip,.panel,.dashboard,.sheet,
+.modal,.modal-content,.modal-box,.popup,.popup-content,.ayah-card,.ayah-edit,
+.qibla-panel,.nsl,.lite,.time-card,.prayer-item,.strip,.drawer>div,
+.desktop-sidebar,.ds-brand,.ds-user,.table-wrap,.table-card,.report-card){
+  color:var(--ui-text,#f8fff9)!important;
+  border-color:var(--ui-border,rgba(222,190,92,.62))!important;
+}
+#app :is(table,thead,tbody,tr,th,td){
+  color:var(--ui-text,#f8fff9)!important;
+  border-color:var(--ui-border,rgba(222,190,92,.62))!important;
+}
+#app :is(input,textarea,select){
+  color:var(--ui-input-text,#fff)!important;
+  caret-color:var(--ui-accent,#e6c85e)!important;
+  background-color:var(--ui-input,rgba(1,42,30,.92))!important;
+  border-color:var(--ui-border,rgba(222,190,92,.62))!important;
+}
+#app :is(input,textarea,select)::placeholder{
+  color:var(--ui-muted,#d3e6dc)!important;
+  opacity:1!important;
+}
+#app select option{
+  color:var(--ui-text,#f8fff9)!important;
+  background:var(--ui-page,#032f22)!important;
+}
+#app :is(button,.btn,[role="button"]){
+  text-shadow:none;
+}
+#app :is(button,.btn).ghost,
+#app button.link{
+  color:var(--ui-text,#f8fff9)!important;
+  border-color:var(--ui-border,rgba(222,190,92,.62))!important;
+}
+#app :is(button,.btn).gold,
+#app .pill.gold{
+  color:#241b06!important;
+}
+#app :is(button,.btn).red,
+#app .msg.err{
+  color:#fff!important;
+}
+#app :is(.msg.ok,.pill,.badge,.tag,.chip){
+  color:var(--ui-text,#f8fff9)!important;
+}
+#app :is(.error,.invalid,.field-error,.msg.err){
+  color:#fff!important;
+}
+#app :is(button:disabled,input:disabled,textarea:disabled,select:disabled){
+  opacity:.72;
+}
+/* Theme-aware home menu: visible in every theme, never transparent. */
+.home-arch .home-menu-toggle{
+  color:var(--ui-accent,#e6c85e)!important;
+  background:var(--ui-panel-strong,#064b3a)!important;
+  border:2px solid var(--ui-border,#d8b65b)!important;
+  opacity:1!important;
+  visibility:visible!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.35)!important;
+}
+.home-arch .home-menu-toggle:focus-visible{
+  outline:3px solid var(--ui-accent,#e6c85e)!important;
+  outline-offset:3px!important;
+}
+
 </style>
 <script>try{var __t=JSON.parse(localStorage.getItem('snap')||'{}').theme;if(__t&&__t!=='default'){document.documentElement.dataset.theme=__t;document.documentElement.classList.add('th')}}catch(e){}</script>
 </head>
