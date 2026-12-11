@@ -904,7 +904,7 @@ function vAdminDash(){
   if(S.profile?.role!=='admin')return vHome();
   const G=a=>`go('app','${a}')`;
   return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('পুরো অ্যাপের ব্যবস্থাপনা','Manage the whole app')}</p></div></div>`
-  +(S.isSuper?adSection('view','🔒 মাস্টার প্রাইভেসি লক (শুধু Super Admin)','🔒 Master Privacy Lock (Super Admin only)',adItem('toggleMasterLock()',S.lockOn?'🔓':'🔒',S.lockOn?'লক OFF করুন':'লক ON করুন',S.lockOn?'Turn lock OFF':'Turn lock ON',S.lockOn?'এখন লক ON — শুধু আপনি অ্যাপ দেখছেন':'এখন লক OFF — অ্যাপ সবার জন্য চালু',S.lockOn?'Lock is ON — only you can use the app':'Lock is OFF — app is open to everyone')+adItem("go('app','adminedit')",'🛡️','অন্য Admin-এর তথ্য সম্পাদনা','Edit other admins','নাম, মোবাইল, চালু/বন্ধ','Name, mobile, active/inactive')):'')
+  +(S.isSuper?adSection('view','🔒 মাস্টার প্রাইভেসি লক (শুধু Super Admin)','🔒 Master Privacy Lock (Super Admin only)',adItem('toggleMasterLock()',S.lockOn?'🔓':'🔒',S.lockOn?'লক OFF করুন':'লক ON করুন',S.lockOn?'Turn lock OFF':'Turn lock ON',S.lockOn?'এখন লক ON — শুধু আপনি অ্যাপ দেখছেন':'এখন লক OFF — অ্যাপ সবার জন্য চালু',S.lockOn?'Lock is ON — only you can use the app':'Lock is OFF — app is open to everyone')+adItem("go('app','adminedit')",'🛡️','Admin ব্যবস্থাপনা','Admin management','নতুন Admin খুলুন, ইমেইল-পাসওয়ার্ডসহ সব বদলান','Create admins, change email, password and all details')):'')
   +adSection('view','ব্যবস্থাপনা','Management',
      adItem(G('accounts'),'📒','হিসাব (Accounts)','Accounts','জমা, খরচ, রিপোর্ট ও ব্যালেন্স','Income, expenses, reports and balances')
     +adItem(G('idmgmt'),'👥','সদস্য ব্যবস্থাপনা','Member management','দাতা সদস্য ও মাসিক জমা/বাকি','Donor members and monthly paid/due')
@@ -1978,11 +1978,26 @@ async function toggleMasterLock(){if(!S.isSuper)return;const to=!S.lockOn;if(!co
 function vAdminEdit(){
   if(S.profile?.role!=='admin'||!S.isSuper)return vHome();
   const me=S.session?.user?.id,list=(S.users||[]).filter(u=>u.role==='admin'&&u.id!==me);
-  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">🛡️</div><div><h2>${L('অন্য Admin-এর তথ্য','Other admins')}</h2><p>${L('শুধু Super Admin সম্পাদনা করতে পারেন','Only the Super Admin can edit')}</p></div></div>`
-  +(list.length?list.map(u=>`<div class="card"><b>${esc(u.full_name||'')}</b><br><small>${esc(u.email||'')}</small><label>${L('নাম','Name')}</label><input id="ae_n_${u.id}" value="${esc(u.full_name||'')}"><label>${L('মোবাইল','Mobile')}</label><input id="ae_m_${u.id}" value="${esc(u.mobile||'')}"><label>${L('অবস্থা','Status')}</label><select id="ae_s_${u.id}"><option value="active" ${u.status!=='inactive'?'selected':''}>${L('সক্রিয়','Active')}</option><option value="inactive" ${u.status==='inactive'?'selected':''}>${L('নিষ্ক্রিয় (লগইন বন্ধ)','Inactive (login blocked)')}</option></select><button class="btn" style="margin-top:10px" onclick="saveAdminEdit('${u.id}')">${L('সেভ করুন','Save')}</button></div>`).join(''):`<div class="card center">${L('অন্য কোনো Admin নেই।','There are no other admins.')}</div>`)
-  +`<p class="muted"><small>${L('ইমেইল ও পাসওয়ার্ড বদলাতে Supabase → Authentication ব্যবহার করুন।','To change email or password use Supabase → Authentication.')}</small></p>`;
+  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">🛡️</div><div><h2>${L('Admin ব্যবস্থাপনা','Admin management')}</h2><p>${L('শুধু Super Admin নতুন Admin খুলতে ও সব তথ্য বদলাতে পারেন','Only the Super Admin can create admins and change all details')}</p></div></div>`
+  +`<form class="card" onsubmit="createAdmin(event)"><h3>＋ ${L('নতুন Admin ID খুলুন','Create a new Admin ID')}</h3><label>${L('নাম','Name')}</label><input name="an" required><label>${L('মোবাইল','Mobile')}</label><input name="am"><label>${L('ইমেইল','Email')}</label><input name="ae" type="email" required autocomplete="off"><label>${L('পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)','Password (min 6 characters)')}</label><input name="ap" type="text" minlength="6" required autocomplete="new-password"><button class="btn" style="margin-top:10px">${L('Admin ID খুলুন','Create Admin')}</button></form>`
+  +(list.length?list.map(u=>`<div class="card"><b>${esc(u.full_name||'')}</b><br><small>${esc(u.email||'')}</small><label>${L('নাম','Name')}</label><input id="ae_n_${u.id}" value="${esc(u.full_name||'')}"><label>${L('ইমেইল','Email')}</label><input id="ae_e_${u.id}" type="email" value="${esc(u.email||'')}" autocomplete="off"><label>${L('মোবাইল','Mobile')}</label><input id="ae_m_${u.id}" value="${esc(u.mobile||'')}"><label>${L('নতুন পাসওয়ার্ড (বদলাতে না চাইলে খালি রাখুন)','New password (leave empty to keep)')}</label><input id="ae_p_${u.id}" type="text" autocomplete="new-password"><label>${L('অবস্থা','Status')}</label><select id="ae_s_${u.id}"><option value="active" ${u.status!=='inactive'?'selected':''}>${L('সক্রিয়','Active')}</option><option value="inactive" ${u.status==='inactive'?'selected':''}>${L('নিষ্ক্রিয় (লগইন বন্ধ)','Inactive (login blocked)')}</option></select><button class="btn" style="margin-top:10px" onclick="saveAdminEdit('${u.id}')">${L('সেভ করুন','Save')}</button></div>`).join(''):`<div class="card center">${L('অন্য কোনো Admin নেই।','There are no other admins.')}</div>`);
 }
-async function saveAdminEdit(id){const r=await sb.rpc('super_update_admin',{p_id:id,p_name:$('ae_n_'+id).value,p_mobile:$('ae_m_'+id).value,p_status:$('ae_s_'+id).value});msg(r.error?'err':'ok',r.error?r.error.message:t('saved'));if(!r.error)await loadAdminData();render()}
+async function createAdmin(e){
+  e.preventDefault();if(!S.isSuper)return;
+  const f=e.target.elements,b=e.target.querySelector('button'),name=f.an.value.trim(),mobile=f.am.value.trim(),email=f.ae.value.trim().toLowerCase(),pw=f.ap.value;
+  if(pw.length<6)return alert(L('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন','Password must be at least 6 characters'));
+  b.disabled=true;
+  try{
+    const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'admin-create-'+Date.now()}});
+    const {data,error}=await tmp.auth.signUp({email,password:pw,options:{data:{full_name:name,mobile}}});
+    if(error)throw error;
+    if(!data.user||!(data.user.identities||[]).length)throw new Error(L('এই ইমেইলে আগেই আইডি আছে','This email already has an account'));
+    const r=await sb.rpc('super_make_admin',{p_id:data.user.id,p_name:name,p_mobile:mobile});if(r.error)throw r.error;
+    await loadAdminData();msg('ok',L('নতুন Admin ID খোলা হয়েছে: ','New Admin ID created: ')+email);
+  }catch(err){alert(err.message||String(err))}
+  render();
+}
+async function saveAdminEdit(id){const r=await sb.rpc('super_update_admin',{p_id:id,p_name:$('ae_n_'+id).value,p_mobile:$('ae_m_'+id).value,p_status:$('ae_s_'+id).value,p_email:$('ae_e_'+id).value,p_password:$('ae_p_'+id).value||null});msg(r.error?'err':'ok',r.error?r.error.message:t('saved'));if(!r.error)await loadAdminData();render()}
 
 /* ---------- boot ---------- */
 function bootError(e){
