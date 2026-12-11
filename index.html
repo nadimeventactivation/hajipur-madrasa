@@ -1366,87 +1366,8 @@ html.th #app :is(.logo,.top .in>img,.top img,.home-arch .hd>img,
   background-image:none!important;
 }
 
-
-/* PERMANENT EMERALD GREEN & GOLD — SINGLE THEME FOR THE WHOLE APP */
-:root,html,html[data-theme="default"]{
- --em:#08734f;--em2:#0b8a60;--emd:#06432f;--gold:#e6c85e;
- --bg:#063e2d;--card:#07583f;--tx:#f7fff8;--mut:#d3e6dc;--line:rgba(222,190,92,.68);
- --ui-page:#032f22;--ui-panel:rgba(0,65,45,.96);--ui-panel-strong:rgba(0,78,53,.98);
- --ui-text:#f8fff9;--ui-muted:#d3e6dc;--ui-border:rgba(222,190,92,.72);
- --ui-accent:#e6c85e;--ui-button:#08734f;--ui-tile:rgba(3,55,39,.96);
- --ui-input:rgba(1,42,30,.96);--ui-input-text:#fff;--ui-meta:#063e2d;
-}
-html,html body,body,#app,.app-main{background-color:#032f22!important;color:#f8fff9!important;}
-html body{
- background-image:linear-gradient(rgba(0,75,48,.40),rgba(0,45,32,.68)),var(--islamic-wallpaper)!important;
- background-size:auto,470px 835px!important;background-repeat:repeat!important;background-attachment:fixed!important;
-}
-#app,.app-main,.wrap,.grow{background:transparent!important;}
-#app :is(.card,.stat,.nb,.dstrip,.pn,.ad-hero,.ad-tile,.panel,.dashboard,.sheet,
- .modal,.modal-content,.modal-box,.popup,.popup-content,.ayah-card,.ayah-edit,
- .qibla-panel,.nsl,.lite,.time-card,.prayer-item,.strip,.kgrid button,
- .gridm button,.pgrid>div,.times>div,.ad-sum>div,.tile,.tiles button,
- .facts .lite,.notice-card,.list-card,.profile-card,.finance-card,
- .member-card,.visitor-card,.form-panel,.form-card,.settings-panel,
- .settings-card,.admin-panel,.admin-card,.content-panel,.content-card,
- .drawer>div,.desktop-sidebar){
- background:linear-gradient(145deg,#07583f,#03432f)!important;
- color:#f8fff9!important;border:1px solid rgba(222,190,92,.68)!important;
- box-shadow:0 3px 12px rgba(0,0,0,.18)!important;
-}
-#app :is(.card,.stat,.nb,.dstrip,.pn,.ad-hero,.ad-tile,.panel,.dashboard,.sheet,
- .modal,.modal-content,.modal-box,.popup,.popup-content,.ayah-card,.ayah-edit,
- .qibla-panel,.nsl,.lite,.time-card,.prayer-item,.strip,.kgrid button,
- .gridm button,.pgrid>div,.times>div,.ad-sum>div,.tile,.tiles button,
- .facts .lite,.notice-card,.list-card,.profile-card,.finance-card,
- .member-card,.visitor-card,.form-panel,.form-card,.settings-panel,
- .settings-card,.admin-panel,.admin-card,.content-panel,.content-card,
- .drawer>div,.desktop-sidebar) :is(h1,h2,h3,h4,h5,h6,p,small,label,legend,
- span,b,strong,em,i,li,summary,figcaption,th,td,dt,dd,a){
- color:#f8fff9!important;-webkit-text-fill-color:#f8fff9!important;
- opacity:1!important;text-shadow:none!important;
-}
-#app :is(.card,.stat,.nb,.dstrip,.ad-tile,.ayah-card,.ayah-edit,.lite,
- .times>div,.pgrid>div,.ad-sum>div,.form-panel,.form-card)
- :is(small,.muted,.mut,.hint,.help,.description,.desc,.meta,.date,.time){
- color:#d3e6dc!important;-webkit-text-fill-color:#d3e6dc!important;opacity:1!important;
-}
-#app :is(input,textarea,select){
- background:rgba(1,42,30,.96)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
- border:1px solid rgba(222,190,92,.72)!important;
-}
-#app :is(input,textarea,select)::placeholder{color:#d3e6dc!important;-webkit-text-fill-color:#d3e6dc!important;opacity:.85!important;}
-#app select option{background:#032f22!important;color:#fff!important;}
-#app :is(button,.btn,[role="button"]){border-color:rgba(222,190,92,.72)!important;}
-#app .btn.ghost,#app button.ghost{background:rgba(0,78,53,.96)!important;color:#f8fff9!important;}
-#app .btn.gold,#app .pill.gold{background:#e6c85e!important;color:#241b06!important;}
-#app .btn.red,#app .msg.err{background:#8f2525!important;color:#fff!important;}
-#app .times>div.on,#app .pgrid>div.on{background:linear-gradient(145deg,#e6c85e,#c8a24a)!important;color:#173b2d!important;}
-#app .times>div.on *,#app .pgrid>div.on *{color:#173b2d!important;-webkit-text-fill-color:#173b2d!important;}
-#app .thgrid{display:none!important;}
-/* Inline white card/shape styles are converted to the same emerald surface.
-   Logo and uploaded image artwork are deliberately excluded. */
-#app :not(img):not(svg):not(.logo):not(.ds-brand)[style*="background:#fff"],
-#app :not(img):not(svg):not(.logo):not(.ds-brand)[style*="background: #fff"],
-#app :not(img):not(svg):not(.logo):not(.ds-brand)[style*="background-color:#fff"],
-#app :not(img):not(svg):not(.logo):not(.ds-brand)[style*="background-color: #fff"],
-#app :not(img):not(svg):not(.logo):not(.ds-brand)[style*="background:white"],
-#app :not(img):not(svg):not(.logo):not(.ds-brand)[style*="background-color: white"],
-#app :not(img):not(svg):not(.logo):not(.ds-brand)[style*="background: rgb(255, 255, 255)"]{
- background:linear-gradient(145deg,#07583f,#03432f)!important;color:#f8fff9!important;
- border-color:rgba(222,190,92,.68)!important;
-}
-#app .logo,#app .top img,#app .home-arch .hd img,#app .ds-brand img{background:#fff!important;filter:none!important;mix-blend-mode:normal!important;}
-.top,.app-main>.top,nav,.drawer>div,.menu-panel,.modal-header,.nh,.desktop-sidebar,.ad-hero{
- background:linear-gradient(135deg,#07583f,#032f22)!important;color:#f8fff9!important;
- border-color:rgba(222,190,92,.72)!important;
-}
-nav button{color:#d3e6dc!important;}nav button.on,nav button:hover{color:#e6c85e!important;}
-#app .wrap>h1,#app .wrap>h2,#app .page-title,#app .ad-section>h3,#app .section-title{color:#e6c85e!important;}
-#app a:not(.btn){color:#e6c85e!important;}
-
 </style>
-
+<script>try{var __t=JSON.parse(localStorage.getItem('snap')||'{}').theme;if(__t&&__t!=='default'){document.documentElement.dataset.theme=__t;document.documentElement.classList.add('th')}}catch(e){}</script>
 </head>
 <body>
 <div id="app"><div class="spin">…</div></div>
@@ -1844,7 +1765,7 @@ function vAdminDash(){
   const G=a=>`go('app','${a}')`;
   return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('পুরো অ্যাপের ব্যবস্থাপনা','Manage the whole app')}</p></div></div>`
   +(S.isSuper?adSection('view','🔒 মাস্টার প্রাইভেসি লক (শুধু Super Admin)','🔒 Master Privacy Lock (Super Admin only)',adItem('toggleMasterLock()',S.lockOn?'🔓':'🔒',S.lockOn?'লক OFF করুন':'লক ON করুন',S.lockOn?'Turn lock OFF':'Turn lock ON',S.lockOn?'এখন লক ON — শুধু আপনি অ্যাপ দেখছেন':'এখন লক OFF — অ্যাপ সবার জন্য চালু',S.lockOn?'Lock is ON — only you can use the app':'Lock is OFF — app is open to everyone')+adItem("go('app','adminedit')",'🛡️','Admin ব্যবস্থাপনা','Admin management','নতুন Admin খুলুন, ইমেইল-পাসওয়ার্ডসহ সব বদলান','Create admins, change email, password and all details')):'')
-  
+  +(S.isSuper?adSection('view','🎨 অ্যাপ থিম (শুধু Super Admin)','🎨 App Theme (Super Admin only)',adItem(G('themes'),'🎨','অ্যাপ থিম পরিবর্তন','Change app theme','ঈদ, রমজান, শীত ইত্যাদি: ডিজাইন, রং ও আইকন','Eid, Ramadan, winter and more: design, colours and icons')):'')
   +adSection('view','ব্যবস্থাপনা','Management',
      adItem(G('accounts'),'📒','হিসাব (Accounts)','Accounts','জমা, খরচ, রিপোর্ট ও ব্যালেন্স','Income, expenses, reports and balances')
     +adItem(G('idmgmt'),'👥','সদস্য ব্যবস্থাপনা','Member management','দাতা সদস্য ও মাসিক জমা/বাকি','Donor members and monthly paid/due')
@@ -2065,7 +1986,7 @@ function aboutUsFolder(){
  return backB()+`<div class="card"><h2>📚 ${L('একাডেমিক তথ্য','Academic Information')}</h2><p style="color:var(--mut);margin-top:0">${L('মাদ্রাসার শিক্ষা, শিক্ষক, শিক্ষার্থী ও অন্যান্য কার্যক্রম এক জায়গায়।','Explore the madrasa’s academic programmes, teachers, students and activities in one place.')}</p><div class="tiles">${items.map(x=>`<button onclick="go('app','${x[0]}')">${ico(x[1])}${L(x[2],x[3])}</button>`).join('')}</div></div>`;
 }
 
-function homeAdmin(){const c=homeCfg();return backB()+`<div class="card"><h2>🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</h2><p>${L('প্রতিটি অপশন Show/Hide করুন এবং Order নম্বর দিয়ে অবস্থান ঠিক করুন।','Show or hide each option and set its position using the order number.')}</p><form onsubmit="saveHomeConfig(event)"><h3>💬 ${L('Welcome Message Edit','Welcome Message Edit')}</h3><p style="color:var(--mut);margin:0 0 8px">${L('হোম পেজের দুই লাইনের বার্তা এখান থেকে পরিবর্তন করুন। প্রথম লাইন Gold এবং দ্বিতীয় লাইন White দেখাবে।','Edit the two welcome lines shown on the home page. The first line is Gold and the second is White.')}</p><label>${L('প্রথম লাইন — বাংলা','First line — Bangla')}</label><input name="welcome_title_bn" maxlength="90" value="${esc(c.welcome.title_bn)}" placeholder="আসসালামু আলাইকুম"><label>${L('দ্বিতীয় লাইন — বাংলা','Second line — Bangla')}</label><input name="welcome_subtitle_bn" maxlength="120" value="${esc(c.welcome.subtitle_bn)}" placeholder="আমাদের মাদ্রাসার অ্যাপে স্বাগতম"><label>${L('প্রথম লাইন — English','First line — English')}</label><input name="welcome_title_en" maxlength="90" value="${esc(c.welcome.title_en)}" placeholder="Assalamu Alaikum"><label>${L('দ্বিতীয় লাইন — English','Second line — English')}</label><input name="welcome_subtitle_en" maxlength="120" value="${esc(c.welcome.subtitle_en)}" placeholder="Welcome to our madrasa app">${S.isSuper?`<h3>🔐 ${L('Super Admin — Menu Management','Super Admin — Menu Management')}</h3><p style="color:var(--mut);margin:0 0 10px">${L('প্রতিটি মেনু Show/Hide করুন। 📁 টিক দিলে অপশনটি Academic Information ফোল্ডারে যাবে; টিক তুলে দিলে সরাসরি Home Page-এ থাকবে।','Show/hide each menu item. Tick 📁 to place it inside Academic Information; untick to show it directly on the Home Page.')}</p><div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn sm" onclick="setMenuFolder('all')">📁 ${L('সব অপশন ফোল্ডারে নিন','Move all into Academic Information')}</button><button type="button" class="btn sm ghost" onclick="setMenuFolder('none')">🏠 ${L('সব অপশন হোমে আনুন','Move all to Home Page')}</button><button type="button" class="btn sm ghost" onclick="setMenuVisibility(true)">${L('সব অপশন Show','Show all')}</button></div>${c.tiles.map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:7px 0"><label style="flex:1;min-width:180px"><input type="checkbox" style="width:auto;margin-right:6px" name="tile_${x.id}" ${x.show?'checked':''}> ${L(d[2],d[3])}</label><label style="min-width:170px;font-size:13px"><input type="checkbox" style="width:auto;margin-right:6px" name="folder_${x.id}" ${c.folder.includes(x.id)?'checked':''}> 📁 ${L('Academic Information-এ','In Academic Information')}</label><label style="font-size:12px">${L('ক্রম','Order')} <input name="tileorder_${x.id}" type="number" min="1" value="${x.order}" style="width:65px"></label></div>`}).join('')}`:`<div class="msg">🔒 ${L('মেনু ব্যবস্থাপনা শুধু Super Admin-এর জন্য সংরক্ষিত।','Menu Management is reserved for Super Admin.')}</div>`}<h3>🧭 ${L('Super Admin — Sidebar / Menu Bar Control','Super Admin — Sidebar / Menu Bar Control')}</h3><p style="color:var(--mut);margin:0 0 10px">${L('Admin-এর বাম পাশের Menu Bar ও মোবাইল Menu-তে কোন অপশন থাকবে তা বেছে নিন। শুধু Dashboard রাখতে চাইলে Dashboard ছাড়া বাকিগুলো untick করুন।','Choose which options appear in the Admin sidebar and mobile menu. To keep Dashboard only, uncheck every item except Dashboard.')}</p><div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn sm" onclick="setAdminMenu('all')">${L('সব অপশন রাখুন','Show all options')}</button><button type="button" class="btn sm ghost" onclick="setAdminMenu('dashboard')">${L('শুধু Dashboard রাখুন','Dashboard only')}</button><button type="button" class="btn sm ghost" onclick="setAdminMenu('none')">${L('সব অপশন বাদ দিন','Hide all options')}</button></div>${[['home','হোম','Home'],['admin','ড্যাশবোর্ড','Dashboard'],['accounts','হিসাব','Accounts'],['idmgmt','সদস্য ব্যবস্থাপনা','Member Management'],['visitors','Visitor ID','Visitor IDs'],['notifs','নোটিফিকেশন','Notifications'],['profile','প্রোফাইল','Profile']].map(([id,bn,en])=>`<label style="display:block;padding:7px 0;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:auto;margin-right:7px" name="adminmenu_${id}" ${c.adminMenu.includes(id)?'checked':''}> ${L(bn,en)}</label>`).join('')}<h3>${L('হোম পেজ সেকশন','Home Page Sections')}</h3>${c.sections.map(x=>{const d=HOME_SECTION_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" style="width:auto;margin-right:6px" name="sec_${x.id}" ${x.show?'checked':''}> ${L(d[1],d[2])}</label></div>`}).join('')}<button class="btn">${L('সেভ করুন','Save')}</button></form></div>`}
+function homeAdmin(){const c=homeCfg();return backB()+`<div class="card"><h2>🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</h2><p>${L('প্রতিটি অপশন Show/Hide করুন এবং Order নম্বর দিয়ে অবস্থান ঠিক করুন।','Show or hide each option and set its position using the order number.')}</p><form onsubmit="saveHomeConfig(event)"><h3>💬 ${L('Welcome Message Edit','Welcome Message Edit')}</h3><p style="color:var(--mut);margin:0 0 8px">${L('হোম পেজের দুই লাইনের বার্তা এখান থেকে পরিবর্তন করুন। প্রথম লাইন Gold এবং দ্বিতীয় লাইন White দেখাবে।','Edit the two welcome lines shown on the home page. The first line is Gold and the second is White.')}</p><label>${L('প্রথম লাইন — বাংলা','First line — Bangla')}</label><input name="welcome_title_bn" maxlength="90" value="${esc(c.welcome.title_bn)}" placeholder="আসসালামু আলাইকুম"><label>${L('দ্বিতীয় লাইন — বাংলা','Second line — Bangla')}</label><input name="welcome_subtitle_bn" maxlength="120" value="${esc(c.welcome.subtitle_bn)}" placeholder="আমাদের মাদ্রাসার অ্যাপে স্বাগতম"><label>${L('প্রথম লাইন — English','First line — English')}</label><input name="welcome_title_en" maxlength="90" value="${esc(c.welcome.title_en)}" placeholder="Assalamu Alaikum"><label>${L('দ্বিতীয় লাইন — English','Second line — English')}</label><input name="welcome_subtitle_en" maxlength="120" value="${esc(c.welcome.subtitle_en)}" placeholder="Welcome to our madrasa app">${S.isSuper?ribbonAdminHtml(c):''}${S.isSuper?`<h3>🔐 ${L('Super Admin — Menu Management','Super Admin — Menu Management')}</h3><p style="color:var(--mut);margin:0 0 10px">${L('প্রতিটি মেনু Show/Hide করুন। 📁 টিক দিলে অপশনটি Academic Information ফোল্ডারে যাবে; টিক তুলে দিলে সরাসরি Home Page-এ থাকবে।','Show/hide each menu item. Tick 📁 to place it inside Academic Information; untick to show it directly on the Home Page.')}</p><div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn sm" onclick="setMenuFolder('all')">📁 ${L('সব অপশন ফোল্ডারে নিন','Move all into Academic Information')}</button><button type="button" class="btn sm ghost" onclick="setMenuFolder('none')">🏠 ${L('সব অপশন হোমে আনুন','Move all to Home Page')}</button><button type="button" class="btn sm ghost" onclick="setMenuVisibility(true)">${L('সব অপশন Show','Show all')}</button></div>${c.tiles.map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:7px 0"><label style="flex:1;min-width:180px"><input type="checkbox" style="width:auto;margin-right:6px" name="tile_${x.id}" ${x.show?'checked':''}> ${L(d[2],d[3])}</label><label style="min-width:170px;font-size:13px"><input type="checkbox" style="width:auto;margin-right:6px" name="folder_${x.id}" ${c.folder.includes(x.id)?'checked':''}> 📁 ${L('Academic Information-এ','In Academic Information')}</label><label style="font-size:12px">${L('ক্রম','Order')} <input name="tileorder_${x.id}" type="number" min="1" value="${x.order}" style="width:65px"></label></div>`}).join('')}`:`<div class="msg">🔒 ${L('মেনু ব্যবস্থাপনা শুধু Super Admin-এর জন্য সংরক্ষিত।','Menu Management is reserved for Super Admin.')}</div>`}<h3>🧭 ${L('Super Admin — Sidebar / Menu Bar Control','Super Admin — Sidebar / Menu Bar Control')}</h3><p style="color:var(--mut);margin:0 0 10px">${L('Admin-এর বাম পাশের Menu Bar ও মোবাইল Menu-তে কোন অপশন থাকবে তা বেছে নিন। শুধু Dashboard রাখতে চাইলে Dashboard ছাড়া বাকিগুলো untick করুন।','Choose which options appear in the Admin sidebar and mobile menu. To keep Dashboard only, uncheck every item except Dashboard.')}</p><div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn sm" onclick="setAdminMenu('all')">${L('সব অপশন রাখুন','Show all options')}</button><button type="button" class="btn sm ghost" onclick="setAdminMenu('dashboard')">${L('শুধু Dashboard রাখুন','Dashboard only')}</button><button type="button" class="btn sm ghost" onclick="setAdminMenu('none')">${L('সব অপশন বাদ দিন','Hide all options')}</button></div>${[['home','হোম','Home'],['admin','ড্যাশবোর্ড','Dashboard'],['accounts','হিসাব','Accounts'],['idmgmt','সদস্য ব্যবস্থাপনা','Member Management'],['visitors','Visitor ID','Visitor IDs'],['notifs','নোটিফিকেশন','Notifications'],['profile','প্রোফাইল','Profile']].map(([id,bn,en])=>`<label style="display:block;padding:7px 0;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:auto;margin-right:7px" name="adminmenu_${id}" ${c.adminMenu.includes(id)?'checked':''}> ${L(bn,en)}</label>`).join('')}<h3>${L('হোম পেজ সেকশন','Home Page Sections')}</h3>${c.sections.map(x=>{const d=HOME_SECTION_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" style="width:auto;margin-right:6px" name="sec_${x.id}" ${x.show?'checked':''}> ${L(d[1],d[2])}</label></div>`}).join('')}<button class="btn">${L('সেভ করুন','Save')}</button></form></div>`}
 function setMenuFolder(mode){const f=document.querySelector('form[onsubmit="saveHomeConfig(event)"]');if(!f||!S.isSuper)return;HOME_TILE_DEFAULTS.forEach(d=>{const e=f.elements['folder_'+d[0]];if(e)e.checked=mode==='all'});}
 function setMenuVisibility(show){const f=document.querySelector('form[onsubmit="saveHomeConfig(event)"]');if(!f||!S.isSuper)return;HOME_TILE_DEFAULTS.forEach(d=>{const e=f.elements['tile_'+d[0]];if(e)e.checked=!!show;});}
 function setAdminMenu(mode){const f=document.querySelector('form[onsubmit="saveHomeConfig(event)"]');if(!f||!S.isSuper)return;['home','admin','accounts','idmgmt','visitors','notifs','profile'].forEach(id=>{const e=f.elements['adminmenu_'+id];if(e)e.checked=mode==='all'||(mode==='dashboard'&&id==='admin');});}
@@ -2451,7 +2372,7 @@ async function loadHome(){
       S.donorsCount=S.donors.length;
     }
   }
-  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.theme='default';S.themePrev=null;S.themeEffects=false;applyTheme.cur=null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
+  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.theme=(v.theme&&v.theme.id)||'default';S.themeEffects=v.theme_effects?.enabled!==false;applyTheme.cur=null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
   saveSnap();
 }
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
@@ -2597,28 +2518,41 @@ function desktopSidebar(){
 function vApp(){
   if(S.tab==='notices')S.tab='home';
   if(!S.profile&&['notifs','users','profile','manage','mod','admin','accounts','idmgmt','entry'].includes(S.tab))S.tab='home';
-  if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry','adminedit'].includes(S.tab))S.tab='home';
+  if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry','adminedit','themes'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='themes')c=vHome();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='visitors')c=vVisitors();else if(S.tab==='visitorfinance')c=vVisitorFinance();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='accounts')c=vAdminAccounts();else if(S.tab==='adminedit')c=vAdminEdit();else if(S.tab==='idmgmt')c=vAdminIds();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='themes')c=vThemes();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='visitors')c=vVisitors();else if(S.tab==='visitorfinance')c=vVisitorFinance();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='accounts')c=vAdminAccounts();else if(S.tab==='adminedit')c=vAdminEdit();else if(S.tab==='idmgmt')c=vAdminIds();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
   if(S.tab!=='home'&&c&&!c.includes('←'))c=backB()+c;
   return `${desktopSidebar()}<div class="app-main">${(S.tab==='home'?'':topBar())}<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}</div>`;
 }
 /* ---------- App themes (Super Admin picks, everyone sees) ---------- */
 const THEMES={
- default:{n:['পান্না সবুজ ও সোনালি','Emerald Green & Gold'],e:'🕌',d:['স্থায়ী পান্না সবুজ ও সোনালি থিম','Permanent emerald green and gold theme'],sw:['#032f22','#08734f','#e6c85e'],meta:'#063e2d'}
+ default:{n:['বর্তমান থিম','Current theme'],e:'🕌',d:['পান্না সবুজ ও সোনালি, আগের মতোই','Emerald and gold, as before'],sw:['#06432f','#12a56f','#e6c85e'],meta:'#0c3d24'},
+ eid:{n:['ঈদ থিম','Eid theme'],e:'🎉',d:['উজ্জ্বল সবুজ-সোনালি, মোটা সোনালি আইকন, ঝিলমিল ও রঙিন কনফেটি','Bright green-gold, bold golden icons, sparkles and confetti'],sw:['#054e37','#12a56f','#f6d86f'],meta:'#054e37',rib:['🌙 ঈদ মোবারক','🌙 Eid Mubarak']},
+ ramadan:{n:['রমজান থিম','Ramadan theme'],e:'🌙',d:['গাঢ় নীলচে-বেগুনি রাত, ঝুলন্ত চাঁদ ও তারা, জ্বলমলে আকাশ','Deep indigo night, hanging moons and stars, twinkling sky'],sw:['#120a38','#6a4bd6','#f0c75a'],meta:'#120a38',rib:['🌙 রমজান মোবারক','🌙 Ramadan Mubarak']},
+ hijri:{n:['হিজরি নববর্ষ থিম','Hijri New Year theme'],e:'✨',d:['গাঢ় ফিরোজা-নীল ও সোনালি, ভেসে ওঠা তারা','Deep teal-blue and gold with rising stars'],sw:['#04293d','#16a2cc','#e8c76a'],meta:'#04293d',rib:['✨ নতুন হিজরি বর্ষের শুভেচ্ছা','✨ Happy Hijri New Year']},
+ winter:{n:['শীতকালীন থিম','Winter theme'],e:'❄️',d:['বরফ-নীল রং, কাচের মতো প্যানেল, সরু আইকন ও ঝরে পড়া তুষার','Icy blue, frosted-glass panels, slim icons and falling snow'],sw:['#0c2a4a','#4a9ee0','#e4f4ff'],meta:'#0c2a4a',rib:['❄️ শীতের শুভেচ্ছা','❄️ Winter greetings']},
+ victory:{n:['বিজয় দিবস থিম','Victory Day theme'],e:'🎆',d:['লাল-সবুজ, লাল বর্ডার ও আইকন, লাল-সবুজ কনফেটি','Red and green, red accents, red-green confetti'],sw:['#03382a','#0aa175','#ff5b6e'],meta:'#03382a',rib:['🎆 মহান বিজয় দিবসের শুভেচ্ছা','🎆 Happy Victory Day']},
+ royal:{n:['রাজকীয় কালো-সোনালি থিম','Royal Black & Gold theme'],e:'👑',d:['কালো রাত ও খাঁটি সোনালি, ঝিকমিক তারা, গম্ভীর ডিজাইন','Black night and rich gold with glittering stars'],sw:['#09080a','#b98a1a','#f0cf7a'],meta:'#09080a'},
+ mono:{n:['সাদা-কালো থিম','Black & White theme'],e:'◐',d:['পরিষ্কার সাদা প্যানেল, কালো হেডার ও মিনিমাল ডিজাইন','Clean white panels, black headers and a minimal monochrome design'],sw:['#111111','#f4f4f4','#ffffff'],meta:'#111111'},
+ desert:{n:['মরুভূমি থিম','Desert Sand theme'],e:'🏜️',d:['উষ্ণ বালি-বাদামি ও কমলা, উড়ন্ত বালুকণা','Warm sand-brown and amber with drifting sand'],sw:['#6b3f14','#d27d2a','#ffe6b0'],meta:'#6b3f14'},
+ monsoon:{n:['বর্ষা থিম','Monsoon theme'],e:'🌧️',d:['মেঘলা সবুজ-নীল, শান্ত রং, ঝিরঝির বৃষ্টি','Rainy teal-grey, calm colours and falling rain'],sw:['#0b2326','#2fa7ad','#b8f1ec'],meta:'#0b2326',rib:['🌧️ বর্ষার শুভেচ্ছা','🌧️ Monsoon greetings']},
+ spring:{n:['বসন্ত থিম','Spring theme'],e:'🌸',d:['গোলাপি-বেগুনি ও বাসন্তী হলুদ, পাপড়ির আকারের বাটন, ঝরা ফুল','Rose and spring yellow, petal-shaped buttons, falling blossoms'],sw:['#3a1030','#de5a9c','#ffd23f'],meta:'#3a1030',rib:['🌸 বসন্তের শুভেচ্ছা','🌸 Spring greetings']}
 };
-const themeId=()=>'default';
+const themeId=()=>{const t=S.themePrev||S.theme||'default';return THEMES[t]?t:'default'};
 function ribbonText(id){const t=THEMES[id],o=homeCfg().ribbon.t[id]||{},bn=o.bn||(t.rib?t.rib[0]:''),en=o.en||(t.rib?t.rib[1]:'');return S.lang==='bn'?(bn||en):(en||bn)}
 function themeRibbon(){const id=themeId();if(id==='default')return '';const rb=homeCfg().ribbon;if(!rb.show||(rb.t[id]&&rb.t[id].off))return '';const x=ribbonText(id);return x?`<div class="thrib">${esc(x)}</div>`:''}
-function ribbonAdminHtml(){return ''}
-function readRibbonForm(){return homeCfg().ribbon}
+function ribbonAdminHtml(c){
+  if(!S.isSuper)return '';
+  const ids=Object.keys(THEMES).filter(k=>k!=='default');
+  return `<h3>🎉 ${L('থিমের শুভেচ্ছা বার্তা','Theme greeting message')}</h3><p style="color:var(--mut);margin:0 0 8px">${L('থিম চালু থাকলে হোমে যে বার্তা (যেমন ঈদ মোবারক) দেখায়। এখান থেকে লুকানো বা লেখা বদলানো যায়। খালি রাখলে ডিফল্ট লেখা দেখাবে।','The greeting shown on the home page while a theme is active (for example Eid Mubarak). Hide it or change the text here. Leave blank to use the default text.')}</p><label style="font-weight:700"><input type="checkbox" style="width:auto;margin-right:6px" name="rib_show" ${c.ribbon.show?'checked':''}> ${L('শুভেচ্ছা বার্তা দেখান (সব থিমে)','Show greeting message (all themes)')}</label>`+ids.map(id=>{const t=THEMES[id],o=c.ribbon.t[id]||{};return `<div style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px"><b>${t.e} ${L(t.n[0],t.n[1])}</b><label style="font-weight:400"><input type="checkbox" style="width:auto;margin-right:6px" name="ribon_${id}" ${o.off?'':'checked'}> ${L('এই থিমে দেখান','Show in this theme')}</label><input name="ribbn_${id}" maxlength="80" value="${esc(o.bn||'')}" placeholder="${esc(t.rib?t.rib[0]:L('বাংলা লেখা','Bangla text'))}" style="margin-top:6px"><input name="ribbe_${id}" maxlength="80" value="${esc(o.en||'')}" placeholder="${esc(t.rib?t.rib[1]:'English text')}" style="margin-top:6px"></div>`}).join('');
+}
+function readRibbonForm(f){if(!S.isSuper)return homeCfg().ribbon;const t={};Object.keys(THEMES).filter(k=>k!=='default').forEach(id=>{t[id]={bn:(f.elements['ribbn_'+id]?.value||'').trim(),en:(f.elements['ribbe_'+id]?.value||'').trim(),off:!f.elements['ribon_'+id]?.checked}});return {show:!!f.elements.rib_show?.checked,t}}
 function applyTheme(){
- S.theme='default';S.themePrev=null;
- if(applyTheme.cur==='default')return;
- applyTheme.cur='default';
- const h=document.documentElement;h.dataset.theme='default';h.classList.remove('th');
- const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content='#063e2d';
- const deco=document.getElementById('thdeco');if(deco)deco.remove();
+  if(S.tab!=='themes'&&S.themePrev)S.themePrev=null;
+  const id=themeId();if(applyTheme.cur===id)return;applyTheme.cur=id;
+  const h=document.documentElement;h.dataset.theme=id;h.classList.toggle('th',id!=='default');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[id].meta;
+  buildDeco(id);
 }
 function buildDeco(id){
   const old=document.getElementById('thdeco');if(old)old.remove();
@@ -2665,7 +2599,19 @@ async function saveThemeEffects(enabled){
            value.enabled?'Theme animations enabled':'Theme animations hidden'));
 }
 function vThemes(){
- return `<div class="card"><h2>🕌 ${L('স্থায়ী Emerald Green & Gold Theme','Permanent Emerald Green & Gold Theme')}</h2><p>${L('এই অ্যাপে একটি মাত্র Green & Gold Theme রাখা হয়েছে। সব পেজ একই থিম অনুসরণ করবে।','This app uses one permanent Green & Gold theme across every page.')}</p></div>`;
+  if(!S.isSuper)return vHome();
+  const cur=themeId(),act=S.theme||'default';
+  return `<div class="card"><h2>🎨 ${L('অ্যাপ থিম','App Theme')}</h2><p>${L('একটি থিমে চাপলে সাথে সাথে প্রিভিউ দেখবেন, শুধু আপনার ফোনে। "সবার জন্য চালু করুন" চাপলে সব ব্যবহারকারীর অ্যাপে বদলে যাবে।','Tap a theme to preview it on your phone only. Press "Apply for everyone" to change the app for all users.')}</p><div class="thgrid">${Object.keys(THEMES).map(id=>{const t=THEMES[id];return `<button class="thcard ${cur===id?'on':''}" onclick="previewTheme('${id}')"><span class="thsw">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${t.e} ${L(t.n[0],t.n[1])}</b><small>${L(t.d[0],t.d[1])}</small>${act===id?`<em>${L('এখন চালু','Active')}</em>`:''}</button>`}).join('')}</div>${S.themePrev?`<button class="btn" onclick="saveTheme()">✅ ${L('সবার জন্য চালু করুন','Apply for everyone')}: ${L(THEMES[S.themePrev].n[0],THEMES[S.themePrev].n[1])}</button><button class="btn ghost" onclick="previewTheme(null)">↩ ${L('প্রিভিউ বাদ দিন','Cancel preview')}</button>`:`<p><small>${L('এখন সবার জন্য চালু: ','Currently active for everyone: ')}<b>${L(THEMES[act].n[0],THEMES[act].n[1])}</b></small></p>`}
+  <div style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.06)">
+    <h3 style="margin:0 0 6px">🎊 ${L('কনফেটি ও তুষার অ্যানিমেশন নিয়ন্ত্রণ','Confetti & Snowfall Animation Control')}</h3>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--mut)">${L('এই সুইচ OFF করলে ঈদ/বিজয় দিবসের কনফেটি, শীতের তুষার, ঝিলমিলসহ সব Theme Animation সঙ্গে সঙ্গে বন্ধ ও Hide হবে। Theme-এর রং ও ডিজাইন অপরিবর্তিত থাকবে। এই নিয়ন্ত্রণ শুধু Super Admin-এর জন্য।','Turn this OFF to immediately stop and hide all theme animations, including Eid/Victory confetti, winter snowfall and sparkles. Theme colours and design remain unchanged. Super Admin only.')}</p>
+    <label style="display:flex;align-items:center;gap:9px;font-weight:700;margin:0">
+      <input type="checkbox" style="width:20px;height:20px;margin:0" ${S.themeEffects===false?'':'checked'} onchange="saveThemeEffects(this.checked)">
+      ${L('সব Theme Animation চালু রাখুন (OFF = Stop / Hide)','Show Theme Animations (OFF = Stop / Hide')}
+    </label>
+    <small>${L('OFF করলে সব ডিভাইসে কনফেটি, তুষার ও অন্যান্য অ্যানিমেশন বন্ধ থাকবে। আবার ON করলে চালু হবে।','OFF stops confetti, snow and all other theme effects on every device. Turn ON to show them again.')}</small>
+  </div>
+  </div>`;
 }
 function render(){
   applyTheme();
