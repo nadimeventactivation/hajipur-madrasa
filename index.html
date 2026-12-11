@@ -124,7 +124,7 @@ html,body{background:#0f4a2c fixed}
 .hd img{width:58px;height:58px;border-radius:50%;background:#fff;flex:none}
 .hd div{flex:1;font-weight:700;font-size:clamp(13px,4.2vw,22px);line-height:1.35;border-left:2px solid #d9b64e;padding-left:8px}
 .hd div span{display:block;color:#f5d77a}
-.slider{margin:0 0 10px;border:3px solid #e6c66a;aspect-ratio:37/12}
+.slider{margin:0 0 10px;border:3px solid #e6c66a;aspect-ratio:16/9}
 .slider>img{object-fit:cover}
 .pn{background:linear-gradient(135deg,#1b6a40,#0c3d24);border:1px solid #4d8560;border-radius:20px;color:#fff;padding:10px;margin-bottom:10px;box-shadow:0 4px 10px #0005}
 .greet{display:flex;align-items:center;gap:8px;text-align:center;font-size:12px}
@@ -151,7 +151,7 @@ html,body{background:#0f4a2c fixed}
 .wrap{max-width:1100px!important;width:100%;margin:0 auto;padding:20px}
 .wrap>.card,.wrap>form{max-width:760px;margin-left:auto;margin-right:auto}
 .tiles{gap:14px}.tiles button{padding:22px 6px;font-size:17px}
-.slider{aspect-ratio:16/5}
+.slider{aspect-ratio:16/9;max-width:800px;margin:0 auto 10px}
 .hd div{font-size:28px}
 }
 
@@ -306,7 +306,7 @@ html,body,#app{background-color:#063e2d!important;background-image:linear-gradie
  .app-main>.fa footer b{color:#c8a24a!important}
  .home-arch{max-width:1500px;margin:0 auto 22px}
  .home-arch .hd{border-radius:16px}
- .slider{aspect-ratio:21/7;max-height:360px}
+ .slider{aspect-ratio:16/9;max-width:800px;max-height:none;margin:0 auto 10px}
  .tiles{grid-template-columns:repeat(4,minmax(150px,1fr));gap:16px}
  .gridm{grid-template-columns:repeat(4,minmax(150px,1fr))}
  .pn{margin:18px 0;padding:20px;border-radius:18px}
@@ -1130,8 +1130,8 @@ function gridHome(){
  c.sort((a,b)=>a.order-b.order);
  const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
- return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
- +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`
+ return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')
+ +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
  +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x.id}')">${ico(x.icon)}${x.label}</button>`).join('')}</div>`
 
  +(section('prayer')?`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`:'')
@@ -1223,7 +1223,7 @@ async function toggleAbout(id){const x=S.about.find(y=>y.id===id),r=await sb.fro
 async function delAbout(id){const x=S.about.find(y=>y.id===id);if(!confirm(x.title+' — '+L('মুছে ফেলবেন?','Delete?')))return;const r=await sb.from('about_sections').delete().eq('id',id);if(r.error)return alert(r.error.message);await loadAbout();saveSnap();render()}
 function vSite(){
   if(S.profile?.role!=='admin')return vHome();const m=M();
-  return vAbout()+`<form class="card" onsubmit="saveSite(event)"><h2>${L('মাদ্রাসার মূল তথ্য ও লোগো','Basic info & logo')}</h2>${SF.map(([k,lb,ty])=>{const v=k==='mission'?(m.mission||[]).join('\n'):(m[k]??'');return `<label>${lb}</label>`+(ty==='area'?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" type="${ty}" value="${esc(v)}">`)}).join('')}<label>${L('লোগো (নতুন দিলে বদলাবে)','Logo')}</label><input name="logo" type="file" accept="image/*"><label>${L('হোম ব্যানার (স্লাইড না থাকলে এটি দেখাবে)','Home banner')}</label><input name="banner" type="file" accept="image/*"><button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
+  return vAbout()+`<form class="card" onsubmit="saveSite(event)"><h2>${L('মাদ্রাসার মূল তথ্য ও লোগো','Basic info & logo')}</h2>${SF.map(([k,lb,ty])=>{const v=k==='mission'?(m.mission||[]).join('\n'):(m[k]??'');return `<label>${lb}</label>`+(ty==='area'?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" type="${ty}" value="${esc(v)}">`)}).join('')}<label>${L('লোগো (নতুন দিলে বদলাবে)','Logo')}</label><input name="logo" type="file" accept="image/*"><label>${L('হোম ব্যানার (স্লাইড না থাকলে এটি দেখাবে, ১৬:৯ মাপের ছবি ভালো)','Home banner')}</label><input name="banner" type="file" accept="image/*"><button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
 }
 async function saveSite(e){
   e.preventDefault();const f=e.target,b=f.querySelector('button'),o={};b.disabled=true;
@@ -1402,7 +1402,7 @@ notices:{tbl:'notices',lab:['নোটিশ ফটো স্লাইডার'
  F:[['image_url',['নোটিশের ছবি','Notice photo'],'img',1],['title',['নোটিশ শিরোনাম','Notice title'],'text',1],['published_on',['প্রকাশের তারিখ','Date'],'date'],['body',['বিস্তারিত লেখা (ছবির নিচে দেখাবে)','Details (shown below the photo)'],'area'],['contact_name',['যোগাযোগকারীর নাম','Contact person name'],'text'],['contact_phone',['যোগাযোগকারীর মোবাইল নম্বর','Contact person mobile number'],'text']]},
 gallery:{tbl:'gallery_items',lab:['ছবি গ্যালারি','Photo Gallery'],ord:'created_at',desc:1,big:1,
  v:r=>({t:r.title||r.activity,s:[r.activity,r.item_year].filter(Boolean).join(' · '),b:r.caption,i:r.url}),
- F:[['url',['ছবি','Photo'],'img',1],['title',['শিরোনাম','Title'],'text'],['activity',['কার্যক্রম','Activity'],'text'],['caption',['ক্যাপশন','Caption'],'text'],['item_year',['সাল','Year'],'number'],['is_slide',['হোম স্লাইডারে দেখাবে','Show in home slider'],'bool'],['is_featured',['বিশেষ','Featured'],'bool']]}
+ F:[['url',['ছবি','Photo'],'img',1],['title',['শিরোনাম','Title'],'text'],['activity',['কার্যক্রম','Activity'],'text'],['caption',['ক্যাপশন','Caption'],'text'],['item_year',['সাল','Year'],'number'],['is_slide',['হোম স্লাইডারে দেখাবে (১৬:৯ মাপে নিজে থেকে ঠিক হবে)','Show in home slider (auto-fitted to 16:9)'],'bool'],['is_featured',['বিশেষ','Featured'],'bool']]}
 ,results:{tbl:'exam_results',lab:['ফলাফল','Results'],ord:'created_at',desc:1,
  v:r=>({t:r.student_name,s:[r.exam_name,r.exam_year,r.class_name].filter(Boolean).join(' · '),b:r.result_text}),
  F:[['exam_name',['পরীক্ষার নাম','Exam'],'text',1],['exam_year',['সাল','Year'],'number'],['class_name',['শ্রেণি','Class'],'text'],['student_name',['শিক্ষার্থীর নাম','Student'],'text',1],['result_text',['ফলাফল (জিপিএ / নম্বর / বিভাগ)','Result'],'text',1]]},
@@ -1453,6 +1453,10 @@ async function loadHome(){
   saveSnap();
 }
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
+function fit169(f){return new Promise(res=>{const im=new Image();im.onload=()=>{const W=1280,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),r=im.width/im.height;
+  if(Math.abs(r-16/9)<.03){g.drawImage(im,0,0,W,H)}
+  else{const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;g.fillStyle='#06452f';g.fillRect(0,0,W,H);try{g.filter='blur(28px)'}catch(e){}g.drawImage(im,(W-w)/2,(H-h)/2,w,h);try{g.filter='none'}catch(e){}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,W,H);const q=Math.min(W/im.width,H/im.height),w2=im.width*q,h2=im.height*q;g.drawImage(im,(W-w2)/2,(H-h2)/2,w2,h2)}
+  c.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
 async function upImg(f,folder){const b=await shrink(f),p=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;const r=await sb.storage.from('public-media').upload(p,b,{contentType:'image/jpeg'});if(r.error)throw r.error;return sb.storage.from('public-media').getPublicUrl(p).data.publicUrl}
 function card(m,r){const v=m.v(r);return `<div class="card" style="${r.is_active===false?'opacity:.55':''}">${m.big&&v.i?`<img src="${esc(v.i)}" style="width:100%;border-radius:12px;margin-bottom:8px;display:block">`:''}<div style="display:flex;gap:12px;align-items:flex-start">${!m.big&&v.i?`<img src="${esc(v.i)}" style="width:84px;height:84px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);flex:none">`:''}<div style="min-width:0"><b>${esc(v.t||'')}</b>${v.s?`<div style="color:var(--mut);font-size:14px">${esc(v.s)}</div>`:''}${v.b?`<p style="margin:6px 0 0;font-size:15px">${esc(v.b)}</p>`:''}</div></div></div>`}
 function vRead(k){
@@ -1465,10 +1469,10 @@ async function bulkUp(inp,slide){
   const fs=[...inp.files];if(!fs.length)return;
   if(fs.length>20){inp.value='';return alert(L('একবারে সর্বোচ্চ ২০টি ছবি','Maximum 20 photos at once'))}
   const title=$('bk_t').value.trim()||null,year=+$('bk_y').value||null;let ok=0,err='';inp.disabled=true;
-  for(const f of fs){try{const url=await upImg(f,'media/gallery_items');const r=await sb.from('gallery_items').insert({url,title,item_year:year,is_slide:slide,created_by:S.session.user.id});if(r.error)throw r.error;ok++}catch(e){err=e.message}$('bk_s').textContent=toBn(ok)+' / '+toBn(fs.length)}
+  for(const f of fs){try{const url=await upImg(slide?await fit169(f):f,'media/gallery_items');const r=await sb.from('gallery_items').insert({url,title,item_year:year,is_slide:slide,created_by:S.session.user.id});if(r.error)throw r.error;ok++}catch(e){err=e.message}$('bk_s').textContent=toBn(ok)+' / '+toBn(fs.length)}
   await loadMod('gallery');await loadHome();msg(err?'err':'ok',toBn(ok)+' / '+toBn(fs.length)+L('টি ছবি আপলোড হয়েছে. ',' uploaded. ')+err);render();
 }
-function bulkHtml(){return `<div class="card"><label>${L('শিরোনাম (না দিলেও চলবে)','Title (optional)')}</label><input id="bk_t"><label>${L('সাল','Year')}</label><input id="bk_y" type="number">${[[false,L('গ্যালারির ছবি (১–২০টি)','Gallery photos (1–20)')],[true,L('হোম স্লাইডারের ছবি (১–২০টি)','Home slider photos (1–20)')]].map(x=>`<label>${x[1]}</label><input type="file" accept="image/*" multiple onchange="bulkUp(this,${x[0]})">`).join('')}<div id="bk_s"></div></div>`}
+function bulkHtml(){return `<div class="card"><label>${L('শিরোনাম (না দিলেও চলবে)','Title (optional)')}</label><input id="bk_t"><label>${L('সাল','Year')}</label><input id="bk_y" type="number">${[[false,L('গ্যালারির ছবি (১–২০টি)','Gallery photos (1–20)')],[true,L('হোম স্লাইডারের ছবি (১–২০টি, ১৬:৯ মাপের ছবি সবচেয়ে ভালো, যেমন ১২৮০×৭২০)','Home slider photos (1–20, 16:9 works best, e.g. 1280×720)')]].map(x=>`<label>${x[1]}</label><input type="file" accept="image/*" multiple onchange="bulkUp(this,${x[0]})">`).join('')}<div id="bk_s"></div></div>`}
 function vManage(){return `<h2>${t('manage')}</h2>`+msgHtml()+Object.keys(MOD).map(k=>`<button class="btn ghost" onclick="openMod('${k}')">${L(...MOD[k].lab)}</button>`).join('')}
 function openMod(k){S.mod=k;S.edit=null;S.files={};loadMod(k).then(()=>go('app','mod'))}
 function addNew(){S.files={};S.edit=S.mod==='notices'?{published_on:new Date().toISOString().slice(0,10)}:{};render()}
@@ -1484,7 +1488,7 @@ async function saveMod(e){
   e.preventDefault();const m=MOD[S.mod],row={};
   try{
     for(const f of m.F){const k=f[0],ty=f[2];
-      if(ty==='img'){if(S.files[k])row[k]=await upImg(S.files[k],'media/'+m.tbl);else if(S.edit[k])row[k]=S.edit[k];if(f[3]&&!row[k])throw new Error(L('ছবি দিন','Add a photo'));continue}
+      if(ty==='img'){if(S.files[k])row[k]=await upImg((S.mod==='gallery'&&$('f_is_slide')&&$('f_is_slide').checked)?await fit169(S.files[k]):S.files[k],'media/'+m.tbl);else if(S.edit[k])row[k]=S.edit[k];if(f[3]&&!row[k])throw new Error(L('ছবি দিন','Add a photo'));continue}
       const el=$('f_'+k);if(ty==='bool')row[k]=el.checked;else if(ty==='number')row[k]=el.value===''?null:Number(el.value);else row[k]=el.value.trim()||null}
     const q=S.edit.id?sb.from(m.tbl).update(row).eq('id',S.edit.id):sb.from(m.tbl).insert({...row,created_by:S.session.user.id});
     const {error}=await q;if(error)throw error;
