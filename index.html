@@ -499,8 +499,8 @@ input,select,textarea,.facts .lite,.prayer-item,.time-card{
 /* ===== notice photo slider ===== */
 .nsl{background:linear-gradient(145deg,#08734f,#03452f);border:1.5px solid rgba(230,200,94,.75);border-radius:20px;color:#f8fff8;padding:10px;margin:0 0 10px;box-shadow:0 5px 14px rgba(0,0,0,.22)}
 .nsl-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#ffe68a;padding:2px 4px 8px}.nsl-h small{color:#d9efe3;font-weight:600}
-.nsl-b{display:grid;grid-template-columns:1fr;gap:10px}
-.nsl-im{position:relative;border-radius:14px;overflow:hidden;border:2px solid #e6c85e;background:#06301f;aspect-ratio:16/10}
+.nsl-b{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.nsl-im{position:relative;width:100%;max-width:800px;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid #e6c85e;background:#06301f;aspect-ratio:16/9}
 .nsl-im img{width:100%;height:100%;object-fit:contain;display:block}
 .nsl-no{height:100%;display:grid;place-items:center;font-size:48px}
 .nsl-tx{min-width:0}.nsl-tx h3{margin:2px 0;color:#fff;font-size:17px;line-height:1.35}.nsl-tx small{color:#cfe8da}
@@ -508,7 +508,7 @@ input,select,textarea,.facts .lite,.prayer-item,.time-card{
 .nsl-ct{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .nsl-ct span,.nsl-ct a{background:rgba(255,255,255,.12);border:1px solid rgba(230,200,94,.65);color:#ffe68a;border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;text-decoration:none}
 .nsl-d{display:flex;justify-content:center;gap:6px;margin-top:10px}.nsl-d i{width:8px;height:8px;border-radius:50%;background:#ffffff66;cursor:pointer;transition:.2s}.nsl-d i.on{background:#e6c85e;width:22px;border-radius:99px}
-@media(min-width:760px){.nsl-b{grid-template-columns:1.15fr 1fr;align-items:start}.nsl-im{aspect-ratio:4/3}.nsl-tx h3{font-size:21px}.nsl-tx p{font-size:16px;max-height:14em}}
+@media(min-width:760px){.nsl-b{grid-template-columns:1fr;align-items:stretch}.nsl-im{aspect-ratio:16/9}.nsl-tx h3{font-size:21px}.nsl-tx p{font-size:16px;max-height:14em}}
 
 /* ===== App themes (html.th = a non-default theme is active) ===== */
 html[data-theme="eid"]{--em:#0b8a5c;--em2:#12a56f;--emd:#06573b;--gold:#f2cf5b;--t-bg1:#0d8f5e;--t-bg2:#054e37;--t-panel:rgba(6,92,63,.86);--t-bd:#f6d86f;--t-acc:#ffe58a;--t-tile1:#fffdf4;--t-tile2:#fff0c4;--t-tx:#0a4a33;--t-ic:#0b8a5c;--t-tint:#17b87a;--t-tint-op:.5;--t-foot:saturate(1.3) brightness(1.12);--t-sw:2.2;--t-rad:20px;--t-glow:drop-shadow(0 2px 2px rgba(214,160,30,.55));--t-rib1:#ffe58a;--t-rib2:#f0b93a;--t-ribtx:#4a3500}
@@ -1490,7 +1490,7 @@ async function loadHome(){
     sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),
     sb.from('notices').select('id,title,body,published_on,image_url,contact_name,contact_phone').eq('is_active',true).order('published_on',{ascending:false}).limit(20),
     donorQuery,
-    sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir','theme']),
+    sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir','theme','theme_effects']),
     loadMod('teachers').catch(()=>{}),loadMod('students').catch(()=>{}),loadMod('hafez').catch(()=>{}),loadMod('results').catch(()=>{}),loadAbout().catch(()=>{})
   ]);
   if(!a.error)S.slides=a.data||[];
@@ -1510,7 +1510,7 @@ async function loadHome(){
       S.donorsCount=S.donors.length;
     }
   }
-  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.theme=(v.theme&&v.theme.id)||'default';S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
+  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.theme=(v.theme&&v.theme.id)||'default';S.themeEffects=v.theme_effects?.enabled!==false;applyTheme.cur=null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
   saveSnap();
 }
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
@@ -1700,7 +1700,7 @@ function applyTheme(){
 }
 function buildDeco(id){
   const old=document.getElementById('thdeco');if(old)old.remove();
-  if(id==='default'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  if(id==='default'||S.themeEffects===false||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
   const r=(a,b)=>a+Math.random()*(b-a),f0=v=>v.toFixed(0),f1=v=>v.toFixed(1);let h='';
   const fall=(n,chars,sz,du,css)=>{for(let i=0;i<n;i++)h+=`<span style="left:${f1(r(0,98))}%;font-size:${f0(r(sz[0],sz[1]))}px;--dx:${f0(r(-40,40))}px;--rot:${f0(r(-360,360))}deg;opacity:${r(.55,1).toFixed(2)};animation:thfall ${f1(r(du[0],du[1]))}s linear ${f1(-r(0,du[1]))}s infinite;${css||''}">${chars[i%chars.length]}</span>`};
   const twinkle=(n,chars,sz,css)=>{for(let i=0;i<n;i++)h+=`<span style="left:${f1(r(0,98))}%;top:${f1(r(1,92))}vh;font-size:${f0(r(sz[0],sz[1]))}px;animation:thtw ${f1(r(2,5))}s ease-in-out ${f1(-r(0,5))}s infinite;${css||''}">${chars[i%chars.length]}</span>`};
@@ -1732,10 +1732,30 @@ async function saveTheme(){
   if(error)return alert(error.message);
   S.theme=id;S.themePrev=null;saveSnap();render();alert(L('থিম সবার জন্য চালু হয়েছে','Theme applied for everyone'));
 }
+async function saveThemeEffects(enabled){
+  if(!S.isSuper)return;
+  const value={enabled:!!enabled};
+  const {error}=await sb.from('app_settings').upsert({key:'theme_effects',value,is_public:true});
+  if(error){alert(error.message);render();return}
+  S.themeEffects=value.enabled;
+  buildDeco(themeId());
+  alert(L(value.enabled?'থিমের অ্যানিমেশন চালু হয়েছে':'থিমের অ্যানিমেশন বন্ধ হয়েছে',
+           value.enabled?'Theme animations enabled':'Theme animations hidden'));
+}
 function vThemes(){
   if(!S.isSuper)return vHome();
   const cur=themeId(),act=S.theme||'default';
-  return `<div class="card"><h2>🎨 ${L('অ্যাপ থিম','App Theme')}</h2><p>${L('একটি থিমে চাপলে সাথে সাথে প্রিভিউ দেখবেন, শুধু আপনার ফোনে। "সবার জন্য চালু করুন" চাপলে সব ব্যবহারকারীর অ্যাপে বদলে যাবে।','Tap a theme to preview it on your phone only. Press "Apply for everyone" to change the app for all users.')}</p><div class="thgrid">${Object.keys(THEMES).map(id=>{const t=THEMES[id];return `<button class="thcard ${cur===id?'on':''}" onclick="previewTheme('${id}')"><span class="thsw">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${t.e} ${L(t.n[0],t.n[1])}</b><small>${L(t.d[0],t.d[1])}</small>${act===id?`<em>${L('এখন চালু','Active')}</em>`:''}</button>`}).join('')}</div>${S.themePrev?`<button class="btn" onclick="saveTheme()">✅ ${L('সবার জন্য চালু করুন','Apply for everyone')}: ${L(THEMES[S.themePrev].n[0],THEMES[S.themePrev].n[1])}</button><button class="btn ghost" onclick="previewTheme(null)">↩ ${L('প্রিভিউ বাদ দিন','Cancel preview')}</button>`:`<p><small>${L('এখন সবার জন্য চালু: ','Currently active for everyone: ')}<b>${L(THEMES[act].n[0],THEMES[act].n[1])}</b></small></p>`}</div>`;
+  return `<div class="card"><h2>🎨 ${L('অ্যাপ থিম','App Theme')}</h2><p>${L('একটি থিমে চাপলে সাথে সাথে প্রিভিউ দেখবেন, শুধু আপনার ফোনে। "সবার জন্য চালু করুন" চাপলে সব ব্যবহারকারীর অ্যাপে বদলে যাবে।','Tap a theme to preview it on your phone only. Press "Apply for everyone" to change the app for all users.')}</p><div class="thgrid">${Object.keys(THEMES).map(id=>{const t=THEMES[id];return `<button class="thcard ${cur===id?'on':''}" onclick="previewTheme('${id}')"><span class="thsw">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${t.e} ${L(t.n[0],t.n[1])}</b><small>${L(t.d[0],t.d[1])}</small>${act===id?`<em>${L('এখন চালু','Active')}</em>`:''}</button>`}).join('')}</div>${S.themePrev?`<button class="btn" onclick="saveTheme()">✅ ${L('সবার জন্য চালু করুন','Apply for everyone')}: ${L(THEMES[S.themePrev].n[0],THEMES[S.themePrev].n[1])}</button><button class="btn ghost" onclick="previewTheme(null)">↩ ${L('প্রিভিউ বাদ দিন','Cancel preview')}</button>`:`<p><small>${L('এখন সবার জন্য চালু: ','Currently active for everyone: ')}<b>${L(THEMES[act].n[0],THEMES[act].n[1])}</b></small></p>`}
+  <div style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.06)">
+    <h3 style="margin:0 0 6px">✨ ${L('থিম অ্যানিমেশন ইফেক্ট','Theme animation effects')}</h3>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--mut)">${L('থিম পরিবর্তনের সময় কনফেটি, ঝিলমিল বা শীতের তুষার পড়ার অ্যানিমেশন সবার জন্য চালু/বন্ধ করুন। শুধু Super Admin নিয়ন্ত্রণ করতে পারবেন।','Control falling confetti, sparkles and winter snow animations for everyone. Super Admin only.')}</p>
+    <label style="display:flex;align-items:center;gap:9px;font-weight:700;margin:0">
+      <input type="checkbox" style="width:20px;height:20px;margin:0" ${S.themeEffects===false?'':'checked'} onchange="saveThemeEffects(this.checked)">
+      ${L('অ্যানিমেশন চালু রাখুন','Enable theme animations')}
+    </label>
+    <small>${L('বন্ধ করলে থিমের রং ও ডিজাইন থাকবে, শুধু পড়ন্ত অ্যানিমেশন লুকানো হবে।','When disabled, theme colours and styling remain; only falling animations are hidden.')}</small>
+  </div>
+  </div>`;
 }
 function render(){
   applyTheme();
