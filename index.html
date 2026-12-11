@@ -879,9 +879,7 @@ function adminFinDash(){
   const dtl=x=>`<div class="row"><span>${esc(fmtDate(x.date))}<br><small>${esc(x.type||'')} · ${esc(x.description||'')}</small></span><b>${+x.amount<0?'−':''}${tk(Math.abs(+x.amount||0))}</b></div>`;
   return backB()+`<div class="fgrid"><div class="card"><h2>💼 ${L('আর্থিক ড্যাশবোর্ড','Financial Dashboard')}</h2><div class="row"><span>${L('সক্রিয় দাতা সদস্য','Active donor members')}</span><b>${toBn(mem.length)}</b></div><div class="row"><span>${L('এই মাসে দাতা সদস্যদের জমা','Donor members paid this month')}</span><b>${tk(mpaid)}</b></div><div class="row"><span>${L('এই মাসে বকেয়া','Due this month')}</span><b style="color:${mdue>0?'var(--red)':'var(--em)'}">${tk(mdue)}</b></div></div></div>`
   +memberOverview(tr,s)
-  +`<div class="fgrid"><div class="card"><h3>📥 ${L('আয়ের বিবরণ','Income Details')}</h3>${lim(entries.filter(x=>+x.amount>0),dtl,L('এখনো কোনো আয়ের তথ্য নেই','No income records yet'))}</div>`
-  +`<div class="card"><h3>${L('ব্যয়ের বিবরণ','Expense Details')}</h3>${lim(entries.filter(x=>+x.amount<0),dtl,L('এখনো কোনো ব্যয়ের তথ্য নেই','No expense records yet'))}</div></div>`
-  +`<div class="card"><h3>${L('মালামাল গ্রহণ ও ব্যবহারের বিবরণ','In-kind Received & Usage Details')}</h3>${lim(tr.stock_entries||[],x=>`<div class="row"><span>${esc(fmtDate(x.date))}<br><small>${esc(x.type||'')} · ${esc(x.item||'')} (${esc(x.unit||'')})${x.purpose?' · '+esc(x.purpose):''}</small></span><b>${toBn(x.qty||0)}</b></div>`,L('কোনো বিবরণ নেই','No stock transactions'))}</div>`
+  +`<div class="fgrid">${FUNDS.map(([f,bn,en])=>`<div class="card"><h3>${L(bn,en)}</h3><div class="row"><span>${L('শুরুর ব্যালেন্স','Opening')}</span><b>${tk(s['open_'+f])}</b></div><div class="row"><span>${L('জমা হয়েছে','Received')}</span><b>${tk(f==='general'?(+s.in_monthly||0)+(+s.in_general||0):s['in_'+f])}</b></div><div class="row"><span>${L('খরচ','Spent')}</span><b>${tk(s['out_'+f])}</b></div><div class="row"><b>${L('বর্তমান ব্যালেন্স','Balance')}</b><b style="color:var(--em)">${tk(s['bal_'+f])}</b></div></div>`).join('')}</div>`
 ;
 }
 const adItem=(js,icon,bn,en,dBn,dEn)=>`<button class="ad-tile" onclick="${js}"><span class="ad-icon">${icon}</span><span class="ad-copy"><b>${L(bn,en)}</b><small>${L(dBn,dEn)}</small></span><span class="ad-arrow">›</span></button>`;
@@ -907,6 +905,12 @@ function vAdminIds(){
   +adSection('view','Visitor ID','Visitor IDs',
      adItem("go('app','visitors')",'👁️','Visitor ID তৈরি ও পরিচালনা','Create & manage Visitor IDs','Public View ও আর্থিক স্বচ্ছতা দেখার ID','IDs for public view and financial transparency'));
 }
+function openingMenu(){
+  const sm=S.adSum||{},d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0007;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML=`<div class="card" style="max-width:360px;width:100%;margin:0"><h3>🏁 ${L('শুরুর ব্যালেন্স','Opening balance')}</h3><p class="muted">${L('কোন ফান্ডের শুরুর ব্যালেন্স বসাবেন?','Which fund?')}</p>${FUNDS.map(([f,bn,en])=>`<button class="btn" style="margin-top:8px" data-f="${f}">${L(bn,en)} · ${tk(sm['open_'+f])}</button>`).join('')}<button class="btn ghost" style="margin-top:8px" data-x="1">${L('বন্ধ করুন','Close')}</button></div>`;
+  d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||(b&&b.dataset.x))return d.remove();if(b&&b.dataset.f){d.remove();S.fv=null;saveOpening(b.dataset.f)}};
+  document.body.appendChild(d);
+}
 function vAdminAccounts(){
   if(S.profile?.role!=='admin')return vHome();
   if(!S.adSum&&!S.adLoad){S.adLoad=1;sb.from('fund_summary_v2').select('*').single().then(r=>{S.adLoad=0;S.adSum=r.data||{};if(S.tab==='accounts')render()},()=>{S.adLoad=0})}
@@ -924,15 +928,11 @@ function vAdminAccounts(){
     +adItem(E('out','zakat_expenses'),'🕌','যাকাত ব্যয়','Zakat spent','যাকাতের খাতে বিতরণ','Distribution from Zakat')
     +adItem(E('out','in_kind_usage'),'🍚','মালামাল ব্যবহার','Stock used','কোন মাল কত ও কী কাজে','Which item, how much, for what'))
   +adSection('view','হিসাব ও রিপোর্ট','Accounts & reports',
-     adItem("S.fv=null;openFin()",'📊','আর্থিক ড্যাশবোর্ড','Financial dashboard','মাস/বছরের হিসাব, ব্যালেন্স, মালামাল','Monthly/yearly, balances, stock')
-    +adItem("openFin('all_entries')",'📋','সব এন্ট্রি','All entries','সব লেনদেনের তালিকা','Every transaction')
-    +adItem("openFin('all_expenses')",'💸','সব খরচ','All expenses','সাধারণ ও যাকাত খরচ','General and Zakat spending')
-    +adItem("S.fv='all';openFin()",'📒','তহবিল ও ব্যালেন্স','Funds & balances','আলাদা ফান্ডের হিসাব','Per-fund accounts')
+     adItem("S.fv=null;openFin()",'📊','আর্থিক ড্যাশবোর্ড','Financial dashboard','মাস/বছরের হিসাব, ফান্ড ব্যালেন্স, মালামাল','Monthly/yearly, fund balances, stock')
+    +adItem("S.lf='all';openFin('all_entries')",'📋','সব লেনদেন','All transactions','আয়, খরচ ও মালামাল—ফিল্টার সহ','Income, expenses and stock with filters')
     +adItem("openFin('member_status')",'✅','এই মাসের জমা / বাকি','This month paid / due','সক্রিয় দাতা সদস্যের অবস্থা','Status of active donors')
-    +adItem("openReport()",'⬇️','রিপোর্ট ডাউনলোড','Download report','মাস অনুযায়ী বা সম্পূর্ণ','By month or complete'))
-  +adSection('','শুরুর ব্যালেন্স','Opening balance',
-     adItem("S.fv=null;saveOpening('general')",'🏁','সাধারণ ফান্ড','General fund','একবার বসানোর জন্য','Set once')
-    +adItem("S.fv=null;saveOpening('zakat')",'🏁','যাকাত ফান্ড','Zakat fund','একবার বসানোর জন্য','Set once'));
+    +adItem("openReport()",'⬇️','রিপোর্ট ডাউনলোড','Download report','মাস অনুযায়ী বা সম্পূর্ণ','By month or complete')
+    +adItem("openingMenu()",'🏁','শুরুর ব্যালেন্স','Opening balance',sm?('সাধারণ '+tk(sm.open_general)+' · যাকাত '+tk(sm.open_zakat)):'একবার বসানোর জন্য',sm?('General '+tk(sm.open_general)+' · Zakat '+tk(sm.open_zakat)):'Set once'));
 }
 function vNotifs(){
   if(!S.notifs.length)return `<div class="card center">${t('noNotifs')}</div>`;
@@ -1873,7 +1873,9 @@ function vFinance(){
   const bk=`<button class="btn sm" onclick="S.fv=null;go('app',isAdm()?'accounts':'finance')">← ${L('পেছনে','Back')}</button>`;
   if((k==='all_entries'||k==='all_expenses')&&S.fin.ledger){
     const expenseTables=['expenses','zakat_expenses'];
-    const data=S.fin.ledger.filter(x=>k==='all_entries'||expenseTables.includes(x._table));
+    const lf=S.lf||(k==='all_expenses'?'out':'all'),incT=['contribution_payments','extra_donations','zakat_receipts'],stT=['in_kind_donations','in_kind_usage'];
+    const data=S.fin.ledger.filter(x=>lf==='all'||(lf==='in'&&incT.includes(x._table))||(lf==='out'&&expenseTables.includes(x._table))||(lf==='stock'&&stT.includes(x._table)));
+    const chip=(v,bn,en)=>`<button class="btn sm ${lf===v?'':'ghost'}" onclick="S.lf='${v}';render()">${L(bn,en)}</button>`;
     const labels={
       contribution_payments:L('দাতা সদস্যের মাসিক অনুদান','Donor Member Monthly Donation'),
       extra_donations:L('সাধারণ অনুদান','General Donation'),
@@ -1892,7 +1894,7 @@ function vFinance(){
     };
     const value=x=>(x._table==='in_kind_donations'||x._table==='in_kind_usage')?toBn(x.qty||0)+' '+(x.unit||''):tk(x.amount);
     const total=data.filter(x=>!['in_kind_donations','in_kind_usage'].includes(x._table)).reduce((a,x)=>a+Math.abs(Number(x.amount)||0),0);
-    return bk+`<h2>${k==='all_entries'?'📋 '+L('সকল এন্ট্রি','All Entries'):'🧾 '+L('সকল খরচ','All Expenses')}</h2>
+    return bk+`<h2>📋 ${L('সব লেনদেন','All Transactions')}</h2><div style="margin-bottom:6px">${chip('all','সব','All')}${chip('in','জমা / আয়','Income')}${chip('out','খরচ','Expenses')}${chip('stock','মালামাল','Stock')}</div>
       <div class="card"><div class="row"><span>${L('মোট রেকর্ড','Total records')}</span><b>${toBn(data.length)}</b></div><div class="row"><span>${L('টাকার মোট পরিমাণ (মালামাল বাদে)','Total amount (excluding stock)')}</span><b>${tk(total)}</b></div></div>
       <div class="card">${data.map(x=>`<div class="row" style="align-items:flex-start"><span><b>${esc(labels[x._table]||x._table)}</b><br><small>${esc(fmtDate(x._date))} · ${esc(details(x))}</small></span><b style="text-align:right">${value(x)}${x.status==='reversed'?`<br><small>${L('বাতিল','Reversed')}</small>`:''}</b></div>`).join('')||L('এখনো কোনো রেকর্ড নেই','No records yet')}</div>`;
   }
