@@ -509,7 +509,61 @@ input,select,textarea,.facts .lite,.prayer-item,.time-card{
 .nsl-ct span,.nsl-ct a{background:rgba(255,255,255,.12);border:1px solid rgba(230,200,94,.65);color:#ffe68a;border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;text-decoration:none}
 .nsl-d{display:flex;justify-content:center;gap:6px;margin-top:10px}.nsl-d i{width:8px;height:8px;border-radius:50%;background:#ffffff66;cursor:pointer;transition:.2s}.nsl-d i.on{background:#e6c85e;width:22px;border-radius:99px}
 @media(min-width:760px){.nsl-b{grid-template-columns:1.15fr 1fr;align-items:start}.nsl-im{aspect-ratio:4/3}.nsl-tx h3{font-size:21px}.nsl-tx p{font-size:16px;max-height:14em}}
+
+/* ===== App themes (html.th = a non-default theme is active) ===== */
+html[data-theme="eid"]{--em:#0b8a5c;--em2:#12a56f;--emd:#06573b;--gold:#f2cf5b;--t-bg1:#0d8f5e;--t-bg2:#054e37;--t-panel:rgba(6,92,63,.86);--t-bd:#f6d86f;--t-acc:#ffe58a;--t-tile1:#fffdf4;--t-tile2:#fff0c4;--t-tx:#0a4a33;--t-ic:#0b8a5c;--t-tint:#17b87a;--t-tint-op:.5;--t-foot:saturate(1.3) brightness(1.12);--t-sw:2.2;--t-rad:20px;--t-glow:drop-shadow(0 2px 2px rgba(214,160,30,.55));--t-rib1:#ffe58a;--t-rib2:#f0b93a;--t-ribtx:#4a3500}
+html[data-theme="ramadan"]{--em:#6a4bd6;--em2:#8466e8;--emd:#2a1b6b;--gold:#f0c75a;--t-bg1:#3b2a99;--t-bg2:#120a38;--t-panel:rgba(38,24,104,.88);--t-bd:#f0c75a;--t-acc:#ffd86b;--t-tile1:#faf6ff;--t-tile2:#e3d9ff;--t-tx:#241766;--t-ic:#5a3fc4;--t-tint:#6b4ae0;--t-tint-op:.82;--t-foot:grayscale(1) sepia(1) hue-rotate(215deg) saturate(2.2);--t-sw:1.6;--t-rad:26px 26px 14px 14px;--t-glow:drop-shadow(0 0 5px rgba(255,216,107,.65));--t-rib1:#ffd86b;--t-rib2:#e9a93a;--t-ribtx:#2b1d00}
+html[data-theme="hijri"]{--em:#0b86ad;--em2:#16a2cc;--emd:#073f57;--gold:#e8c76a;--t-bg1:#0d7396;--t-bg2:#04293d;--t-panel:rgba(7,72,100,.88);--t-bd:#e8c76a;--t-acc:#f6dc8f;--t-tile1:#f3fcff;--t-tile2:#d3eef8;--t-tx:#08394f;--t-ic:#0a7fa6;--t-tint:#12a0c8;--t-tint-op:.78;--t-foot:grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.4);--t-sw:1.9;--t-rad:18px;--t-glow:drop-shadow(0 2px 2px rgba(7,63,87,.35));--t-rib1:#f6dc8f;--t-rib2:#d9a93f;--t-ribtx:#3a2a00}
+html[data-theme="winter"]{--em:#2a82c6;--em2:#4a9ee0;--emd:#0f3a5e;--gold:#cfeaff;--t-bg1:#4a90c8;--t-bg2:#0c2a4a;--t-panel:rgba(12,46,86,.62);--t-bd:rgba(255,255,255,.7);--t-acc:#e4f4ff;--t-tile1:#ffffff;--t-tile2:#dcedf9;--t-tx:#0f3a5e;--t-ic:#2a82c6;--t-tint:#4aa3e8;--t-tint-op:.8;--t-foot:grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.2) brightness(1.1);--t-sw:1.35;--t-rad:24px;--t-glow:drop-shadow(0 0 4px rgba(120,190,255,.7));--t-rib1:#ffffff;--t-rib2:#bfe1fa;--t-ribtx:#0f3a5e}
+
+html.th,html.th body,html.th #app,html.th .app-main{background-color:var(--t-bg2)!important;background-image:radial-gradient(ellipse 130% 75% at 50% 0%,var(--t-bg1) 0%,var(--t-bg2) 78%)!important;background-size:100% 100vh!important;background-position:center top!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+html.th .pn,html.th .ad-hero,html.th .top,html.th nav,html.th .menu-panel,html.th .modal-header,html.th .panel,html.th .dashboard,html.th .desktop-sidebar,html.th .app-main>.top,html.th .nsl{background-color:var(--t-panel)!important;background-image:none!important;border-color:var(--t-bd)!important}
+html[data-theme="winter"] .pn,html[data-theme="winter"] .ad-hero,html[data-theme="winter"] .top,html[data-theme="winter"] nav,html[data-theme="winter"] .desktop-sidebar,html[data-theme="winter"] .nsl{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.th nav{border-top:2px solid var(--t-bd)!important}
+html.th nav button.on{color:var(--t-acc)!important}
+html.th .drawer>div{background:var(--t-tile1)!important}
+html.th .tiles button{background-color:var(--t-tile2)!important;background-image:linear-gradient(145deg,var(--t-tile1),var(--t-tile2))!important;color:var(--t-tx)!important;border:1.5px solid var(--t-bd)!important;border-radius:var(--t-rad)!important;box-shadow:0 4px 12px rgba(0,0,0,.25)!important}
+html.th .tiles svg{color:var(--t-ic)!important;stroke-width:var(--t-sw);filter:var(--t-glow)}
+html.th .card,html.th .nb,html.th .stat,html.th .lite,html.th .times,html.th .ad-tile,html.th .gridm button,html.th .kgrid button{background-color:var(--t-tile2)!important;background-image:linear-gradient(145deg,var(--t-tile1),var(--t-tile2))!important;color:var(--t-tx)!important}
+html.th input,html.th select,html.th textarea{background-color:#fff!important;background-image:none!important}
+html.th .card h2,html.th .card h3,html.th .nb h2,html.th .stat b,html.th .ad-copy b,html.th .ad-tile{color:var(--emd)!important}
+html.th .wrap>h1,html.th .wrap>h2,html.th .wrap>.page-title,html.th .greet b,html.th .nsl-h{color:var(--t-acc)!important}
+html.th .pn .ph2 button{border-color:var(--t-acc)!important;color:var(--t-acc)!important}
+html.th .ad-section>h3{border-bottom-color:var(--t-bd)!important}
+html.th .ad-section>h3:before{background:var(--t-acc)!important}
+html.th .slider,html.th .nsl-im{border-color:var(--t-acc)!important}
+html[data-theme="eid"]{--t-on1:#ffe58a;--t-on2:#f0b93a;--t-ontx:#2d2200}
+html[data-theme="ramadan"]{--t-on1:#ffd86b;--t-on2:#e9a93a;--t-ontx:#2b1d00}
+html[data-theme="hijri"]{--t-on1:#f6dc8f;--t-on2:#d9a93f;--t-ontx:#3a2a00}
+html[data-theme="winter"]{--t-on1:#7cc0f5;--t-on2:#2a82c6;--t-ontx:#ffffff}
+html.th .times .on{background:linear-gradient(145deg,var(--t-on1),var(--t-on2))!important;color:var(--t-ontx)!important}
+html.th .btn:not(.ghost):not(.red):not(.gold){background:linear-gradient(135deg,var(--em2),var(--emd))!important;border-bottom:3px solid var(--t-acc)!important;color:#fff!important}
+html.th .btn.ghost{color:var(--em)!important;border-color:var(--em)!important}
+html.th .btn.gold{background:linear-gradient(135deg,var(--t-acc),var(--gold))!important;color:#2b2100!important}
+html.th .desktop-sidebar .ds-brand,html.th .desktop-sidebar .ds-user{background-color:var(--t-panel)!important;border-color:var(--t-bd)!important}
+html.th .desktop-sidebar>button i{color:var(--t-acc)!important}
+html.th .desktop-sidebar>button.active{background:var(--em2)!important;color:#fff!important}
+html.th .fa .footer-art{filter:var(--t-foot)}
+html.th .fa footer b,html.th .fa footer .credits b{color:var(--t-acc)!important}
+html.th .home-arch:after{content:""!important;display:block!important;position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--t-tint);mix-blend-mode:color;opacity:var(--t-tint-op,.8)}
+.thrib{margin:0 0 10px;padding:9px 14px;text-align:center;font-weight:700;font-size:clamp(14px,4vw,18px);border-radius:14px;background:linear-gradient(135deg,var(--t-rib1,#ffe58a),var(--t-rib2,#f0b93a));color:var(--t-ribtx,#3a2a00);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#thdeco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:7}
+#thdeco span{position:absolute;top:-8vh;line-height:1;will-change:transform;user-select:none}
+#thdeco .thhang{top:0;transform-origin:50% 0;text-align:center}
+#thdeco .thhang:before{content:"";display:block;width:1px;height:var(--len,8vh);background:rgba(255,216,107,.75);margin:0 auto}
+@keyframes thfall{0%{transform:translate3d(0,-10vh,0) rotate(0)}100%{transform:translate3d(var(--dx,20px),112vh,0) rotate(var(--rot,360deg))}}
+@keyframes thtw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes thswing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes thrise{0%{transform:translate3d(0,0,0);opacity:0}15%{opacity:.95}100%{transform:translate3d(var(--dx,10px),-100vh,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){#thdeco{display:none}}
+.thgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+.thcard{position:relative;text-align:left;padding:12px;border-radius:16px;border:2px solid #cfe2d6;background:#fff;cursor:pointer;font-family:inherit;color:#10452e}
+.thcard.on{border-color:#e0b93c;box-shadow:0 0 0 3px rgba(230,200,94,.45)}
+.thsw{display:flex;height:28px;border-radius:8px;overflow:hidden;margin-bottom:8px}.thsw i{flex:1}
+.thcard b{display:block}.thcard small{display:block;color:#5d7668;margin-top:3px;line-height:1.35}
+.thcard em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;background:#e6f4ee;color:#065f46;padding:1px 8px;border-radius:99px}
 </style>
+<script>try{var __t=JSON.parse(localStorage.getItem('snap')||'{}').theme;if(__t&&__t!=='default'){document.documentElement.dataset.theme=__t;document.documentElement.classList.add('th')}}catch(e){}</script>
 </head>
 <body>
 <div id="app"><div class="spin">…</div></div>
@@ -601,7 +655,7 @@ function setLang(l){S.lang=l;localStorage.setItem('lang',l);document.documentEle
 const stObj=()=>({v:S.view,tab:S.tab,d:S.detail,mod:S.mod,menu:S.menu?1:0});
 function pushSt(){try{history.pushState(stObj(),'')}catch(e){}}
 function closeMenu(){S.menu=false;try{history.replaceState(stObj(),'')}catch(e){}}
-function go(v,tab,keep){if(tab==='islamic'&&S.tab!=='islamic'&&!S.keepIsl){S.libraryFilter='';S.islFrom=''}S.keepIsl=false;S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;S.menu=false;pushSt();render();window.scrollTo(0,0);if(v==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(v==='app'&&S.tab==='islamic')loadIslamic().then(render)}
+function go(v,tab,keep){if(tab!=='themes'&&S.themePrev)S.themePrev=null;if(tab==='islamic'&&S.tab!=='islamic'&&!S.keepIsl){S.libraryFilter='';S.islFrom=''}S.keepIsl=false;S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;S.menu=false;pushSt();render();window.scrollTo(0,0);if(v==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(v==='app'&&S.tab==='islamic')loadIslamic().then(render)}
 window.addEventListener('popstate',e=>{const st=e.state;if(!st||st.base){S.view='app';S.tab='home';S.menu=false;S.detail=null;pushSt();render();return}S.view=st.v;S.tab=st.tab;S.detail=st.d;S.mod=st.mod;S.menu=!!st.menu;render();if(S.view==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(S.view==='app'&&S.tab==='islamic')loadIslamic().then(render)});
 function msg(type,text){S.msg={type,text}}
 function msgHtml(){return S.msg?`<div class="msg ${S.msg.type}">${esc(S.msg.text)}</div>`:''}
@@ -905,6 +959,7 @@ function vAdminDash(){
   const G=a=>`go('app','${a}')`;
   return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">⚙️</div><div><h2>${L('অ্যাডমিন ড্যাশবোর্ড','Admin Dashboard')}</h2><p>${L('পুরো অ্যাপের ব্যবস্থাপনা','Manage the whole app')}</p></div></div>`
   +(S.isSuper?adSection('view','🔒 মাস্টার প্রাইভেসি লক (শুধু Super Admin)','🔒 Master Privacy Lock (Super Admin only)',adItem('toggleMasterLock()',S.lockOn?'🔓':'🔒',S.lockOn?'লক OFF করুন':'লক ON করুন',S.lockOn?'Turn lock OFF':'Turn lock ON',S.lockOn?'এখন লক ON — শুধু আপনি অ্যাপ দেখছেন':'এখন লক OFF — অ্যাপ সবার জন্য চালু',S.lockOn?'Lock is ON — only you can use the app':'Lock is OFF — app is open to everyone')+adItem("go('app','adminedit')",'🛡️','Admin ব্যবস্থাপনা','Admin management','নতুন Admin খুলুন, ইমেইল-পাসওয়ার্ডসহ সব বদলান','Create admins, change email, password and all details')):'')
+  +(S.isSuper?adSection('view','🎨 অ্যাপ থিম (শুধু Super Admin)','🎨 App Theme (Super Admin only)',adItem(G('themes'),'🎨','অ্যাপ থিম পরিবর্তন','Change app theme','ঈদ, রমজান, শীত ইত্যাদি: ডিজাইন, রং ও আইকন','Eid, Ramadan, winter and more: design, colours and icons')):'')
   +adSection('view','ব্যবস্থাপনা','Management',
      adItem(G('accounts'),'📒','হিসাব (Accounts)','Accounts','জমা, খরচ, রিপোর্ট ও ব্যালেন্স','Income, expenses, reports and balances')
     +adItem(G('idmgmt'),'👥','সদস্য ব্যবস্থাপনা','Member management','দাতা সদস্য ও মাসিক জমা/বাকি','Donor members and monthly paid/due')
@@ -1097,7 +1152,7 @@ const HOME_TILE_DEFAULTS=[
  ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],['people','people','শিক্ষক ও শিক্ষার্থী','Teachers & Students'],['gallery','image','ফটো গ্যালারী','Photo Gallery'],['prayer','cal','নামাজের সময়সূচি','Prayer Times'],['contact','pin','যোগাযোগ ও অবস্থান','Contact & Location'],['edu','books','শিক্ষা কার্যক্রম','Education'],['islamic','books','ইসলামিক কনটেন্ট','Islamic Content'],['hafez','cap','আমাদের হাফেজ','Our Hafez'],['donors','people','দাতা সদস্য','Donor Members'],['results','books','ফলাফল','Results'],['ramadan','mosque','রমজানের সময়সূচি','Ramadan Times'],['activities','image','বছরভিত্তিক কার্যক্রম','Yearly Activities'],['qibla','compass','কিবলা কম্পাস','Qibla Compass']
 ];
 const HOME_SECTION_DEFAULTS=[['prayer','নামাজের সময়','Prayer Times'],['ramadan','সাহরি ও ইফতারের সময়','Sehri & Iftar Times'],['islamic','ইসলামিক জ্ঞান (সূরা, দোয়া, তাসবিহ)','Islamic Knowledge (Surah, Dua, Tasbih)',false],['noticesl','নোটিশ ফটো স্লাইডার','Notice Photo Slider'],['glance','সংক্ষিপ্ত তথ্য','At a Glance'],['about','আমাদের সম্পর্কে','About Us'],['donate','অনুদান','Donation']];
-function homeCfg(){const d={tiles:HOME_TILE_DEFAULTS.map((x,i)=>({id:x[0],show:true,order:i+1})),sections:HOME_SECTION_DEFAULTS.map((x,i)=>({id:x[0],show:x[3]!==false,order:i+1}))},c=S.homeConfig||{};return {tiles:d.tiles.map(x=>({...x,...(c.tiles||[]).find(y=>y.id===x.id)})),sections:d.sections.map(x=>({...x,...(c.sections||[]).find(y=>y.id===x.id)})),welcome:{title_bn:'আসসালামু আলাইকুম',subtitle_bn:'আমাদের মাদ্রাসার অ্যাপে স্বাগতম',title_en:'Assalamu Alaikum',subtitle_en:'Welcome to our madrasa app',...(c.welcome||{})}}}
+function homeCfg(){const d={tiles:HOME_TILE_DEFAULTS.map((x,i)=>({id:x[0],show:true,order:i+1})),sections:HOME_SECTION_DEFAULTS.map((x,i)=>({id:x[0],show:x[3]!==false,order:i+1}))},c=S.homeConfig||{};return {tiles:d.tiles.map(x=>({...x,...(c.tiles||[]).find(y=>y.id===x.id)})),sections:d.sections.map(x=>({...x,...(c.sections||[]).find(y=>y.id===x.id)})),folder:Array.isArray(c.folder)?c.folder.filter(id=>HOME_TILE_DEFAULTS.some(y=>y[0]===id)):ABOUT_US_TILE_IDS.slice(),welcome:{title_bn:'আসসালামু আলাইকুম',subtitle_bn:'আমাদের মাদ্রাসার অ্যাপে স্বাগতম',title_en:'Assalamu Alaikum',subtitle_en:'Welcome to our madrasa app',...(c.welcome||{})}}}
 const ABOUT_US_TILE_IDS=['info','people','gallery','contact','edu','islamic','hafez'];
 const ABOUT_US_ITEMS=[
  ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],
@@ -1110,7 +1165,7 @@ const ABOUT_US_ITEMS=[
 ];
 function aboutUsItems(){
  const cfg=homeCfg().tiles;
- return ABOUT_US_ITEMS.map((d,i)=>({...d,show:cfg.find(x=>x.id===d[0])?.show!==false,order:cfg.find(x=>x.id===d[0])?.order??i+1}))
+ return HOME_TILE_DEFAULTS.filter(d=>homeCfg().folder.includes(d[0])).map((d,i)=>({...d,show:cfg.find(x=>x.id===d[0])?.show!==false,order:cfg.find(x=>x.id===d[0])?.order??i+1}))
    .filter(x=>x.show).sort((a,b)=>a.order-b.order);
 }
 function aboutUsFolder(){
@@ -1118,20 +1173,20 @@ function aboutUsFolder(){
  return backB()+`<div class="card"><h2>📁 ${L('আমাদের সম্পর্কে','About Us')}</h2><p style="color:var(--mut);margin-top:0">${L('মাদ্রাসা সম্পর্কে সব তথ্য ও কার্যক্রম এক জায়গায়।','Explore madrasa information and activities in one place.')}</p><div class="tiles">${items.map(x=>`<button onclick="go('app','${x[0]}')">${ico(x[1])}${L(x[2],x[3])}</button>`).join('')}</div></div>`;
 }
 
-function homeAdmin(){const c=homeCfg();return backB()+`<div class="card"><h2>🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</h2><p>${L('প্রতিটি অপশন Show/Hide করুন এবং Order নম্বর দিয়ে অবস্থান ঠিক করুন।','Show or hide each option and set its position using the order number.')}</p><form onsubmit="saveHomeConfig(event)"><h3>💬 ${L('Welcome Message Edit','Welcome Message Edit')}</h3><p style="color:var(--mut);margin:0 0 8px">${L('হোম পেজের দুই লাইনের বার্তা এখান থেকে পরিবর্তন করুন। প্রথম লাইন Gold এবং দ্বিতীয় লাইন White দেখাবে।','Edit the two welcome lines shown on the home page. The first line is Gold and the second is White.')}</p><label>${L('প্রথম লাইন — বাংলা','First line — Bangla')}</label><input name="welcome_title_bn" maxlength="90" value="${esc(c.welcome.title_bn)}" placeholder="আসসালামু আলাইকুম"><label>${L('দ্বিতীয় লাইন — বাংলা','Second line — Bangla')}</label><input name="welcome_subtitle_bn" maxlength="120" value="${esc(c.welcome.subtitle_bn)}" placeholder="আমাদের মাদ্রাসার অ্যাপে স্বাগতম"><label>${L('প্রথম লাইন — English','First line — English')}</label><input name="welcome_title_en" maxlength="90" value="${esc(c.welcome.title_en)}" placeholder="Assalamu Alaikum"><label>${L('দ্বিতীয় লাইন — English','Second line — English')}</label><input name="welcome_subtitle_en" maxlength="120" value="${esc(c.welcome.subtitle_en)}" placeholder="Welcome to our madrasa app"><h3>${L('হোম পেজ বাটন','Home Page Shortcuts')}</h3>${c.tiles.map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" name="tile_${x.id}" ${x.show?'checked':''}> ${L(d[2],d[3])}</label><input name="tileorder_${x.id}" type="number" min="1" value="${x.order}" style="width:72px"></div>`}).join('')}<h3>${L('হোম পেজ সেকশন','Home Page Sections')}</h3>${c.sections.map(x=>{const d=HOME_SECTION_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" name="sec_${x.id}" ${x.show?'checked':''}> ${L(d[1],d[2])}</label></div>`}).join('')}<button class="btn">${L('সেভ করুন','Save')}</button></form></div>`}
-async function saveHomeConfig(e){e.preventDefault();if(S.profile?.role!=='admin')return;const f=e.target,c=homeCfg();c.welcome={title_bn:f.elements.welcome_title_bn.value.trim(),subtitle_bn:f.elements.welcome_subtitle_bn.value.trim(),title_en:f.elements.welcome_title_en.value.trim(),subtitle_en:f.elements.welcome_subtitle_en.value.trim()};c.tiles=c.tiles.map(x=>({...x,show:!!f.elements['tile_'+x.id]?.checked,order:Math.max(1,+f.elements['tileorder_'+x.id]?.value||99)}));c.sections=c.sections.map(x=>({...x,show:!!f.elements['sec_'+x.id]?.checked}));const {error}=await sb.from('app_settings').upsert({key:'home_config',value:c,is_public:true});if(error)return alert(error.message);S.homeConfig=c;render();alert(L('হোম পেজ সেটিংস সেভ হয়েছে','Home page settings saved'))}
+function homeAdmin(){const c=homeCfg();return backB()+`<div class="card"><h2>🏠 ${L('হোম পেজ কন্ট্রোল','Home Page Control')}</h2><p>${L('প্রতিটি অপশন Show/Hide করুন এবং Order নম্বর দিয়ে অবস্থান ঠিক করুন।','Show or hide each option and set its position using the order number.')}</p><form onsubmit="saveHomeConfig(event)"><h3>💬 ${L('Welcome Message Edit','Welcome Message Edit')}</h3><p style="color:var(--mut);margin:0 0 8px">${L('হোম পেজের দুই লাইনের বার্তা এখান থেকে পরিবর্তন করুন। প্রথম লাইন Gold এবং দ্বিতীয় লাইন White দেখাবে।','Edit the two welcome lines shown on the home page. The first line is Gold and the second is White.')}</p><label>${L('প্রথম লাইন — বাংলা','First line — Bangla')}</label><input name="welcome_title_bn" maxlength="90" value="${esc(c.welcome.title_bn)}" placeholder="আসসালামু আলাইকুম"><label>${L('দ্বিতীয় লাইন — বাংলা','Second line — Bangla')}</label><input name="welcome_subtitle_bn" maxlength="120" value="${esc(c.welcome.subtitle_bn)}" placeholder="আমাদের মাদ্রাসার অ্যাপে স্বাগতম"><label>${L('প্রথম লাইন — English','First line — English')}</label><input name="welcome_title_en" maxlength="90" value="${esc(c.welcome.title_en)}" placeholder="Assalamu Alaikum"><label>${L('দ্বিতীয় লাইন — English','Second line — English')}</label><input name="welcome_subtitle_en" maxlength="120" value="${esc(c.welcome.subtitle_en)}" placeholder="Welcome to our madrasa app"><h3>${L('হোম পেজ বাটন','Home Page Shortcuts')}</h3><p style="color:var(--mut);margin:0 0 8px">${L('📁 টিক দিলে বাটনটি "আমাদের সম্পর্কে" ফোল্ডারের ভেতরে যাবে। টিক না দিলে সরাসরি হোমে দেখাবে।','Tick 📁 to place the button inside the "About Us" folder. Untick to show it directly on the home page.')}</p>${c.tiles.map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" style="width:auto;margin-right:6px" name="tile_${x.id}" ${x.show?'checked':''}> ${L(d[2],d[3])}</label><label style="min-width:170px;font-size:13px"><input type="checkbox" style="width:auto;margin-right:6px" name="folder_${x.id}" ${c.folder.includes(x.id)?'checked':''}> 📁 ${L('আমাদের সম্পর্কে ফোল্ডারে','In About Us folder')}</label><input name="tileorder_${x.id}" type="number" min="1" value="${x.order}" style="width:72px"></div>`}).join('')}<h3>${L('হোম পেজ সেকশন','Home Page Sections')}</h3>${c.sections.map(x=>{const d=HOME_SECTION_DEFAULTS.find(y=>y[0]===x.id);return `<div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px"><input type="checkbox" style="width:auto;margin-right:6px" name="sec_${x.id}" ${x.show?'checked':''}> ${L(d[1],d[2])}</label></div>`}).join('')}<button class="btn">${L('সেভ করুন','Save')}</button></form></div>`}
+async function saveHomeConfig(e){e.preventDefault();if(S.profile?.role!=='admin')return;const f=e.target,c=homeCfg();c.welcome={title_bn:f.elements.welcome_title_bn.value.trim(),subtitle_bn:f.elements.welcome_subtitle_bn.value.trim(),title_en:f.elements.welcome_title_en.value.trim(),subtitle_en:f.elements.welcome_subtitle_en.value.trim()};c.tiles=c.tiles.map(x=>({...x,show:!!f.elements['tile_'+x.id]?.checked,order:Math.max(1,+f.elements['tileorder_'+x.id]?.value||99)}));c.folder=HOME_TILE_DEFAULTS.map(d=>d[0]).filter(id=>f.elements['folder_'+id]?.checked);c.sections=c.sections.map(x=>({...x,show:!!f.elements['sec_'+x.id]?.checked}));const {error}=await sb.from('app_settings').upsert({key:'home_config',value:c,is_public:true});if(error)return alert(error.message);S.homeConfig=c;render();alert(L('হোম পেজ সেটিংস সেভ হয়েছে','Home page settings saved'))}
 function gridHome(){
  const m=M(),st=S.data.students||[],orph=st.filter(x=>x.is_orphan).length,hc=homeCfg();
  const visible=hc.tiles.filter(x=>x.show).sort((a,b)=>a.order-b.order);
- const folderMembers=visible.filter(x=>ABOUT_US_TILE_IDS.includes(x.id));
+ const folderMembers=visible.filter(x=>hc.folder.includes(x.id));
  const firstFolderOrder=folderMembers.length?Math.min(...folderMembers.map(x=>x.order)):Infinity;
- const c=visible.filter(x=>!ABOUT_US_TILE_IDS.includes(x.id)).map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return {id:d[0],icon:d[1],label:L(d[2],d[3]),order:x.order}});
+ const c=visible.filter(x=>!hc.folder.includes(x.id)).map(x=>{const d=HOME_TILE_DEFAULTS.find(y=>y[0]===x.id);return {id:d[0],icon:d[1],label:L(d[2],d[3]),order:x.order}});
  if(folderMembers.length)c.push({id:'aboutus',icon:'folder',label:L('আমাদের সম্পর্কে','About Us'),order:firstFolderOrder});
  c.sort((a,b)=>a.order-b.order);
  const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
  return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')
- +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
+ +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`+themeRibbon()+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
  +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x.id}')">${ico(x.icon)}${x.label}</button>`).join('')}</div>`
 
  +(section('prayer')?`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`:'')
@@ -1412,7 +1467,7 @@ hafez:{tbl:'hafez_profiles',lab:['আমাদের হাফেজ','Our Hafez
 };
 
 async function loadMod(k){const m=MOD[k];const tb=(k==='students'&&S.profile?.role!=='admin')?'students_public':m.tbl;let q=sb.from(tb).select('*');if(k==='gallery')q=q.eq('kind','photo');const {data}=await q.order(m.ord,{ascending:!m.desc});S.data[k]=data||[]}
-function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,notices:S.notices,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,about:S.about,settings:S.settings,data:d}))}catch(e){}}
+function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,notices:S.notices,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,theme:S.theme,about:S.about,settings:S.settings,data:d}))}catch(e){}}
 function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');if(o){delete o.donors;delete o.donorsCount;Object.assign(S,o);S.donors=[];S.donorsCount=0;S.view='app';S.tab='home'}}catch(e){}}
 async function loadHome(){
   // Never keep previously cached donor profiles in a public session or offline state.
@@ -1429,7 +1484,7 @@ async function loadHome(){
     sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),
     sb.from('notices').select('id,title,body,published_on,image_url,contact_name,contact_phone').eq('is_active',true).order('published_on',{ascending:false}).limit(20),
     donorQuery,
-    sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir']),
+    sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir','theme']),
     loadMod('teachers').catch(()=>{}),loadMod('students').catch(()=>{}),loadMod('hafez').catch(()=>{}),loadMod('results').catch(()=>{}),loadAbout().catch(()=>{})
   ]);
   if(!a.error)S.slides=a.data||[];
@@ -1449,7 +1504,7 @@ async function loadHome(){
       S.donorsCount=S.donors.length;
     }
   }
-  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
+  if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.theme=(v.theme&&v.theme.id)||'default';S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
   saveSnap();
 }
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
@@ -1603,13 +1658,65 @@ function desktopSidebar(){
 function vApp(){
   if(S.tab==='notices')S.tab='home';
   if(!S.profile&&['notifs','users','profile','manage','mod','admin','accounts','idmgmt','entry'].includes(S.tab))S.tab='home';
-  if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry','adminedit'].includes(S.tab))S.tab='home';
+  if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry','adminedit','themes'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='visitors')c=vVisitors();else if(S.tab==='visitorfinance')c=vVisitorFinance();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='accounts')c=vAdminAccounts();else if(S.tab==='adminedit')c=vAdminEdit();else if(S.tab==='idmgmt')c=vAdminIds();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
+  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='themes')c=vThemes();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='visitors')c=vVisitors();else if(S.tab==='visitorfinance')c=vVisitorFinance();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='accounts')c=vAdminAccounts();else if(S.tab==='adminedit')c=vAdminEdit();else if(S.tab==='idmgmt')c=vAdminIds();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
   if(S.tab!=='home'&&c&&!c.includes('←'))c=backB()+c;
   return `${desktopSidebar()}<div class="app-main">${(S.tab==='home'?'':topBar())}<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}</div>`;
 }
+/* ---------- App themes (Super Admin picks, everyone sees) ---------- */
+const THEMES={
+ default:{n:['বর্তমান থিম','Current theme'],e:'🕌',d:['পান্না সবুজ ও সোনালি, আগের মতোই','Emerald and gold, as before'],sw:['#06432f','#12a56f','#e6c85e'],meta:'#0c3d24'},
+ eid:{n:['ঈদ থিম','Eid theme'],e:'🎉',d:['উজ্জ্বল সবুজ-সোনালি, মোটা সোনালি আইকন, ঝিলমিল ও রঙিন কনফেটি','Bright green-gold, bold golden icons, sparkles and confetti'],sw:['#054e37','#12a56f','#f6d86f'],meta:'#054e37',rib:['🌙 ঈদ মোবারক','🌙 Eid Mubarak']},
+ ramadan:{n:['রমজান থিম','Ramadan theme'],e:'🌙',d:['গাঢ় নীলচে-বেগুনি রাত, ঝুলন্ত চাঁদ ও তারা, জ্বলমলে আকাশ','Deep indigo night, hanging moons and stars, twinkling sky'],sw:['#120a38','#6a4bd6','#f0c75a'],meta:'#120a38',rib:['🌙 রমজান মোবারক','🌙 Ramadan Mubarak']},
+ hijri:{n:['হিজরি নববর্ষ থিম','Hijri New Year theme'],e:'✨',d:['গাঢ় ফিরোজা-নীল ও সোনালি, ভেসে ওঠা তারা','Deep teal-blue and gold with rising stars'],sw:['#04293d','#16a2cc','#e8c76a'],meta:'#04293d',rib:['✨ নতুন হিজরি বর্ষের শুভেচ্ছা','✨ Happy Hijri New Year']},
+ winter:{n:['শীতকালীন থিম','Winter theme'],e:'❄️',d:['বরফ-নীল রং, কাচের মতো প্যানেল, সরু আইকন ও ঝরে পড়া তুষার','Icy blue, frosted-glass panels, slim icons and falling snow'],sw:['#0c2a4a','#4a9ee0','#e4f4ff'],meta:'#0c2a4a',rib:['❄️ শীতের শুভেচ্ছা','❄️ Winter greetings']}
+};
+const themeId=()=>{const t=S.themePrev||S.theme||'default';return THEMES[t]?t:'default'};
+function themeRibbon(){const t=THEMES[themeId()];return t.rib?`<div class="thrib">${L(t.rib[0],t.rib[1])}</div>`:''}
+function applyTheme(){
+  if(S.tab!=='themes'&&S.themePrev)S.themePrev=null;
+  const id=themeId();if(applyTheme.cur===id)return;applyTheme.cur=id;
+  const h=document.documentElement;h.dataset.theme=id;h.classList.toggle('th',id!=='default');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[id].meta;
+  buildDeco(id);
+}
+function buildDeco(id){
+  const old=document.getElementById('thdeco');if(old)old.remove();
+  if(id==='default'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  const r=(a,b)=>a+Math.random()*(b-a),f0=v=>v.toFixed(0),f1=v=>v.toFixed(1);let h='';
+  const fall=(n,chars,sz,du,css)=>{for(let i=0;i<n;i++)h+=`<span style="left:${f1(r(0,98))}%;font-size:${f0(r(sz[0],sz[1]))}px;--dx:${f0(r(-40,40))}px;--rot:${f0(r(-360,360))}deg;opacity:${r(.55,1).toFixed(2)};animation:thfall ${f1(r(du[0],du[1]))}s linear ${f1(-r(0,du[1]))}s infinite;${css||''}">${chars[i%chars.length]}</span>`};
+  const twinkle=(n,chars,sz,css)=>{for(let i=0;i<n;i++)h+=`<span style="left:${f1(r(0,98))}%;top:${f1(r(1,92))}vh;font-size:${f0(r(sz[0],sz[1]))}px;animation:thtw ${f1(r(2,5))}s ease-in-out ${f1(-r(0,5))}s infinite;${css||''}">${chars[i%chars.length]}</span>`};
+  if(id==='winter')fall(26,['❄','❅','❆'],[10,22],[9,18],'color:#fff;text-shadow:0 0 6px rgba(255,255,255,.75)');
+  else if(id==='eid'){
+    const col=['#ffe27a','#ff7aa8','#6fe0b0','#7ac7ff','#ffffff'];
+    for(let i=0;i<22;i++)h+=`<span style="left:${f1(r(0,98))}%;width:7px;height:11px;border-radius:2px;background:${col[i%col.length]};--dx:${f0(r(-50,50))}px;--rot:${f0(r(-540,540))}deg;opacity:.9;animation:thfall ${f1(r(8,15))}s linear ${f1(-r(0,15))}s infinite"></span>`;
+    twinkle(9,['✨'],[14,24]);
+  }
+  else if(id==='ramadan'){
+    [['12%','🌙',28,5],['38%','⭐',22,9],['64%','🌙',24,7],['88%','⭐',26,4]].forEach((x,i)=>{h+=`<span class="thhang" style="left:${x[0]};font-size:${x[2]}px;--len:${x[3]}vh;animation:thswing ${3.5+i*.6}s ease-in-out ${-i}s infinite">${x[1]}</span>`});
+    twinkle(16,['✦','✧'],[9,18],'color:#ffe9a3;text-shadow:0 0 8px rgba(255,233,163,.9)');
+  }
+  else if(id==='hijri'){
+    for(let i=0;i<16;i++)h+=`<span style="left:${f1(r(0,98))}%;top:auto;bottom:-6vh;font-size:${f0(r(10,20))}px;color:#f6dc8f;text-shadow:0 0 8px rgba(246,220,143,.8);--dx:${f0(r(-30,30))}px;animation:thrise ${f1(r(10,20))}s linear ${f1(-r(0,20))}s infinite">${i%2?'✦':'✧'}</span>`;
+  }
+  const d=document.createElement('div');d.id='thdeco';d.innerHTML=h;document.body.appendChild(d);
+}
+function previewTheme(id){if(!S.isSuper)return;S.themePrev=(id&&id!==(S.theme||'default'))?id:null;render()}
+async function saveTheme(){
+  if(!S.isSuper||!S.themePrev)return;
+  if(!confirm(L('এই থিম সবার জন্য চালু করবেন? সবার ফোনে অ্যাপের ডিজাইন বদলে যাবে।','Apply this theme for everyone? The app design will change on every phone.')))return;
+  const id=S.themePrev,{error}=await sb.from('app_settings').upsert({key:'theme',value:{id},is_public:true});
+  if(error)return alert(error.message);
+  S.theme=id;S.themePrev=null;saveSnap();render();alert(L('থিম সবার জন্য চালু হয়েছে','Theme applied for everyone'));
+}
+function vThemes(){
+  if(!S.isSuper)return vHome();
+  const cur=themeId(),act=S.theme||'default';
+  return `<div class="card"><h2>🎨 ${L('অ্যাপ থিম','App Theme')}</h2><p>${L('একটি থিমে চাপলে সাথে সাথে প্রিভিউ দেখবেন, শুধু আপনার ফোনে। "সবার জন্য চালু করুন" চাপলে সব ব্যবহারকারীর অ্যাপে বদলে যাবে।','Tap a theme to preview it on your phone only. Press "Apply for everyone" to change the app for all users.')}</p><div class="thgrid">${Object.keys(THEMES).map(id=>{const t=THEMES[id];return `<button class="thcard ${cur===id?'on':''}" onclick="previewTheme('${id}')"><span class="thsw">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${t.e} ${L(t.n[0],t.n[1])}</b><small>${L(t.d[0],t.d[1])}</small>${act===id?`<em>${L('এখন চালু','Active')}</em>`:''}</button>`}).join('')}</div>${S.themePrev?`<button class="btn" onclick="saveTheme()">✅ ${L('সবার জন্য চালু করুন','Apply for everyone')}: ${L(THEMES[S.themePrev].n[0],THEMES[S.themePrev].n[1])}</button><button class="btn ghost" onclick="previewTheme(null)">↩ ${L('প্রিভিউ বাদ দিন','Cancel preview')}</button>`:`<p><small>${L('এখন সবার জন্য চালু: ','Currently active for everyone: ')}<b>${L(THEMES[act].n[0],THEMES[act].n[1])}</b></small></p>`}</div>`;
+}
 function render(){
+  applyTheme();
   if(S.lockOn&&!S.isSuper&&S.view!=='locked')S.view='locked';
   const a=$('app');
   let h='';
