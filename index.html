@@ -1353,7 +1353,7 @@ function vIslamic(){
   if(S.profile?.role!=='admin')return h;
   const mk=`<div class="card"><h2>${L('অ্যাডমিন কনটেন্ট ম্যানেজমেন্ট','Admin Content Management')}`,i=h.indexOf(mk);
   const card=`<div class="card"><h2>⬇ ${L('অটো আমদানি (খসড়া হিসেবে)','Auto import (as drafts)')}</h2><p><small>${L('আমদানি করা কনটেন্ট সরাসরি প্রকাশ হয়ে যায়। অ্যাডমিন যেকোনো সময় মুছতে বা নতুন যোগ করতে পারবেন।','Imported content is published immediately. Admin can delete or add anytime.')}</small></p>
-  <b>${L('সূরা (আরবি ও বাংলা অনুবাদ)','Surahs (Arabic + Bengali translation)')}</b><button class="btn" onclick="importSurahs('namaz')">${L('নামাজের সূরা (১৫টি)','Prayer surahs (15)')}</button><button class="btn ghost" onclick="importSurahs('all')">${L('সব ১১৪ সূরা','All 114 surahs')}</button>
+  <b>${L('সূরা (আরবি ও বাংলা অনুবাদ)','Surahs (Arabic + Bengali translation)')}</b><button class="btn" onclick="importSurahs('namaz')">${L('নামাজের সূরা (১৫টি)','Prayer surahs (15)')}</button>
   <b style="display:block;margin-top:12px">${L('হাদিস (আরবি ও বাংলা)','Hadith (Arabic + Bengali)')}</b><select id="imp_book">${HB.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><label>${L('অধ্যায় (সেকশন) নম্বর','Section number')}</label><input id="imp_sec" type="number" min="1" value="1"><button class="btn" onclick="importBook()">${L('পুরো গ্রন্থ আনুন','Import whole book')}</button><button class="btn ghost" onclick="importHadith()">${L('এই অধ্যায়ের হাদিস আনুন','Import this section')}</button>
   <button class="btn red sm" onclick="deleteImported('surah')">${L('আমদানি করা সব সূরা মুছুন','Delete imported surahs')}</button><button class="btn red sm" onclick="deleteImported('hadith')">${L('এই গ্রন্থের আমদানি মুছুন','Delete this book')}</button><p id="imp_st"></p></div>`;
   return i>0?h.slice(0,i)+card+h.slice(i):h+card;
@@ -1364,7 +1364,7 @@ async function publishSurahs(){
   if(r.error)return alert(r.error.message);alert(toBn(r.data.length)+' '+L('টি সূরা প্রকাশিত হয়েছে','surahs published'));S.libraryFilter='surah';S.libraryStatus='all';await loadIslamic();render();
 }
 async function importSurahs(mode){
-  if(S.profile?.role!=='admin')return;const st=$('imp_st'),ids=mode==='all'?Array.from({length:114},(_,i)=>i+1):mode==='ten'?[1,105,106,107,108,109,110,112,113,114]:NAMAZ_SURAHS;
+  if(S.profile?.role!=='admin')return;if(mode==='all')return alert(L('১১৪টি সূরা একসাথে Import বন্ধ রাখা হয়েছে।','Importing all 114 surahs is disabled.'));const st=$('imp_st'),ids=mode==='ten'?[1,105,106,107,108,109,110,112,113,114]:NAMAZ_SURAHS;
   const ex=await sb.from('islamic_library_items').select('source_reference').like('source_reference','quran:%');if(ex.error)return alert(ex.error.message);
   const have=new Set(ex.data.map(x=>x.source_reference));let n=0;
   try{for(const k of ids){
@@ -2196,7 +2196,7 @@ function bootError(e){
 })();
 
 /* ===== Islamic Content: সূরা, দোয়া, ডিজিটাল তাসবিহ, নামাজের দোয়া ===== */
-function isl4(){return [['surah','📖','সূরা','Surahs'],['dua','🤲','প্রয়োজনীয় দোয়া','Essential Duas'],['tasbih','📿','ডিজিটাল তাসবিহ (জিকির)','Digital Tasbih (Dhikr)'],['namaz','🕌','নামাজের সকল দোয়া','All Prayer Duas']]}
+function isl4(){return [['surah','📖','নামাজের ১৫টি সূরা','15 Prayer Surahs'],['full_quran','📚','সম্পূর্ণ কুরআন','Full Quran'],['dua','🤲','প্রয়োজনীয় দোয়া','Essential Duas'],['tasbih','📿','ডিজিটাল তাসবিহ (জিকির)','Digital Tasbih (Dhikr)'],['namaz','🕌','নামাজের সকল দোয়া','All Prayer Duas']]}
 async function loadIslamic(){
   if(!S.libraryFilter||S.libraryFilter==='tasbih'){S.library=[];S.libraryCount=0;return}
   let q=sb.from('islamic_library_items').select('*',{count:'exact'}).eq('category',S.libraryFilter).order('sort_order').order('created_at');
@@ -2228,13 +2228,13 @@ function vIslamic(){
   const admin=S.profile?.role==='admin',f=S.libraryFilter,c=isl4().find(x=>x[0]===f&&f!=='tasbih');
   if(!c){
     return backB()+`<div class="card"><h2>📚 ${L('ইসলামিক কনটেন্ট','Islamic Content')}</h2>${isl4().map(x=>`<button class="btn" style="margin-top:8px;padding:18px" onclick="openIslCat('${x[0]}')">${x[1]} ${L(x[2],x[3])}</button>`).join('')}</div>`
-    +(admin?libForm(S.libEdit||{})+`<div class="card"><h3>${L('সূরা একসাথে আনুন','Import surahs')}</h3><p><small>${L('আরবি ও বাংলা অনুবাদসহ, সরাসরি প্রকাশ হয়ে যায়।','Arabic + Bengali translation, published immediately.')}</small></p><button class="btn" onclick="importSurahs('ten')">${L('প্রথম ১০টি সূরা (নামাজে বেশি পড়া হয়)','First 10 surahs (most used in prayer)')}</button><button class="btn ghost" onclick="importSurahs('namaz')">${L('নামাজের সূরা (১৫টি)','Prayer surahs (15)')}</button><button class="btn ghost" onclick="importSurahs('all')">${L('সব ১১৪ সূরা','All 114 surahs')}</button><button class="btn red sm" onclick="delSurahs()">${L('আমদানি করা সূরা মুছুন','Delete imported surahs')}</button><p id="imp_st"></p></div>`:'');
+    +(admin?libForm(S.libEdit||{})+`<div class="card"><h3>${L('সূরা একসাথে আনুন','Import surahs')}</h3><p><small>${L('আরবি ও বাংলা অনুবাদসহ, সরাসরি প্রকাশ হয়ে যায়।','Arabic + Bengali translation, published immediately.')}</small></p><button class="btn" onclick="importSurahs('ten')">${L('প্রথম ১০টি সূরা (নামাজে বেশি পড়া হয়)','First 10 surahs (most used in prayer)')}</button><button class="btn ghost" onclick="importSurahs('namaz')">${L('নামাজের সূরা (১৫টি)','Prayer surahs (15)')}</button><button class="btn red sm" onclick="delSurahs()">${L('আমদানি করা সূরা মুছুন','Delete imported surahs')}</button><p id="imp_st"></p></div>`:'');
   }
   return `<button class="btn sm" onclick="islBack()">← ${S.islFrom==='home'?L('হোম','Home'):L('সব বিভাগ','All sections')}</button><h2>${c[1]} ${L(c[2],c[3])}</h2>`
     +(S.libraryError?`<div class="card"><p style="color:var(--red)">${esc(S.libraryError)}</p></div>`:'')
     +(admin&&S.libEdit?libForm(S.libEdit):'')+libCtl()
     +(S.library||[]).map(x=>`<div class="card"><details><summary style="cursor:pointer;font-weight:700;font-size:18px;padding:6px 0">${esc(x.title_bn)}</summary>${x.arabic_text?`<p dir="rtl" style="font:26px/2 Amiri,serif;text-align:right">${esc(x.arabic_text)}</p>`:''}${x.bangla_pronunciation?`<p style="white-space:pre-wrap"><b>${L('উচ্চারণ:','Pronunciation:')}</b> ${esc(x.bangla_pronunciation)}</p>`:''}${x.bangla_meaning?`<p style="white-space:pre-wrap"><b>${L('অর্থ:','Meaning:')}</b> ${esc(x.bangla_meaning)}</p>`:''}${x.source_name?`<small>${L('সূত্র: ','Source: ')}${esc(x.source_name)}</small>`:''}</details>${admin?`<div><button class="btn sm" onclick="editLib('${x.id}')">${L('এডিট','Edit')}</button><button class="btn sm red" onclick="delLib('${x.id}')">${L('মুছুন','Delete')}</button></div>`:''}</div>`).join('')
-    +((S.library||[]).length?'':`<div class="card center">${L('এখনো কিছু যোগ করা হয়নি।','Nothing added yet.')}</div>`);
+    +((S.library||[]).length?'':`<div class="card center">${f==='full_quran'?L('সম্পূর্ণ কুরআনের কনটেন্ট এখনো যোগ করা হয়নি। পরবর্তীতে অ্যাডমিন প্রতিটি আয়াত আরবি, বাংলা উচ্চারণ ও বাংলা অর্থসহ যোগ করবেন।','Full Quran content has not been added yet. Admin will add each verse with Arabic, Bangla pronunciation and Bangla meaning later.') :L('এখনো কিছু যোগ করা হয়নি।','Nothing added yet.')}</div>`);
 }
 function editLib(id){const x=(S.library||[]).find(y=>y.id===id);if(!x)return;S.libEdit={...x,cat:x.category};render();scrollTo(0,0)}
 async function delLib(id){
