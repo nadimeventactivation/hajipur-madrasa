@@ -809,9 +809,10 @@ async function openEntry(grp,k){S.ent={grp,k:k||ENT[grp][0][0]};await openFin(S.
 function vEntry(){
   if(!isAdm()||!S.ent||!S.fin)return vHome();
   const g=S.ent.grp,k=S.ent.k,f=FIN[k];
-  return backB()+msgHtml()+`<h2>${g==='in'?L('দান / জমা এন্ট্রি','Donation / Receipt Entry'):L('খরচ এন্ট্রি','Expense Entry')}</h2><div class="card"><label>${L('কী এন্ট্রি দেবেন?','What do you want to record?')}</label><select onchange="S.ent.k=this.value;S.fin.k=this.value;S.fin.edit=null;render()">${ENT[g].map(x=>`<option value="${x[0]}" ${x[0]===k?'selected':''}>${L(x[1],x[2])}</option>`).join('')}</select></div>`
+  const ent=ENT[g].find(x=>x[0]===k);
+  return backB()+msgHtml()+`<h2>${L(ent[1],ent[2])}</h2>`
   +(k==='contribution_payments'?multiPayForm():`<form class="card" onsubmit="saveFin(event)">${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`)
-  +(g==='in'?`<div class="card"><h3>${L('শুরুর ব্যালেন্স','Opening balance')}</h3>${FUNDS.map(([x,bn,en])=>`<button class="btn sm" onclick="saveOpening('${x}')">${L(bn,en)}</button>`).join('')}</div>`:'');
+  ;
 }
 
 /* ===== Multi-month donor payment (each month has its own payment date) ===== */
