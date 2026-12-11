@@ -3261,6 +3261,42 @@ html[data-theme] .ad-tile :is(h1,h2,h3,p,small,span,b,strong) {
   opacity:1!important;
 }
 
+
+/* =====================================================================
+   CONTRAST GUARD — প্রতিটি থিমে লেখা সবসময় পড়া যাবে
+   (আগে: সাধারণ #app নিয়ম সব লেখা সাদা করত, আর থিমের কার্ড/টাইল হালকা রঙের ছিল)
+   ===================================================================== */
+/* ১) পেজের ওপরের অংশ অন্ধকার রাখি, যাতে সাদা লেখা পড়া যায় */
+html[data-theme="eid"]{--t-bg1:#0a7550}
+html[data-theme="hijri"]{--t-bg1:#0a6283}
+html[data-theme="desert"]{--t-bg1:#8a5618}
+html[data-theme="monsoon"]{--t-bg1:#2d6267}
+html[data-theme="spring"]{--t-bg1:#a23a6d}
+html[data-theme="winter"]{--t-bg1:#2f6fa6;--t-on1:#1f6fb0;--t-on2:#0f4f84;--t-ontx:#ffffff}
+html[data-theme="victory"]{--t-bg1:#08694a;--t-on1:#c42a41;--t-on2:#8f1d2f;--t-ontx:#ffffff}
+/* ২) থিমের হালকা কার্ড/টাইল/মেনুর ভেতরে সব লেখা গাঢ় */
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.gridm button,.kgrid button,.tiles button,.drawer>div),
+html.th .drawer>div{color:var(--t-tx)!important}
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.gridm button,.kgrid button,.tiles button,.drawer>div) :is(h1,h2,h3,h4,h5,h6,b,strong,span,em,i,label,legend,summary,figcaption,caption,th,td,dt,dd,li,p,small,.value,.title,.name,.amount,.number,.result,.status,.field-label,.form-label,.sub,.muted,.mut,.hint,.help,.description,.desc,.secondary,.meta,.date,.time,.footnote,.empty):not(:is(.btn,.pill,.msg,.badge,.tag,.chip,.btn *,.pill *,.msg *,.badge *,.tag *,.chip *)),
+html.th .drawer>div :is(button,a,span,b,small,p,i):not(.btn){color:var(--t-tx)!important}
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.gridm button,.kgrid button,.tiles button,.drawer>div) :is(small,.muted,.mut,.sub,.hint,.help,.meta,.date,.footnote,p){opacity:.86}
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.drawer>div) a:not(.btn){color:var(--emd)!important;text-decoration:underline}
+/* লেখার ভেতরের রঙিন অংশ (inline color) হালকা জমিনে গাঢ় থাকবে */
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.drawer>div) [style*="color:var(--em)"]:not(:is(.btn,.pill,.msg,.badge,.tag,.chip,.btn *,.pill *,.msg *,.badge *,.tag *,.chip *)),
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.drawer>div) [style*="color:var(--gold)"]:not(:is(.btn,.pill,.msg,.badge,.tag,.chip,.btn *,.pill *,.msg *,.badge *,.tag *,.chip *)),
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.drawer>div) [style*="color:var(--mut)"]:not(:is(.btn,.pill,.msg,.badge,.tag,.chip,.btn *,.pill *,.msg *,.badge *,.tag *,.chip *)),
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.drawer>div) [style*="color:var(--tx)"]:not(:is(.btn,.pill,.msg,.badge,.tag,.chip,.btn *,.pill *,.msg *,.badge *,.tag *,.chip *)){color:var(--emd)!important}
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.drawer>div) [style*="color:var(--red)"]:not(:is(.btn,.pill,.msg,.badge,.tag,.chip,.btn *,.pill *,.msg *,.badge *,.tag *,.chip *)){color:#b42318!important}
+/* ৩) সময়সূচির বর্তমান ওয়াক্ত: থিমের নিজস্ব লেখার রং */
+html.th #app .times div.on,html.th #app .times div.on *{color:var(--t-ontx)!important;opacity:1}
+/* ৪) বোতাম: সাদা লেখা সবসময় গাঢ় জমিনে */
+html.th .btn:not(.ghost):not(.red):not(.gold){background:linear-gradient(135deg,var(--emd),var(--emd))!important;color:#fff!important}
+html.th #app :is(.card,.nb,.stat,.lite,.times,.ad-tile,.drawer>div) .btn.ghost{color:var(--emd)!important;border-color:var(--emd)!important;background:transparent!important}
+/* ৫) সাদা-কালো থিমে পেজ সাদা, তাই পেজের সরাসরি লেখা কালো */
+html[data-theme="mono"] #app .wrap>:is(p,small,label,span,b,strong,h3,h4,.muted,.empty,.center){color:#111!important}
+/* ৬) ডিফল্ট থিমেও কার্ড/টাইলের লেখা ডার্ক জমিনে হালকা */
+html:not(.th) #app :is(.lite,.card,.stat,.nb,.times,.ad-tile,.gridm button,.kgrid button,.tiles button,.facts .lite,.prayer-item){color:var(--ui-text,#f8fff9)!important}
+html:not(.th) #app .times .on,html:not(.th) #app .times .on *{color:var(--ui-page,#032f22)!important}
 </style>
 </body>
 </html>
