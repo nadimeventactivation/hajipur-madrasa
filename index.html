@@ -680,6 +680,22 @@ html[data-theme="mono"] .pill,html[data-theme="mono"] .pill.gold{background:#eee
  .home-arch .hd .hd-name{left:34.2%!important;top:59%!important;width:61%!important;font-size:clamp(16px,4.2vw,20px)!important;}
  .home-arch .hd button:nth-of-type(1){top:63.5%!important;height:21%!important;font-size:25px!important;}
 }
+
+/* Latest header positioning requested: menu at the upper-left inner arch, logo shifted left,
+   name aligned with the large lower arch; remove the extra book-shaped underline. */
+.home-arch .hd .hd-name:after{content:none!important;display:none!important;background:none!important;height:0!important;}
+.home-arch .hd .hd-name{padding:0!important;left:31.5%!important;top:59%!important;width:65%!important;text-align:center!important;}
+.home-arch .hd img{left:13.8%!important;top:55.5%!important;width:13%!important;max-height:36%!important;}
+.home-arch .hd button:nth-of-type(1){left:4.1%!important;top:59%!important;width:8.7%!important;height:22%!important;}
+@media(max-width:390px){
+ .home-arch .hd img{left:13.2%!important;top:55.5%!important;width:14%!important;max-height:36%!important;}
+ .home-arch .hd .hd-name{left:29.5%!important;top:59%!important;width:68%!important;font-size:clamp(15px,4.2vw,20px)!important;line-height:1.12!important;}
+ .home-arch .hd button:nth-of-type(1){left:3.8%!important;top:59%!important;width:9.2%!important;height:22%!important;}
+}
+@media(min-width:391px) and (max-width:699px){
+ .home-arch .hd img{left:13.5%!important;width:13.5%!important;}
+ .home-arch .hd .hd-name{left:30.5%!important;width:66%!important;font-size:clamp(18px,3.8vw,27px)!important;}
+}
 </style>
 <script>try{var __t=JSON.parse(localStorage.getItem('snap')||'{}').theme;if(__t&&__t!=='default'){document.documentElement.dataset.theme=__t;document.documentElement.classList.add('th')}}catch(e){}</script>
 </head>
