@@ -495,6 +495,20 @@ input,select,textarea,.facts .lite,.prayer-item,.time-card{
 .ad-section h3 small{margin-left:auto;font-weight:500;font-size:12px;color:#65786d}
 .ad-tile{min-height:72px}
 
+
+/* ===== notice photo slider ===== */
+.nsl{background:linear-gradient(145deg,#08734f,#03452f);border:1.5px solid rgba(230,200,94,.75);border-radius:20px;color:#f8fff8;padding:10px;margin:0 0 10px;box-shadow:0 5px 14px rgba(0,0,0,.22)}
+.nsl-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#ffe68a;padding:2px 4px 8px}.nsl-h small{color:#d9efe3;font-weight:600}
+.nsl-b{display:grid;grid-template-columns:1fr;gap:10px}
+.nsl-im{position:relative;border-radius:14px;overflow:hidden;border:2px solid #e6c85e;background:#06301f;aspect-ratio:16/10}
+.nsl-im img{width:100%;height:100%;object-fit:contain;display:block}
+.nsl-no{height:100%;display:grid;place-items:center;font-size:48px}
+.nsl-tx{min-width:0}.nsl-tx h3{margin:2px 0;color:#fff;font-size:17px;line-height:1.35}.nsl-tx small{color:#cfe8da}
+.nsl-tx p{margin:6px 0 0;white-space:pre-line;line-height:1.55;max-height:11em;overflow:auto;color:#f1fbf3;font-size:15px;word-break:break-word}
+.nsl-ct{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nsl-ct span,.nsl-ct a{background:rgba(255,255,255,.12);border:1px solid rgba(230,200,94,.65);color:#ffe68a;border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;text-decoration:none}
+.nsl-d{display:flex;justify-content:center;gap:6px;margin-top:10px}.nsl-d i{width:8px;height:8px;border-radius:50%;background:#ffffff66;cursor:pointer;transition:.2s}.nsl-d i.on{background:#e6c85e;width:22px;border-radius:99px}
+@media(min-width:760px){.nsl-b{grid-template-columns:1.15fr 1fr;align-items:start}.nsl-im{aspect-ratio:4/3}.nsl-tx h3{font-size:21px}.nsl-tx p{font-size:16px;max-height:14em}}
 </style>
 </head>
 <body>
@@ -1057,6 +1071,14 @@ const ico=k=>`<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke
 const slides=()=>S.slides&&S.slides.length?S.slides:null;
 function slideBy(d){const n=(slides()||[1]).length;S.slide=((S.slide||0)+d+n)%n;const e=$('sl');if(e)e.outerHTML=sliderHtml()}
 setInterval(()=>{if(S.view==='app'&&S.tab==='home'&&slides()&&!S.menu)slideBy(1)},5000);
+const nSl=()=>S.notices&&S.notices.length?S.notices:null;
+function nslBy(d){const a=nSl();if(!a)return;S.nsl=((S.nsl||0)+d+a.length)%a.length;const e=$('nsl');if(e)e.outerHTML=noticeSliderHtml()}
+function nslGo(i){S.nsl=i;const e=$('nsl');if(e)e.outerHTML=noticeSliderHtml()}
+setInterval(()=>{const a=nSl();if(S.view==='app'&&S.tab==='home'&&a&&a.length>1&&!S.menu&&Date.now()-(S.nslT||0)>12000)nslBy(1)},7000);
+function noticeSliderHtml(){
+  const a=nSl();if(!a)return '';const n=a.length,i=(S.nsl||0)%n,x=a[i],ph=(x.contact_phone||'').trim();
+  return `<div class="nsl" id="nsl" ontouchstart="S.tx2=event.touches[0].clientX" ontouchend="const d=event.changedTouches[0].clientX-S.tx2;if(Math.abs(d)>40){S.nslT=Date.now();nslBy(d<0?1:-1)}"><div class="nsl-h"><span>📢 ${L('নোটিশ','Notice')}</span>${n>1?`<small>${toBn(i+1)} / ${toBn(n)}</small>`:''}</div><div class="nsl-b"><div class="nsl-im">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.title||'')}">`:`<div class="nsl-no">📄</div>`}${n>1?`<button class="sa l" aria-label="prev" onclick="S.nslT=Date.now();nslBy(-1)">‹</button><button class="sa r" aria-label="next" onclick="S.nslT=Date.now();nslBy(1)">›</button>`:''}</div><div class="nsl-tx"><h3>${esc(x.title||'')}</h3>${x.published_on?`<small>${esc(fmtDate(x.published_on))}</small>`:''}${x.body?`<p>${esc(x.body)}</p>`:''}${x.contact_name||ph?`<div class="nsl-ct">${x.contact_name?`<span>👤 ${esc(x.contact_name)}</span>`:''}${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,''))}">📞 ${esc(ph)}</a>`:''}</div>`:''}</div></div>${n>1?`<div class="nsl-d">${a.map((_,j)=>`<i class="${j===i?'on':''}" onclick="S.nslT=Date.now();nslGo(${j})"></i>`).join('')}</div>`:''}</div>`;
+}
 function homeTop(){
   const w=mName().split(' '),k=Math.ceil(w.length/2),n=unread(),p=S.profile;
   return `<div class="home-arch"><div class="hd"><button aria-label="menu" onclick="openMenu()">☰</button><img src="${esc(M().logo_url||'/logo.png')}" alt=""><div>${esc(w.slice(0,k).join(' '))}<span>${esc(w.slice(k).join(' '))}</span></div></div></div>`;
@@ -1069,9 +1091,9 @@ Object.assign(IC,{book:'<path d="M12 7C9 4 5 4 2 5v13c3-1 7-1 10 2 3-3 7-3 10-2V
 function adminGo(){const p=S.profile;if(!p)go('login');else go('app',p.role==='admin'?'admin':'profile')}
 function timesHtml(){const pt=ptimes(),nx=nextP();return `<div class="times">${PN.map((p,i)=>{const [a,b]=f12(pt[p[0]]).split(' ');return `<div class="${i===nx.i?'on':''}">${L(p[1],p[2])}<b>${a}</b><small>${b}</small></div>`}).join('')}</div>`}
 const HOME_TILE_DEFAULTS=[
- ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],['people','people','শিক্ষক ও শিক্ষার্থী','Teachers & Students'],['notices','horn','নোটিশ বোর্ড','Notice Board'],['gallery','image','ফটো গ্যালারী','Photo Gallery'],['prayer','cal','নামাজের সময়সূচি','Prayer Times'],['contact','pin','যোগাযোগ ও অবস্থান','Contact & Location'],['edu','books','শিক্ষা কার্যক্রম','Education'],['islamic','books','ইসলামিক কনটেন্ট','Islamic Content'],['hafez','cap','আমাদের হাফেজ','Our Hafez'],['donors','people','দাতা সদস্য','Donor Members'],['results','books','ফলাফল','Results'],['ramadan','mosque','রমজানের সময়সূচি','Ramadan Times'],['activities','image','বছরভিত্তিক কার্যক্রম','Yearly Activities'],['qibla','compass','কিবলা কম্পাস','Qibla Compass']
+ ['info','book','মাদ্রাসা পরিচিতি','About Madrasa'],['people','people','শিক্ষক ও শিক্ষার্থী','Teachers & Students'],['gallery','image','ফটো গ্যালারী','Photo Gallery'],['prayer','cal','নামাজের সময়সূচি','Prayer Times'],['contact','pin','যোগাযোগ ও অবস্থান','Contact & Location'],['edu','books','শিক্ষা কার্যক্রম','Education'],['islamic','books','ইসলামিক কনটেন্ট','Islamic Content'],['hafez','cap','আমাদের হাফেজ','Our Hafez'],['donors','people','দাতা সদস্য','Donor Members'],['results','books','ফলাফল','Results'],['ramadan','mosque','রমজানের সময়সূচি','Ramadan Times'],['activities','image','বছরভিত্তিক কার্যক্রম','Yearly Activities'],['qibla','compass','কিবলা কম্পাস','Qibla Compass']
 ];
-const HOME_SECTION_DEFAULTS=[['prayer','নামাজের সময়','Prayer Times'],['ramadan','সাহরি ও ইফতারের সময়','Sehri & Iftar Times'],['islamic','ইসলামিক জ্ঞান (সূরা, দোয়া, তাসবিহ)','Islamic Knowledge (Surah, Dua, Tasbih)',false],['notices','সর্বশেষ নোটিশ','Latest Notice'],['glance','সংক্ষিপ্ত তথ্য','At a Glance'],['about','আমাদের সম্পর্কে','About Us'],['donate','অনুদান','Donation']];
+const HOME_SECTION_DEFAULTS=[['prayer','নামাজের সময়','Prayer Times'],['ramadan','সাহরি ও ইফতারের সময়','Sehri & Iftar Times'],['islamic','ইসলামিক জ্ঞান (সূরা, দোয়া, তাসবিহ)','Islamic Knowledge (Surah, Dua, Tasbih)',false],['noticesl','নোটিশ ফটো স্লাইডার','Notice Photo Slider'],['glance','সংক্ষিপ্ত তথ্য','At a Glance'],['about','আমাদের সম্পর্কে','About Us'],['donate','অনুদান','Donation']];
 function homeCfg(){const d={tiles:HOME_TILE_DEFAULTS.map((x,i)=>({id:x[0],show:true,order:i+1})),sections:HOME_SECTION_DEFAULTS.map((x,i)=>({id:x[0],show:x[3]!==false,order:i+1}))},c=S.homeConfig||{};return {tiles:d.tiles.map(x=>({...x,...(c.tiles||[]).find(y=>y.id===x.id)})),sections:d.sections.map(x=>({...x,...(c.sections||[]).find(y=>y.id===x.id)})),welcome:{title_bn:'আসসালামু আলাইকুম',subtitle_bn:'আমাদের মাদ্রাসার অ্যাপে স্বাগতম',title_en:'Assalamu Alaikum',subtitle_en:'Welcome to our madrasa app',...(c.welcome||{})}}}
 const ABOUT_US_TILE_IDS=['info','people','gallery','contact','edu','islamic','hafez'];
 const ABOUT_US_ITEMS=[
@@ -1105,14 +1127,13 @@ function gridHome(){
  c.sort((a,b)=>a.order-b.order);
  const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
- return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+sliderHtml()
+ return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
  +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`
  +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x.id}')">${ico(x.icon)}${x.label}</button>`).join('')}</div>`
 
  +(section('prayer')?`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`:'')
  +(section('ramadan')?`<div class="pn"><div class="ph2"><span>🌙 ${L('সাহরি ও ইফতারের সময়','Sehri & Iftar Times')}</span><button onclick="go('app','ramadan')">${L('বিস্তারিত','Details')}</button></div><div class="facts"><div class="lite">${L('সাহরি শেষ','Sehri Ends')}<b>${f12(ptimes().fajr)}</b></div><div class="lite">${L('ইফতার','Iftar')}<b>${f12(ptimes().maghrib)}</b></div></div></div>`:'')
  +(section('islamic')?`<div class="pn"><div class="ph2"><span>📚 ${L('ইসলামিক জ্ঞান','Islamic Knowledge')}</span><button onclick="go('app','islamic')">${L('সব দেখুন','See all')}</button></div><div class="facts" style="flex-wrap:wrap">${isl4().map(x=>`<div class="lite" style="flex:1 1 45%;cursor:pointer" onclick="homeIsl('${x[0]}')">${x[1]}<b>${L(x[2],x[3])}</b></div>`).join('')}</div></div>`:'')
-  +(section('notices')?`<div class="pn"><div class="ph2"><span>📄 ${t('latestNotice')}</span><button onclick="go('app','notices')">${t('seeAll')}</button></div><div class="lite" onclick="go('app','notices')">${S.latest?`<b>📢 ${esc(S.latest.title)}</b><br><small>${esc(fmtDate(S.latest.published_on))}</small>`:t('noNotice')}</div></div>`:'')
  +(section('glance')?`<div class="pn"><div class="ph2"><span>📊 ${L('সংক্ষিপ্ত তথ্য','At a Glance')}</span></div><div class="facts">${facts.map(x=>`<div class="lite"><b>${toBn(x[0])}</b>${x[1]}</div>`).join('')}</div></div>`:'')
  +(section('about')?`<div class="pn" style="margin-top:10px" onclick="go('app','info')"><div class="ph2">${L('আমাদের সম্পর্কে','About Us')}<button>${L('বিস্তারিত','More')}</button></div><div class="lite" style="text-align:left">${esc((m.history||'').slice(0,160))}…</div></div>`:'')
  +(section('donate')?`<button class="btn" style="margin-top:10px;background:#dcb750;color:#103d24" onclick="go('app','donate')">🤲 ${L('অনুদান দিন','Donate')}</button>`:'');
@@ -1356,7 +1377,7 @@ function openMenu(){S.menu=true;pushSt();render()}
 function mGo(tab){closeMenu();if(tab==='finance'){S.fv=null;return openFin()}go('app',tab)}
 function drawer(){
   if(!S.menu)return '';const p=S.profile;
-  const I=[['home',t('home')],['aboutus',L('📁 আমাদের সম্পর্কে','📁 About Us')],...(homeCfg().tiles.find(x=>x.id==='qibla')?.show?[['qibla',L('🧭 কিবলা কম্পাস','🧭 Qibla Compass')]]:[]),['notices',t('notice')]];
+  const I=[['home',t('home')],['aboutus',L('📁 আমাদের সম্পর্কে','📁 About Us')],...(homeCfg().tiles.find(x=>x.id==='qibla')?.show?[['qibla',L('🧭 কিবলা কম্পাস','🧭 Qibla Compass')]]:[])];
   if(p&&p.role==='admin')I.push(['admin',L('ড্যাশবোর্ড','Dashboard')]);
   if(p&&p.role!=='public')I.push(...(p.role==='admin'?[['notifs',t('notifs')]]:p.role==='visitor'?[['visitorfinance',L('আর্থিক স্বচ্ছতা','Financial Transparency')],['notifs',t('notifs')]]:[['finance',L('মাদ্রাসার আর্থিক বিবরণ','Madrasa Financial Summary')],['notifs',t('notifs')]]));
   if(p)I.push(['profile',t('profile')]);
@@ -1373,9 +1394,9 @@ teachers:{tbl:'teacher_profiles',lab:['শিক্ষক প্রোফাই�
 students:{tbl:'student_profiles',lab:['শিক্ষার্থী প্রোফাইল','Student Profiles'],ord:'full_name',
  v:r=>({t:r.full_name,s:[r.class_name,r.father_name?L('পিতা: ','Father: ')+r.father_name:''].filter(Boolean).join(' · '),b:[r.age?L('বয়স ','Age ')+r.age:'',r.bio,r.other_info].filter(Boolean).join(' · '),i:r.photo_url}),
  F:[['full_name',['নাম','Name'],'text',1],['father_name',['পিতার নাম','Father\'s name'],'text'],['class_name',['শ্রেণি/বিভাগ','Class'],'text'],['age',['বয়স','Age'],'number'],['admitted_on',['ভর্তির তারিখ','Admission date'],'date'],['bio',['সংক্ষিপ্ত পরিচিতি','Short bio'],'area'],['other_info',['অন্যান্য তথ্য','Other info'],'area'],['is_orphan',['এতিম','Orphan'],'bool'],['show_photo',['ছবি প্রকাশের অনুমতি আছে','Photo may be shown'],'bool'],['photo_url',['ছবি','Photo'],'img']]},
-notices:{tbl:'notices',lab:['নোটিশ বোর্ড','Notice Board'],ord:'published_on',desc:1,
- v:r=>({t:r.title,s:r.published_on,b:r.body}),
- F:[['title',['শিরোনাম','Title'],'text',1],['published_on',['প্রকাশের তারিখ','Date'],'date'],['body',['বিস্তারিত','Details'],'area']]},
+notices:{tbl:'notices',lab:['নোটিশ ফটো স্লাইডার','Notice Photo Slider'],ord:'published_on',desc:1,
+ v:r=>({t:r.title,s:[r.published_on,r.contact_name,r.contact_phone].filter(Boolean).join(' · '),b:r.body,i:r.image_url}),
+ F:[['image_url',['নোটিশের ছবি','Notice photo'],'img',1],['title',['নোটিশ শিরোনাম','Notice title'],'text',1],['published_on',['প্রকাশের তারিখ','Date'],'date'],['body',['বিস্তারিত লেখা (ছবির নিচে দেখাবে)','Details (shown below the photo)'],'area'],['contact_name',['যোগাযোগকারীর নাম','Contact person name'],'text'],['contact_phone',['যোগাযোগকারীর মোবাইল নম্বর','Contact person mobile number'],'text']]},
 gallery:{tbl:'gallery_items',lab:['ছবি গ্যালারি','Photo Gallery'],ord:'created_at',desc:1,big:1,
  v:r=>({t:r.title||r.activity,s:[r.activity,r.item_year].filter(Boolean).join(' · '),b:r.caption,i:r.url}),
  F:[['url',['ছবি','Photo'],'img',1],['title',['শিরোনাম','Title'],'text'],['activity',['কার্যক্রম','Activity'],'text'],['caption',['ক্যাপশন','Caption'],'text'],['item_year',['সাল','Year'],'number'],['is_slide',['হোম স্লাইডারে দেখাবে','Show in home slider'],'bool'],['is_featured',['বিশেষ','Featured'],'bool']]}
@@ -1388,7 +1409,7 @@ hafez:{tbl:'hafez_profiles',lab:['আমাদের হাফেজ','Our Hafez
 };
 
 async function loadMod(k){const m=MOD[k];const tb=(k==='students'&&S.profile?.role!=='admin')?'students_public':m.tbl;let q=sb.from(tb).select('*');if(k==='gallery')q=q.eq('kind','photo');const {data}=await q.order(m.ord,{ascending:!m.desc});S.data[k]=data||[]}
-function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,about:S.about,settings:S.settings,data:d}))}catch(e){}}
+function saveSnap(){try{const d={...S.data};if(S.profile?.role==='admin')delete d.students;localStorage.setItem('snap',JSON.stringify({slides:S.slides,latest:S.latest,notices:S.notices,donate:S.donate,zikir:S.zikir,ram:S.ram,homeConfig:S.homeConfig,about:S.about,settings:S.settings,data:d}))}catch(e){}}
 function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');if(o){delete o.donors;delete o.donorsCount;Object.assign(S,o);S.donors=[];S.donorsCount=0;S.view='app';S.tab='home'}}catch(e){}}
 async function loadHome(){
   // Never keep previously cached donor profiles in a public session or offline state.
@@ -1403,13 +1424,13 @@ async function loadHome(){
       : sb.rpc('public_donor_member_count');
   const [a,b,dn,st]=await Promise.all([
     sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),
-    sb.from('notices').select('id,title,published_on').eq('is_active',true).order('published_on',{ascending:false}).limit(1),
+    sb.from('notices').select('id,title,body,published_on,image_url,contact_name,contact_phone').eq('is_active',true).order('published_on',{ascending:false}).limit(20),
     donorQuery,
     sb.from('app_settings').select('key,value').in('key',['donate','home_config','ramadan','zikir']),
     loadMod('teachers').catch(()=>{}),loadMod('students').catch(()=>{}),loadMod('hafez').catch(()=>{}),loadMod('results').catch(()=>{}),loadAbout().catch(()=>{})
   ]);
   if(!a.error)S.slides=a.data||[];
-  if(!b.error)S.latest=(b.data||[])[0]||null;
+  if(!b.error){S.notices=b.data||[];S.latest=S.notices[0]||null;if(S.nsl>=S.notices.length)S.nsl=0}
   if(!dn.error){
     // Public and Visitor accounts receive a scalar public donor count, never a directory array.
     // Do not call .map() on the scalar RPC result for Visitor sessions.
@@ -1560,7 +1581,7 @@ function desktopSidebar(){
  const p=S.profile||{},admin=p.role==='admin';
  const items=[['home','⌂',L('হোম','Home')]];
  if(admin)items.push(['admin','▦',L('অ্যাডমিন ড্যাশবোর্ড','Dashboard')],['accounts','▤',L('হিসাব','Accounts')],['idmgmt','♙',L('সদস্য ব্যবস্থাপনা','Member Management')],['visitors','◉',L('Visitor ID','Visitor IDs')]);
- else { if(p.role==='visitor')items.push(['visitorfinance','▤',L('আর্থিক স্বচ্ছতা','Financial Transparency')]); items.push(['aboutus','▣',L('About Us','About Us')],['notices','▤',L('নোটিশ বোর্ড','Notice Board')],['prayer','◷',L('নামাজের সময়','Prayer Times')],['qibla','◎',L('কিবলা কম্পাস','Qibla Compass')],['profile','♙',L('প্রোফাইল','Profile')]); }
+ else { if(p.role==='visitor')items.push(['visitorfinance','▤',L('আর্থিক স্বচ্ছতা','Financial Transparency')]); items.push(['aboutus','▣',L('About Us','About Us')],['prayer','◷',L('নামাজের সময়','Prayer Times')],['qibla','◎',L('কিবলা কম্পাস','Qibla Compass')],['profile','♙',L('প্রোফাইল','Profile')]); }
  return `<aside class="desktop-sidebar">
    <div class="ds-brand"><img src="${esc(M().logo_url||'/logo.png')}" alt=""><span><b>${esc(mName())}</b><small>${admin?L('অ্যাডমিন','Admin'):L('মাদ্রাসা','Madrasa')}</small></span></div>
    <div class="ds-user"><b>${esc(admin?L('অ্যাডমিন ড্যাশবোর্ড',(p.full_name||'Administrator')):(p.full_name||p.email||L('ভিজিটর','Visitor')))}</b><small>${admin?'Administrator':(p.role||'Public')}</small></div>
@@ -1573,6 +1594,7 @@ function desktopSidebar(){
 }
 
 function vApp(){
+  if(S.tab==='notices')S.tab='home';
   if(!S.profile&&['notifs','users','profile','manage','mod','admin','accounts','idmgmt','entry'].includes(S.tab))S.tab='home';
   if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry'].includes(S.tab))S.tab='home';
   let c='';
