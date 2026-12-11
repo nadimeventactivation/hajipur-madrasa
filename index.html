@@ -2234,14 +2234,17 @@ function libForm(e){
   <label>${L('তথ্যসূত্র (ঐচ্ছিক)','Source (optional)')}</label><input name="src" value="${v('source_name')}">
   <button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button>${e.id?`<button type="button" class="btn ghost" onclick="S.libEdit=null;render()">${L('বাদ দিন','Cancel')}</button>`:''}</form>`;
 }
-function splitAyahLines(value){return String(value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
+function splitAyahLines(value){
+  let s=String(value||'').replace(/\\r\\n/g,'\n').replace(/\\n/g,'\n').replace(/<br\s*\/?\s*>/gi,'\n').replace(/\r/g,'');
+  return s.split('\n').map(x=>x.trim()).filter(Boolean);
+}
 function renderIslamicEntry(x,admin){
-  const ar=splitAyahLines(x.arabic_text),pr=splitAyahLines(x.bangla_pronunciation),mn=splitAyahLines(x.bangla_meaning);
   const isVerseSet=x.category==='surah'||x.category==='full_quran';
+  const ar=splitAyahLines(x.arabic_text),pr=splitAyahLines(x.bangla_pronunciation),mn=splitAyahLines(x.bangla_meaning);
   let body='';
   if(isVerseSet){
     const n=Math.max(ar.length,pr.length,mn.length);
-    body=Array.from({length:n},(_,i)=>`<section class="ayah-card"><span class="ayah-no">${L('আয়াত','Ayah')} ${toBn(i+1)}</span>${ar[i]?`<div class="ayah-ar" dir="rtl">${esc(ar[i])}</div>`:''}${pr[i]?`<p class="ayah-pr"><b>${L('উচ্চারণ:','Pronunciation:')}</b> ${esc(pr[i])}</p>`:`<p class="ayah-pr"><b>${L('উচ্চারণ:','Pronunciation:')}</b> <span style="color:#9a6b16">${L('এখনো যোগ করা হয়নি','Not added yet')}</span></p>`}${mn[i]?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(mn[i])}</p>`:''}</section>`).join('');
+    body=Array.from({length:n},(_,i)=>`<section class="ayah-card"><span class="ayah-no">${L('আয়াত','Ayah')} ${toBn(i+1)}</span>${ar[i]?`<div class="ayah-ar" dir="rtl">${esc(ar[i])}</div>`:''}${pr[i]?`<p class="ayah-pr"><b>${L('Pronunciation:','Pronunciation:')}</b> ${esc(pr[i])}</p>`:''}${mn[i]?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(mn[i])}</p>`:''}</section>`).join('');
   }else{
     body=`${x.arabic_text?`<p class="ayah-ar" dir="rtl">${esc(x.arabic_text)}</p>`:''}${x.bangla_pronunciation?`<p class="ayah-pr"><b>${L('উচ্চারণ:','Pronunciation:')}</b> ${esc(x.bangla_pronunciation)}</p>`:''}${x.bangla_meaning?`<p class="ayah-mn"><b>${L('অর্থ:','Meaning:')}</b> ${esc(x.bangla_meaning)}</p>`:''}`;
   }
