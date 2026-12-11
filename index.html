@@ -3383,5 +3383,60 @@ html[data-theme] #app .card [style*="color: var(--mut)"]{
 }
 
 </style>
+<style id="theme-tiles-contrast-v3">
+/* Home shortcut tiles & similar light buttons: always dark ink on light face */
+html.th #app .tiles button,
+html[data-theme] #app .tiles button,
+html.th #app .gridm button,
+html[data-theme] #app .gridm button,
+html.th #app .kgrid button,
+html[data-theme] #app .kgrid button{
+  background:var(--t-tile1,#ffffff)!important;
+  background-image:linear-gradient(145deg,var(--t-tile1,#ffffff),var(--t-tile2,#e8f0f6))!important;
+  color:#0a2f22!important;
+  -webkit-text-fill-color:#0a2f22!important;
+  border:1.5px solid var(--t-bd,#c9dfcf)!important;
+  opacity:1!important;
+}
+html.th #app .tiles button *,
+html[data-theme] #app .tiles button *,
+html.th #app .gridm button *,
+html[data-theme] #app .gridm button *,
+html.th #app .kgrid button *,
+html[data-theme] #app .kgrid button *{
+  color:#0a2f22!important;
+  -webkit-text-fill-color:#0a2f22!important;
+  opacity:1!important;
+  fill:#0a2f22!important;
+}
+html.th #app .tiles svg,
+html[data-theme] #app .tiles svg,
+html.th #app .gridm span,
+html[data-theme] #app .gridm span,
+html.th #app .kgrid span,
+html[data-theme] #app .kgrid span{
+  color:var(--em,#08734f)!important;
+  -webkit-text-fill-color:var(--em,#08734f)!important;
+  opacity:1!important;
+  stroke:var(--em,#08734f)!important;
+}
+
+/* Prayer inactive slots + any residual light panels */
+html.th #app .times > div:not(.on),
+html[data-theme] #app .times > div:not(.on),
+html.th #app .times > div:not(.on) *,
+html[data-theme] #app .times > div:not(.on) *{
+  color:#0a2f22!important;
+  -webkit-text-fill-color:#0a2f22!important;
+  opacity:1!important;
+}
+
+/* Nuclear: any white/near-white looking surface text inside #app when themed */
+html.th #app .tiles,
+html[data-theme] #app .tiles{
+  color:#0a2f22!important;
+}
+</style>
+
 </body>
 </html>
