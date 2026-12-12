@@ -1763,12 +1763,12 @@ function memberForm(){
   if(S.profile?.role!=='admin')return '';
   const m=S.mem?{...(S.donorRow||{}),...S.mem}:{country:'বাংলাদেশ'};
   const F=[['member_code',L('দাতা সদস্যের আইডি নম্বর','Donor Member ID'),'text','required'],['monthly_amount',L('প্রতি মাসে নিয়মিত কত টাকা দেবেন (আবশ্যক)','Required monthly contribution'),'number','required min="1" step="1"'],['city',L('বর্তমান শহর','City'),'text',''],['country',L('দেশ','Country'),'text',''],['full_name',L('নাম','Name'),'text','required'],['mobile',L('মোবাইল','Mobile'),'tel',''],['email',L('ইমেইল','Email'),'email','required'],['password',m.id?L('নতুন পাসওয়ার্ড (না বদলালে খালি রাখুন)','New password (leave blank to keep current)'):L('পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Password (minimum 8 characters)'),'text',(m.id?'':'required ')+'minlength="8"']];
-  return `<form class="card" onsubmit="saveMember(event)"><h2>${m.id?L('দাতা সদস্যের আইডি সম্পাদনা','Edit Donor Member'):L('নতুন দাতা সদস্যের আইডি খুলুন','Create Donor Member ID')}</h2>${F.map(f=>`<label>${f[1]}</label><input name="${f[0]}" type="${f[2]}" value="${esc(m[f[0]]||'')}" ${f[3]} autocomplete="${f[0]==='password'?'new-password':f[0]==='email'?'email':'off'}" autocapitalize="none">`).join('')}<div style="margin-top:6px"><button type="button" class="btn sm ghost" onclick="genPw(this.form)">🎲 ${L('নতুন পাসওয়ার্ড তৈরি করুন','Generate a password')}</button></div><p style="font-size:12px;color:var(--mut);margin:6px 0">${L('নিরাপত্তার জন্য আগের পাসওয়ার্ড কোথাও দেখা যায় না (এনক্রিপ্টেড থাকে)। কেউ ভুলে গেলে এখানে নতুন পাসওয়ার্ড বসিয়ে সেভ করুন। সেভের পর ইমেইল ও নতুন পাসওয়ার্ড দেখাবে, সদস্যকে জানিয়ে দিন।','For security the old password cannot be shown (it is stored encrypted). If a member forgets, set a new password here and save. The email and new password are shown after saving so you can tell the member.')}</p><label>${L('ছবি','Photo')}</label><input name="photo" type="file" accept="image/*"><label><input type="checkbox" name="show_code" ${m.show_code===false?'':'checked'} style="width:auto"> ${L('আইডি নম্বর সবাই দেখবে','Show ID publicly')}</label><label><input type="checkbox" name="show_mobile" ${m.show_mobile===false?'':'checked'} style="width:auto"> ${L('মোবাইল নম্বর সবাই দেখবে','Show mobile publicly')}</label><button class="btn" style="margin-top:12px">${m.id?L('সেভ করুন','Save'):L('আইডি খুলুন','Create')}</button>${m.id?`<button type="button" class="btn ghost" onclick="editLogin()">${L('বাদ দিন','Cancel')}</button><button type="button" class="btn red" onclick="deleteLogin('${m.id}')">${L('এই লগইন মুছুন','Delete this login')}</button>`:''}</form>`
+  return `<form class="card" onsubmit="saveMember(event)"><h2>${m.id?L('দাতা সদস্যের আইডি সম্পাদনা','Edit Donor Member'):L('নতুন দাতা সদস্যের আইডি খুলুন','Create Donor Member ID')}</h2>${F.map(f=>`<label>${f[1]}</label><input name="${f[0]}" type="${f[2]}" value="${esc(m[f[0]]||'')}" ${f[3]} autocomplete="${f[0]==='password'?'new-password':f[0]==='email'?'email':'off'}" autocapitalize="none">`).join('')}<div style="margin-top:6px"><button type="button" class="btn sm ghost" onclick="genPw(this.form)">🎲 ${L('নতুন পাসওয়ার্ড তৈরি করুন','Generate a password')}</button></div><p style="font-size:12px;color:var(--mut);margin:6px 0">${L('নিরাপত্তার জন্য আগের পাসওয়ার্ড কোথাও দেখা যায় না (এনক্রিপ্টেড থাকে)। কেউ ভুলে গেলে এখানে নতুন পাসওয়ার্ড বসিয়ে সেভ করুন। সেভের পর ইমেইল ও নতুন পাসওয়ার্ড দেখাবে, সদস্যকে জানিয়ে দিন।','For security the old password cannot be shown (it is stored encrypted). If a member forgets, set a new password here and save. The email and new password are shown after saving so you can tell the member.')}</p><label>${L('ছবি','Photo')}</label><input name="photo" type="file" accept="image/*"><label><input type="checkbox" name="show_code" ${m.show_code===false?'':'checked'} style="width:auto"> ${L('আইডি নম্বর সবাই দেখবে','Show ID publicly')}</label><small style="display:block;color:var(--mut);margin:-2px 0 8px">${L('বন্ধ করলে শুধু অ্যাডমিন আইডি ও প্রোফাইল দেখবে; মোট সদস্য সংখ্যায় গণনা হবে।','If off, only the admin sees this ID and profile; the member is still counted in the total.')}${m.show_code===false&&m.code_hidden_by==='member'?' · '+L('সদস্য নিজে লুকিয়েছেন','Hidden by the member'):''}</small><label><input type="checkbox" name="show_mobile" ${m.show_mobile===false?'':'checked'} style="width:auto"> ${L('মোবাইল নম্বর সবাই দেখবে','Show mobile publicly')}</label><button class="btn" style="margin-top:12px">${m.id?L('সেভ করুন','Save'):L('আইডি খুলুন','Create')}</button>${m.id?`<button type="button" class="btn ghost" onclick="editLogin()">${L('বাদ দিন','Cancel')}</button><button type="button" class="btn red" onclick="deleteLogin('${m.id}')">${L('এই লগইন মুছুন','Delete this login')}</button>`:''}</form>`
 ;
 }
 function genPw(f){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';let p='';crypto.getRandomValues(new Uint32Array(10)).forEach(x=>p+=a[x%a.length]);f.password.value=p}
 async function openLogin(uid){await editLogin(uid);go('app','users')}
-async function editLogin(id){S.mem=id?{...S.users.find(u=>u.id===id)}:null;S.donorRow=null;if(id){const r=await sb.from('regular_members').select('member_code,monthly_amount,city,country,show_mobile,show_code').eq('user_id',id).limit(1);if(r.error){S.mem=null;alert(r.error.message)}else S.donorRow=r.data[0]}render();window.scrollTo(0,0)}
+async function editLogin(id){S.mem=id?{...S.users.find(u=>u.id===id)}:null;S.donorRow=null;if(id){const r=await sb.from('regular_members').select('*').eq('user_id',id).limit(1);if(r.error){S.mem=null;alert(r.error.message)}else S.donorRow=r.data[0]}render();window.scrollTo(0,0)}
 async function deleteLogin(id){
   const u=S.users.find(x=>x.id===id);
   if(!confirm((u.full_name||u.email)+': '+L('আইডিটি স্থায়ীভাবে মুছবেন?','Delete this login permanently?')))return;
@@ -1795,9 +1795,11 @@ async function saveMember(e){
     if(r.error)throw r.error;
     S.mem={id:uid,full_name:o.full_name,mobile:o.mobile,email:o.email};
     const d={member_code:o.member_code.trim(),full_name:o.full_name.trim(),mobile:o.mobile.trim(),monthly_amount:+o.monthly_amount,city:o.city.trim(),country:o.country.trim(),show_mobile:!!o.show_mobile,show_code:!!o.show_code};
+    d.code_hidden_by=d.show_code?null:((S.donorRow&&S.donorRow.code_hidden_by==='member')?'member':'admin');
     if(o.photo&&o.photo.size)d.photo_url=await upImg(o.photo,'media/members');
     const ex=await sb.from('regular_members').select('id').eq('user_id',uid).limit(1);if(ex.error)throw ex.error;
-    const w=ex.data.length?await sb.from('regular_members').update(d).eq('id',ex.data[0].id):await sb.from('regular_members').insert({...d,user_id:uid,first_payment_date:today(),created_by:S.profile.id});
+    const wr=dd=>ex.data.length?sb.from('regular_members').update(dd).eq('id',ex.data[0].id):sb.from('regular_members').insert({...dd,user_id:uid,first_payment_date:today(),created_by:S.profile.id});
+    let w=await wr(d);if(w.error&&/code_hidden_by/.test(w.error.message||'')){delete d.code_hidden_by;w=await wr(d)}
     if(w.error)throw w.error;
     await loadHome();S.mem=null;alert(L('সেভ হয়েছে','Saved')+(o.password?'\n\n'+L('ইমেইল','Email')+': '+o.email+'\n'+L('পাসওয়ার্ড','Password')+': '+o.password+'\n\n'+L('সদস্যকে এই তথ্য জানিয়ে দিন।','Share these login details with the member.'):''));await loadAdminData();render();
   }catch(err){b.disabled=false;alert(err.message);await loadAdminData()}
@@ -1846,6 +1848,17 @@ function vUsers(){
     <div style="text-align:right">${isAdmin?'':`${u.role==='public'?`<button class="btn sm" onclick="setUser('${u.id}',{role:'member'})">${t('makeMember')}</button>`:`<button class="btn ghost sm" onclick="setUser('${u.id}',{role:'public'})">${t('makePublic')}</button>`}
     <button class="btn sm ${u.status==='active'?'red':''}" onclick="setUser('${u.id}',{status:'${u.status==='active'?'inactive':'active'}'})">${u.status==='active'?t('deactivate'):t('activate')}</button>`}</div></div>`}).join('')+`</div>`;
 }
+function idVisCard(){
+  const p=S.profile,v=S.myVis;if(!p||p.role!=='member'||!v)return '';
+  const hidden=v.show_code===false,byAdmin=hidden&&v.hidden_by==='admin';
+  const msg=hidden?(byAdmin?L('আপনার আইডি অ্যাডমিন গোপন রেখেছেন। শুধু অ্যাডমিন এটি বদলাতে পারবেন।','Your ID is hidden by the admin. Only the admin can change this.'):L('আপনার আইডি ও প্রোফাইল এখন গোপন। শুধু অ্যাডমিন দেখতে পারেন। মোট সদস্য সংখ্যায় আপনি গণনায় আছেন।','Your ID and profile are hidden. Only the admin can see them. You are still counted in the total.')):L('আপনার আইডি ও প্রোফাইল অন্য সদস্যদের তালিকায় দেখা যাচ্ছে।','Your ID and profile are visible in the members list.');
+  return `<div class="card"><h3>🙈 ${L('আমার আইডি গোপন রাখুন','Hide my ID')}</h3><p style="color:var(--mut);margin:6px 0 10px">${msg}</p>${byAdmin?'':`<button type="button" class="btn ${hidden?'':'ghost'}" onclick="toggleMyId(${hidden})">${hidden?L('আইডি আবার দেখান','Show my ID again'):L('আইডি গোপন করুন','Hide my ID')}</button>`}</div>`;
+}
+async function toggleMyId(show){
+  if(!confirm(show?L('আপনার আইডি আবার সবাইকে দেখাবেন?','Show your ID to members again?'):L('আইডি গোপন করলে শুধু অ্যাডমিন দেখতে পারবেন। চালিয়ে যাবেন?','If you hide it, only the admin can see your ID. Continue?')))return;
+  const r=await sb.rpc('set_my_id_visibility',{show});if(r.error)return alert(r.error.message);
+  const mv=await sb.rpc('my_id_visibility');S.myVis=mv.error?null:mv.data;alert(L('সেভ হয়েছে','Saved'));render();
+}
 function vProfile(){
   const p=S.profile,isA=p.role==='admin';
   const big=(S.isSuper&&isA)?monitorLogoBtn():p.photo_url
@@ -1860,7 +1873,7 @@ function vProfile(){
     <label>${t('fullname')}</label><input id="fn" value="${esc(p.full_name)}" required>`}
     <label>${t('mobile')}</label><input id="mb" type="tel" value="${esc(p.mobile)}">
     <button class="btn" type="submit">${t('save')}</button></form>
-    <div class="card">${langBar()}<button class="btn red" onclick="doLogout()">${t('logout')}</button></div>`;
+    ${idVisCard()}<div class="card">${langBar()}<button class="btn red" onclick="doLogout()">${t('logout')}</button></div>`;
 }
 function vRecover(){
   return `<div class="wrap grow"><img class="logo" style="margin-top:12px" src="${esc(mLogo())}" alt=""><h1>${esc(mName())}</h1>${msgHtml()}
@@ -1982,9 +1995,9 @@ function gridHome(){
 function face(d,z){return `<img src="${esc(d.photo_url||'/logo.png')}" alt="" style="width:${z};aspect-ratio:1;object-fit:cover;border-radius:12px">`}
 function vDonors(){
   const role=S.profile?.role||'public';
-  const count=role==='admin'||role==='member'?(S.donors||[]).length:Number(S.donorsCount||0);
+  const count=role==='admin'?(S.donors||[]).length:Number(S.donorsCount||0),shown=(S.donors||[]).length,hid=Math.max(0,count-shown);
   if(role!=='admin'&&role!=='member')return backB()+`<div class="card center"><h2>${L('দাতা সদস্য','Donor Members')}</h2><div style="font-size:42px;font-weight:800;color:var(--gold);margin:16px 0">${toBn(count)}</div><b>${L('জন দাতা সদস্য','Donor Members')}</b></div>`;
-  return backB()+`<div class="card"><h2>${L('সকল দাতা সদস্য','All Donor Members')}</h2><p>${L('মোট দাতা সদস্য: ','Total Donor Members: ')}<b>${toBn(count)}</b></p><input placeholder="${L('আইডি বা নাম দিয়ে খুঁজুন','Search ID or name')}" oninput="const q=this.value.toLowerCase();this.parentNode.querySelectorAll('.row').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?'':'none')">${(S.donors||[]).map(d=>`<div class="row" style="cursor:pointer;justify-content:flex-start;gap:10px" onclick="S.donorId='${d.id}';go('app','donor')">${face(d,'52px')}<span><b>${esc(d.full_name)}</b><br><small>${d.member_code?L('আইডি ','ID ')+esc(d.member_code):''}</small></span></div>`).join('')||L('এখনো কোনো দাতা সদস্য নেই','No donor members yet')}</div>`;
+  return backB()+`<div class="card"><h2>${L('সকল দাতা সদস্য','All Donor Members')}</h2><p>${L('মোট দাতা সদস্য: ','Total Donor Members: ')}<b>${toBn(count)}</b>${role==='member'&&hid?` · <small>${L(toBn(hid)+' জন সদস্য আইডি গোপন রেখেছেন',toBn(hid)+' member(s) keep their ID private')}</small>`:''}</p><input placeholder="${L('আইডি বা নাম দিয়ে খুঁজুন','Search ID or name')}" oninput="const q=this.value.toLowerCase();this.parentNode.querySelectorAll('.row').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?'':'none')">${(S.donors||[]).map(d=>`<div class="row" style="cursor:pointer;justify-content:flex-start;gap:10px" onclick="S.donorId='${d.id}';go('app','donor')">${face(d,'52px')}<span><b>${esc(d.full_name)}</b><br><small>${d.member_code?L('আইডি ','ID ')+esc(d.member_code):''}</small>${d.show_code===false?` <span class="pill red">🔒 ${d.code_hidden_by==='member'?L('সদস্য নিজে লুকিয়েছেন','Hidden by member'):L('গোপন','Hidden')}</span>`:''}</span></div>`).join('')||L('এখনো কোনো দাতা সদস্য নেই','No donor members yet')}</div>`;
 }
 function vDonor(){
   const role=S.profile?.role||'public';
@@ -2304,14 +2317,14 @@ function hydrate(){try{const o=JSON.parse(localStorage.getItem('snap')||'null');
 async function loadHome(){
   // Never keep previously cached donor profiles in a public session or offline state.
   S.donors=[];
-  S.donorsCount=0;
+  S.donorsCount=0;S.donorsTotal=null;
   if(!navigator.onLine)return;
   const role=S.profile?.role||'public';
   const donorQuery=role==='admin'
     ? sb.from('regular_members').select('*').order('full_name')
     : role==='member'
-      ? sb.rpc('donor_member_directory')
-      : sb.rpc('public_donor_member_count');
+      ? sb.rpc('donor_directory_v2')
+      : sb.rpc('donor_total_count');
   const [a,b,dn,st]=await Promise.all([
     sb.from('gallery_items').select('url,caption').eq('is_active',true).eq('is_slide',true).order('created_at',{ascending:false}).limit(20),
     sb.from('notices').select('id,title,body,published_on,image_url,contact_name,contact_phone').eq('is_active',true).order('published_on',{ascending:false}).limit(20),
@@ -2321,19 +2334,24 @@ async function loadHome(){
   ]);
   if(!a.error)S.slides=a.data||[];
   if(!b.error){S.notices=b.data||[];S.latest=S.notices[0]||null;if(S.nsl>=S.notices.length)S.nsl=0}
-  if(!dn.error){
+    let dnx=dn;
+  if(dnx.error&&role!=='admin'){dnx=await (role==='member'?sb.rpc('donor_member_directory'):sb.rpc('public_donor_member_count'))}
+  if(role==='member'){try{const tc=await sb.rpc('donor_total_count');S.donorsTotal=tc.error?null:(Number(tc.data)||0);const mv=await sb.rpc('my_id_visibility');S.myVis=mv.error?null:mv.data}catch(e){}}
+  if(!dnx.error){
     // Public and Visitor accounts receive a scalar public donor count, never a directory array.
     // Do not call .map() on the scalar RPC result for Visitor sessions.
     if(role==='public'||role==='visitor'){
-      const countValue = dn.data && typeof dn.data==='object' ? (dn.data.count ?? dn.data.total ?? dn.data.value ?? 0) : dn.data;
+      const countValue = dnx.data && typeof dnx.data==='object' ? (dnx.data.count ?? dnx.data.total ?? dnx.data.value ?? 0) : dnx.data;
       S.donorsCount=Number(countValue)||0;
       S.donors=[];
     } else {
-      const donorRows = Array.isArray(dn.data) ? dn.data
-        : (dn.data && Array.isArray(dn.data.data) ? dn.data.data
-        : (dn.data && Array.isArray(dn.data.rows) ? dn.data.rows : []));
+      const donorRows = Array.isArray(dnx.data) ? dnx.data
+        : (dnx.data && Array.isArray(dnx.data.data) ? dnx.data.data
+        : (dnx.data && Array.isArray(dnx.data.rows) ? dnx.data.rows : []));
       S.donors=donorRows.map(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.value?x.value:x);
+      if(role==='member')S.donors=S.donors.filter(x=>x&&x.show_code!==false);
       S.donorsCount=S.donors.length;
+      if(role==='member'&&S.donorsTotal!=null)S.donorsCount=Math.max(S.donorsTotal,S.donors.length);
     }
   }
   if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.theme=(v.theme&&v.theme.id)||'default';S.themeEffects=v.theme_effects?.enabled!==false;applyTheme.cur=null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
@@ -2488,7 +2506,7 @@ function desktopSidebar(){
 
 function vApp(){
   if(S.tab==='notices')S.tab='home';
-  if(!S.profile&&['notifs','users','profile','manage','mod','admin','accounts','idmgmt','entry'].includes(S.tab))S.tab='home';
+  if(!S.profile&&['notifs','users','profile','manage','mod','admin','accounts','idmgmt','entry','finance','visitorfinance'].includes(S.tab))S.tab='home';
   if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry','adminedit','themes','obitadmin','monitor'].includes(S.tab))S.tab='home';
   if(!S.isSuper&&['servercontrol','homesuper','logochange'].includes(S.tab))S.tab='home';
   let c='';
