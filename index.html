@@ -1584,22 +1584,53 @@ function vEntry(){
 }
 
 /* ===== Multi-month donor payment (each month has its own payment date) ===== */
-function mrow(ym,amt,dt){return `<div class="mrow"><div><label>${L('কোন মাসের','For month')}</label><input type="month" name="m_month" value="${ym}" required></div><div><label>${L('টাকা','Amount')}</label><input type="number" name="m_amt" min="0.01" step="0.01" value="${amt||''}" required oninput="this.dataset.t=1;mTotal()"></div><div class="dt"><label>${L('জমার তারিখ','Payment date')}</label><input type="date" name="m_date" value="${dt}" required></div><button type="button" class="btn sm red" aria-label="remove" onclick="if(document.querySelectorAll('.mrow').length>1){this.parentNode.remove();mTotal()}">✕</button></div>`}
-function multiPayForm(){
-  return `<form class="card" onsubmit="saveMultiPay(event)"><h3>${L('একসাথে একাধিক মাসের জমা','Pay several months at once')}</h3><label>${L('দাতা সদস্যের আইডি নম্বর','Donor Member ID no.')}</label><input type="text" oninput="pickMulti(this)" autocomplete="off"><b id="pk"></b><input type="hidden" name="member_id">${finField(MT)}<div id="mrows">${mrow(today().slice(0,7),'',today())}</div><button type="button" class="btn ghost sm" style="margin-top:10px" onclick="addMRow()">＋ ${L('আরেক মাস যোগ করুন','Add another month')}</button><div class="row" style="margin-top:10px"><b>${L('মোট টাকা','Total')}</b><b id="mtot">${tk(0)}</b></div>${finField(RM)}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
+function mCur(){return today().slice(0,7)}
+function mStat(ym){
+  const c=mCur(),mid=(document.querySelector('input[name=member_id]')||{}).value,paid=mid&&(S.fin.pays||[]).some(p=>p.member_id===mid&&p.status==='valid'&&String(p.period_start).slice(0,7)===ym&&p.amount!=null);
+  if(paid)return ['paid','⚠️ '+L('এই মাসে আগেই জমা আছে','Already paid for this month')];
+  if(ym<c)return ['due','⏰ '+L('বকেয়া (Due) টাকা','Due payment')];
+  if(ym===c)return ['cur','✅ '+L('চলতি মাস','Current month')];
+  return ['adv','⏩ '+L('অগ্রিম (Advance) টাকা','Advance payment')];
 }
-function mTotal(){let t=0;document.querySelectorAll('input[name=m_amt]').forEach(x=>t+=+x.value||0);const e=$('mtot');if(e)e.textContent=tk(t)}
+function mrow(ym,amt,dt){
+  const st=mStat(ym),col={paid:'#f59e0b',due:'#ef4444',cur:'#10b981',adv:'#3b82f6'}[st[0]];
+  return `<div class="mrow" data-st="${st[0]}"><div><label>${L('কোন মাসের','For month')}</label><input type="month" name="m_month" value="${ym}" readonly required></div><div><label>${L('টাকা','Amount')}</label><input type="number" name="m_amt" min="0.01" step="0.01" value="${amt||''}" required oninput="this.dataset.t=1;mTotal()"></div><div class="dt"><label>${L('জমার তারিখ','Payment date')}</label><input type="date" name="m_date" value="${dt}" required></div><button type="button" class="btn sm red" aria-label="remove" onclick="if(document.querySelectorAll('.mrow').length>1){this.closest('.mrow').remove();mTotal()}">✕</button><div style="grid-column:1/-1"><small style="display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;color:#fff;background:${col}">${st[1]}</small></div></div>`;
+}
+function multiPayForm(){
+  const c=mCur();
+  return `<form class="card" onsubmit="saveMultiPay(event)"><h3>${L('দাতা সদস্যের টাকা জমা','Donor member payment')}</h3><label>${L('দাতা সদস্যের আইডি নম্বর','Donor Member ID no.')}</label><input type="text" oninput="pickMulti(this)" autocomplete="off"><b id="pk"></b><input type="hidden" name="member_id">${finField(MT)}
+  <label>${L('কত মাসের টাকা দিচ্ছেন?','How many months?')}</label><select name="mode" onchange="mMode(this.form)"><option value="1">${L('১ মাসের টাকা জমা','One month')}</option><option value="n">${L('একাধিক মাসের টাকা একসাথে (থেকে — পর্যন্ত)','Several months at once (from — to)')}</option></select>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><div style="min-width:0"><label id="mfl">${L('কোন মাসের','Month')}</label><input type="month" name="m_from" value="${c}" required onchange="mBuild(this.form)"></div><div id="mtoW" style="display:none;min-width:0"><label>${L('কোন মাস পর্যন্ত','Up to month')}</label><input type="month" name="m_to" value="${c}" onchange="mBuild(this.form)"></div></div>
+  <label>${L('জমার তারিখ (সব মাসের জন্য)','Payment date (all months)')}</label><input type="date" name="m_all" value="${today()}" onchange="document.querySelectorAll('input[name=m_date]').forEach(x=>x.value=this.value)">
+  <div id="mrows"></div><div class="row" style="margin-top:10px"><b>${L('মোট টাকা','Total')}</b><b id="mtot">${tk(0)}</b></div><small id="msum" style="display:block;margin-top:4px"></small>${finField(RM)}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
+}
+function mMode(f){
+  const n=f.mode.value==='n';$('mtoW').style.display=n?'block':'none';$('mfl').textContent=n?L('কোন মাস থেকে','From month'):L('কোন মাসের','Month');
+  if(!n)f.m_to.value=f.m_from.value;else if(f.m_to.value<f.m_from.value)f.m_to.value=f.m_from.value;mBuild(f);
+}
+function mBuild(f){
+  f=f||document.querySelector('form.card');const c=$('mrows');if(!c||!f.m_from)return;
+  const one=f.mode.value!=='n';let from=f.m_from.value,to=one?from:(f.m_to.value||from);if(!from)return;
+  if(to<from){to=from;f.m_to.value=from}
+  const keep={};c.querySelectorAll('.mrow').forEach(r=>{const a=r.querySelector('[name=m_amt]');keep[r.querySelector('[name=m_month]').value]={a:a.dataset.t?a.value:null,d:r.querySelector('[name=m_date]').value,t:a.dataset.t}});
+  let [y,m]=from.split('-').map(Number),h='',n=0;const [ty,tm]=to.split('-').map(Number);
+  while((y<ty||(y===ty&&m<=tm))&&n<60){const ym=y+'-'+String(m).padStart(2,'0'),k=keep[ym];h+=mrow(ym,k&&k.a!=null?k.a:(S.mm||''),k?k.d:f.m_all.value);m++;if(m>12){m=1;y++}n++}
+  c.innerHTML=h;c.querySelectorAll('.mrow').forEach(r=>{const k=keep[r.querySelector('[name=m_month]').value];if(k&&k.t)r.querySelector('[name=m_amt]').dataset.t=1});mTotal();
+}
+function mTotal(){
+  let t=0,cnt={due:0,cur:0,adv:0,paid:0},ta={due:0,cur:0,adv:0,paid:0};
+  document.querySelectorAll('.mrow').forEach(r=>{const v=+r.querySelector('[name=m_amt]').value||0;t+=v;cnt[r.dataset.st]++;ta[r.dataset.st]+=v});
+  const e=$('mtot');if(e)e.textContent=tk(t);const sm=$('msum');
+  if(sm)sm.innerHTML=[cnt.due?'⏰ '+L('বকেয়া','Due')+': '+toBn(cnt.due)+' '+L('মাস','mo')+' = '+tk(ta.due):'',cnt.cur?'✅ '+L('চলতি মাস','Current')+': '+tk(ta.cur):'',cnt.adv?'⏩ '+L('অগ্রিম','Advance')+': '+toBn(cnt.adv)+' '+L('মাস','mo')+' = '+tk(ta.adv):'',cnt.paid?'⚠️ '+L('আগেই জমা আছে','Already paid')+': '+toBn(cnt.paid)+' '+L('মাস','mo'):''].filter(Boolean).join('<br>');
+}
 function pickMulti(i){
   const m=S.fin.members.find(x=>String(code(x)).toLowerCase()===i.value.trim().toLowerCase()&&x.status==='active'),f=i.form;
   f.member_id.value=m?m.id:'';S.mm=m?m.monthly_amount:'';
-  document.querySelectorAll('input[name=m_amt]').forEach(x=>{if(!x.dataset.t)x.value=S.mm||''});mTotal();
+  document.querySelectorAll('input[name=m_amt]').forEach(x=>{if(!x.dataset.t)x.value=S.mm||''});
   $('pk').textContent=m?m.full_name+' · '+L('মাসিক ','Monthly ')+tk(m.monthly_amount):(i.value.trim()?L('এই আইডি নেই','ID not found'):'');
+  mBuild(f);
 }
-function addMRow(){
-  const c=$('mrows');if(!c)return;const last=[...c.querySelectorAll('input[type=month]')].pop();
-  const [y,m]=((last&&last.value)||today().slice(0,7)).split('-').map(Number),d=new Date(y,m,1);
-  c.insertAdjacentHTML('beforeend',mrow(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),S.mm||'',today()));mTotal();
-}
+{const __r=render;render=function(){const x=__r.apply(this,arguments);try{const c=document.getElementById('mrows');if(c&&!c.children.length)mBuild()}catch(e){}return x}}
 async function saveMultiPay(e){
   e.preventDefault();if(!isAdm())return;const f=e.target,b=f.querySelector('button.btn:not(.ghost):not(.sm)');
   if(!f.member_id.value)return alert(L('সঠিক দাতা সদস্যের আইডি দিন','Enter a valid Donor Member ID'));
@@ -1609,7 +1640,7 @@ async function saveMultiPay(e){
   const ms=rows.map(r=>r.period_start);if(new Set(ms).size!==ms.length)return alert(L('একই মাস দুইবার দেওয়া হয়েছে','The same month is listed twice'));
   const already=rows.filter(r=>(S.fin.pays||[]).some(p=>p.member_id===f.member_id.value&&p.status==='valid'&&String(p.period_start).slice(0,7)===r.period_start.slice(0,7)&&p.amount!=null)).map(r=>r.period_start.slice(0,7));
   const tot=rows.reduce((a,r)=>a+(+r.amount),0);
-  if(!confirm((already.length?L('সতর্কতা: এই মাসগুলোতে আগেও জমা আছে: ','Note: already paid before for: ')+already.join(', ')+'\n\n':'')+rows.map(r=>r.period_start.slice(0,7)+' · '+tk(r.amount)+' · '+r.paid_on).join('\n')+'\n'+L('মোট ','Total ')+tk(tot)+'\n\n'+L('সেভ করব?','Save?')))return;
+  if(!confirm((already.length?L('সতর্কতা: এই মাসগুলোতে আগেও জমা আছে: ','Note: already paid before for: ')+already.join(', ')+'\n\n':'')+rows.map((r,i)=>r.period_start.slice(0,7)+' · '+tk(r.amount)+' · '+r.paid_on+' · '+({due:L('বকেয়া','Due'),cur:L('চলতি','Current'),adv:L('অগ্রিম','Advance'),paid:L('আগেই জমা','Already paid')}[f.querySelectorAll('.mrow')[i].dataset.st])).join('\n')+'\n'+L('মোট ','Total ')+tk(tot)+'\n\n'+L('সেভ করব?','Save?')))return;
   const o=rows.map(r=>({...r,member_id:f.member_id.value,method:f.method.value||null,remarks:f.remarks.value.trim()||null,created_by:S.profile.id}));
   if(b)b.disabled=true;
   const {error}=await sb.from('contribution_payments').insert(o);
@@ -1986,7 +2017,7 @@ async function toggleAbout(id){const x=S.about.find(y=>y.id===id),r=await sb.fro
 async function delAbout(id){const x=S.about.find(y=>y.id===id);if(!confirm(x.title+' — '+L('মুছে ফেলবেন?','Delete?')))return;const r=await sb.from('about_sections').delete().eq('id',id);if(r.error)return alert(r.error.message);await loadAbout();saveSnap();render()}
 function vSite(){
   if(S.profile?.role!=='admin')return vHome();const m=M();
-  return vAbout()+`<form class="card" onsubmit="saveSite(event)"><h2>${L('মাদ্রাসার মূল তথ্য ও লোগো','Basic info & logo')}</h2>${SF.map(([k,lb,ty])=>{const v=k==='mission'?(m.mission||[]).join('\n'):(m[k]??'');return `<label>${lb}</label>`+(ty==='area'?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" type="${ty}" value="${esc(v)}">`)}).join('')}${S.isSuper?`<div style="margin:12px 0;padding:12px;border:1px solid var(--gold);border-radius:12px"><h3 style="margin:0 0 8px">🛡️ ${L('Super Admin — মাদ্রাসার মূল লোগো','Super Admin — Madrasa Identity Logo')}</h3><p style="margin:0 0 8px;color:var(--mut)">${L('এই লোগো সব থিমে একই থাকবে। শুধু Super Admin চাইলে পরিবর্তন করতে পারবেন।','This logo stays the same across every theme. Only Super Admin can change it.')}</p><img id="currentMadrasaLogo" src="${esc(mLogo())}" alt="Current madrasa logo" style="width:76px;height:76px;object-fit:contain;background:#fff;border:2px solid var(--gold);border-radius:50%;padding:4px"><label>${L('নতুন লোগো নির্বাচন করুন','Choose a new logo')}</label><input id="madrasaLogoFile" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="previewMadrasaLogo(this)"><button type="button" class="btn" style="margin-top:8px" onclick="saveMadrasaLogo()">${L('শুধু লোগো পরিবর্তন করুন','Upload & Save Logo')}</button><small style="display:block;color:var(--mut);margin-top:6px">${L('লোগো আলাদাভাবে সেভ হবে; নিচের সাধারণ Save বাটনের প্রয়োজন নেই।','Logo is saved separately; no need to use the general Save button.')}</small></div>`:''}<label>${L('হোম ব্যানার (স্লাইড না থাকলে এটি দেখাবে, ১৬:৯ মাপের ছবি ভালো)','Home banner')}</label><input name="banner" type="file" accept="image/*"><button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
+  return `<form class="card" onsubmit="saveSite(event)"><h2>${L('মাদ্রাসার মূল তথ্য ও লোগো','Basic info & logo')}</h2>${SF.map(([k,lb,ty])=>{const v=k==='mission'?(m.mission||[]).join('\n'):(m[k]??'');return `<label>${lb}</label>`+(ty==='area'?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" type="${ty}" value="${esc(v)}">`)}).join('')}${S.isSuper?`<div style="margin:12px 0;padding:12px;border:1px solid var(--gold);border-radius:12px"><h3 style="margin:0 0 8px">🛡️ ${L('Super Admin — মাদ্রাসার মূল লোগো','Super Admin — Madrasa Identity Logo')}</h3><p style="margin:0 0 8px;color:var(--mut)">${L('এই লোগো সব থিমে একই থাকবে। শুধু Super Admin চাইলে পরিবর্তন করতে পারবেন।','This logo stays the same across every theme. Only Super Admin can change it.')}</p><img id="currentMadrasaLogo" src="${esc(mLogo())}" alt="Current madrasa logo" style="width:76px;height:76px;object-fit:contain;background:#fff;border:2px solid var(--gold);border-radius:50%;padding:4px"><label>${L('নতুন লোগো নির্বাচন করুন','Choose a new logo')}</label><input id="madrasaLogoFile" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="previewMadrasaLogo(this)"><button type="button" class="btn" style="margin-top:8px" onclick="saveMadrasaLogo()">${L('শুধু লোগো পরিবর্তন করুন','Upload & Save Logo')}</button><small style="display:block;color:var(--mut);margin-top:6px">${L('লোগো আলাদাভাবে সেভ হবে; নিচের সাধারণ Save বাটনের প্রয়োজন নেই।','Logo is saved separately; no need to use the general Save button.')}</small></div>`:''}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`;
 }
 function previewMadrasaLogo(input){
   const file=input?.files?.[0],img=document.getElementById('currentMadrasaLogo');
@@ -2023,7 +2054,6 @@ async function saveSite(e){
     SF.forEach(([k,,ty])=>{const v=f[k].value.trim();if(k==='mission')o.mission=v.split('\n').map(x=>x.trim()).filter(Boolean);else if(ty==='number')o[k]=v?+v:null;else o[k]=v});
     if(o.map_url&&!/^https:\/\//.test(o.map_url))throw new Error(L('Maps লিংক https:// দিয়ে শুরু হতে হবে','Maps link must start with https://'));
     if(f.logo?.files?.[0]){if(!S.isSuper)throw new Error(L('শুধু Super Admin লোগো পরিবর্তন করতে পারবেন','Only Super Admin can change the logo'));o.logo_url=await upImg(f.logo.files[0],'media/branding');}
-    if(f.banner.files[0])o.banner_url=await upImg(f.banner.files[0],'media/branding');
     const v={...M(),...o},r=await sb.from('app_settings').update({value:v,updated_by:S.session.user.id}).eq('key','madrasa').select();
     if(r.error||!r.data.length)throw new Error(r.error?.message||'Not saved');
     S.settings=v;saveSnap();alert(L('সেভ হয়েছে','Saved'));render();
