@@ -1,4 +1,4 @@
-const CACHE='hmd-v4';
+const CACHE='hmd-v5';
 const SHELL=['/','/logo.png','/cover.jpg','/hero.jpg','/manifest.webmanifest','/icon-192.png'];
 const CDN=/cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
@@ -17,4 +17,23 @@ self.addEventListener('fetch',e=>{
   }
   // ছবি, ফন্ট, স্ক্রিপ্ট: আগে সংরক্ষিত, পেছনে নতুন আনা
   e.respondWith(caches.match(r).then(m=>{const n=fetch(r).then(res=>save(r,res)).catch(()=>m);return m||n}));
+});
+
+// ===== Push Notification (ইন্তেকাল সংবাদ ইত্যাদি) =====
+self.addEventListener('push',e=>{
+  let d={};
+  try{d=e.data.json()}catch(_){d={title:'ইন্তেকাল সংবাদ',body:e.data?e.data.text():''}}
+  e.waitUntil(self.registration.showNotification(d.title||'নোটিফিকেশন',{
+    body:d.body||'',icon:'/icon-192.png',badge:'/icon-192.png',
+    tag:d.tag,renotify:true,data:{url:d.url||'/'}
+  }));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const url=(e.notification.data&&e.notification.data.url)||'/';
+  e.waitUntil((async()=>{
+    const cs=await clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const c of cs){if('focus' in c){await c.focus();c.postMessage({type:'open-url',url});return}}
+    await clients.openWindow(url);
+  })());
 });
