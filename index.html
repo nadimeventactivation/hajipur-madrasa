@@ -3868,5 +3868,59 @@ html.th, html[data-theme] {
 }
 </style>
 
+<style id="theme-contrast-fix-v5">
+/* ===== v5 contrast fixes (loaded last, wins over v4) =====
+   1) typed text in every input/textarea/select is white on the dark field
+   2) buttons: gradient no longer ends in a light colour (white text was unreadable)
+   3) round "⋯" menu button, slider arrows, language chips, payment badges */
+
+/* 1) form fields */
+html[data-theme] #app :is(input,textarea,select):not(#fx):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+html.th #app :is(input,textarea,select):not(#fx):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){
+  background:var(--ui-input,rgba(1,42,30,.95))!important;background-image:none!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  caret-color:var(--ui-accent,#e6c85e)!important;opacity:1!important;
+}
+html[data-theme] #app :is(input,textarea):not(#fx)::placeholder{color:#cfe0d6!important;-webkit-text-fill-color:#cfe0d6!important;opacity:.9!important}
+html[data-theme] #app select:not(#fx) option{background:var(--ui-page,#032f22)!important;color:#f8fff9!important;-webkit-text-fill-color:#f8fff9!important}
+html[data-theme] #app input:not(#fx):-webkit-autofill{-webkit-text-fill-color:#fff!important;box-shadow:0 0 0 100px var(--ui-input,#012a1e) inset!important}
+html[data-theme] #app :is(input[type=checkbox],input[type=radio]):not(#fx){accent-color:var(--ui-button,#08734f)}
+
+/* 2) buttons */
+html[data-theme] #app .btn:not(.ghost):not(.gold):not(.red):not(#fx),
+html.th #app .btn:not(.ghost):not(.gold):not(.red):not(#fx){
+  background:linear-gradient(135deg,var(--ui-button,#08734f),var(--ui-page,#032f22))!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html[data-theme] #app .btn.red:not(#fx){background:linear-gradient(135deg,#b3261e,#7d1a14)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-theme] #app .btn:active:not(#fx){filter:brightness(.9)}
+
+/* 3a) round menu "⋯" button on inner-page top bar */
+html[data-theme] #app .top .dots:not(#fx){
+  background:linear-gradient(145deg,var(--ui-button),var(--ui-page))!important;
+  border:2px solid var(--ui-accent)!important;
+  color:var(--ui-accent)!important;-webkit-text-fill-color:var(--ui-accent)!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.35)!important;
+}
+/* 3b) slider arrows */
+html[data-theme] #app .sa:not(#fx){
+  background:rgba(0,0,0,.5)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border:1.5px solid rgba(255,255,255,.7)!important;
+}
+/* 3c) selected language / segmented chips */
+html[data-theme] #app .lang button.on:not(#fx){
+  background:var(--ui-button)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border-color:var(--ui-accent)!important;
+}
+html[data-theme] #app .lang button:not(.on):not(#fx){background:#fff!important;color:#0a2f22!important;-webkit-text-fill-color:#0a2f22!important}
+/* 3d) anything the code explicitly colours white inline (e.g. bKash/Rocket/Nagad badges) stays white */
+html[data-theme] #app [style*="color:#fff"]:not(#fx):not(input):not(textarea):not(select){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-theme] #app [style*="background:#f6921e"]:not(#fx){color:#2b1600!important;-webkit-text-fill-color:#2b1600!important}
+/* 4) page headings that sit directly on the dark page (login/welcome/locked etc.) */
+html[data-theme] #app :is(h1,h2):not(#fx):not(:is(.card,.stat,.nb,.lite,.ayah-card,.thcard,.tiles button,.gridm button,.kgrid button,.times) *){
+  color:var(--ui-text,#f8fff9)!important;-webkit-text-fill-color:var(--ui-text,#f8fff9)!important;
+}
+</style>
+
 </body>
 </html>
