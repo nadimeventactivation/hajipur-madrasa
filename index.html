@@ -3005,7 +3005,7 @@ function vObitDetail(){
   <div style="text-align:left">${rows.map(r=>`<div class="row" style="align-items:flex-start"><small>${r[0]}</small><b style="text-align:right">${esc(r[1])}</b></div>`).join('')}</div>
   ${o.extra?`<div class="lite" style="text-align:left;margin-top:10px;cursor:default">${esc(o.extra).replace(/\n/g,'<br>')}</div>`:''}
   <p style="margin-top:14px">🤲 ${L('আল্লাহ তাআলা মরহুমকে জান্নাতুল ফিরদাউস নসিব করুন। আমিন।','May Allah grant the deceased Jannatul Firdaus. Ameen.')}</p>
-  ${S.profile?.role==='admin'?`<button class="btn sm" onclick="obitEditStart('${o.id}')">✏️ ${L('এডিট','Edit')}</button>`:''}</div>`;
+  ${S.profile?.role==='admin'?`<button class="btn sm" onclick="obitEditStart('${o.id}')">✏️ ${L('এডিট','Edit')}</button> <button class="btn sm red" onclick="obitDelete('${o.id}')">🗑 ${L('মুছুন','Delete')}</button>`:''}</div>`;
 }
 function vObitList(){
   const l=S.obit.list||[];
@@ -3038,7 +3038,7 @@ function vObitAdmin(){
    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="o_pub" style="width:20px;height:20px" ${ed?(e.is_public?'checked':''):'checked'}> ${L('"গ্রামের ইন্তেকাল সংবাদ" স্থায়ী তালিকায় Public রাখুন','Show in the permanent public list')}</label>
    ${ed?(isPub?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="o_upd" style="width:20px;height:20px"> ${L('জানাজার সময়/স্থান বদলালে Update Notification পাঠান','Send update notification (janaza time/place changed)')}</label>`:''):`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="o_now" style="width:20px;height:20px"> ${L('সংরক্ষণের সাথে সাথে Publish করুন (সবাইকে Notification যাবে, ২৪ ঘণ্টা কালো-সাদা থিম)','Publish immediately (push to everyone, 24h mourning theme)')}</label>`}
    <button class="btn" type="submit">${t('save')}</button>
-   ${ed?`<button class="btn ghost" type="button" style="margin-top:8px" onclick="S.obitEdit=null;S.obitPhoto=undefined;render()">${L('বাতিল','Cancel')}</button>`:''}
+   ${ed?`<button class="btn ghost" type="button" style="margin-top:8px" onclick="S.obitEdit=null;S.obitPhoto=undefined;render()">${L('বাতিল','Cancel')}</button><button class="btn red" type="button" style="margin-top:8px" onclick="obitDelete('${ed.id}')">🗑 ${L('এই সংবাদ মুছে ফেলুন','Delete this entry')}</button>`:''}
   </form></div>
   <div class="card"><h3>${L('সব সংবাদ','All entries')} (${toBn(all.length)})</h3>
   ${all.length?all.map(o=>{const st=obitState(o),b=badge[st];return `<div class="row" style="flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:180px"><b>${esc(o.name)}</b><br><small>${b[0]} ${b[1]} · ${o.is_public?'🌐 Public':'🔒 Private'}</small><br><small>${esc(fmtDate(o.died_at))}</small></div>
@@ -3046,9 +3046,9 @@ function vObitAdmin(){
     ${st==='active'?`<button class="btn sm red" onclick="obitHide('${o.id}')">Hide</button><button class="btn sm gold" onclick="obitNotifyUpdate('${o.id}')">🔔 ${L('আপডেট','Update push')}</button>`:`<button class="btn sm gold" onclick="obitPublish('${o.id}')">📢 ${L('Publish','Publish')}</button>`}
     <button class="btn sm" onclick="obitEditStart('${o.id}')">✏️</button>
     <button class="btn sm ghost" onclick="obitToggleVis('${o.id}',${!o.is_public})">${o.is_public?L('Private করুন','Make private'):L('Public করুন','Make public')}</button>
-    ${st==='draft'?`<button class="btn sm red" onclick="obitDelete('${o.id}')">🗑</button>`:''}
+    <button class="btn sm red" aria-label="delete" onclick="obitDelete('${o.id}')">🗑 ${L('মুছুন','Delete')}</button>
    </div></div>`}).join(''):`<p>${L('এখনো কোনো সংবাদ নেই','No entries yet')}</p>`}
-  <small style="color:var(--mut)">${L('Hide করলে শুধু ২৪ ঘণ্টার Announcement ও কালো-সাদা থিম বন্ধ হয়; স্থায়ী তথ্য মুছে যায় না।','Hiding only stops the 24h announcement and mourning theme; the permanent record is never deleted.')}</small></div>`;
+  <small style="color:var(--mut)">${L('Hide করলে শুধু ২৪ ঘণ্টার Announcement ও কালো-সাদা থিম বন্ধ হয়; তথ্য থাকে। ভুল তথ্য হলে 🗑 মুছুন বাটনে স্থায়ীভাবে মুছে ফেলুন।','Hiding only stops the 24h announcement and mourning theme and keeps the record. Use Delete to remove wrong information permanently.')}</small></div>`;
 }
 function obitEditStart(id){S.obitEdit=id;S.obitPhoto=undefined;if(S.tab!=='obitadmin')go('app','obitadmin');else render();window.scrollTo(0,0)}
 async function obitPhotoPick(inp){
@@ -3101,9 +3101,17 @@ async function obitToggleVis(id,v){
   msg(r.error?'err':'ok',r.error?r.error.message:t('saved'));await loadObit();render();
 }
 async function obitDelete(id){
-  if(!confirm(L('এই Draft মুছে ফেলবেন?','Delete this draft?')))return;
-  const r=await sb.from('obituaries').delete().eq('id',id);
-  msg(r.error?'err':'ok',r.error?r.error.message:L('মুছে ফেলা হয়েছে','Deleted'));await loadObit();render();
+  if(S.profile?.role!=='admin')return;
+  const o=(S.obit.all||[]).find(x=>x.id===id),live=o&&obitState(o)==='active';
+  const nm=o?o.name:'';
+  if(!confirm(L('"'+nm+'" — এই ইন্তেকাল সংবাদ স্থায়ীভাবে মুছে ফেলবেন? মুছলে আর ফেরত আনা যাবে না।'+(live?'\n\n⚠️ এটি এখন চলমান; মুছলে কালো-সাদা থিমও বন্ধ হবে।':''),'Permanently delete "'+nm+'"? This cannot be undone.'+(live?'\n\nIt is live now; deleting also ends the mourning theme.':''))))return;
+  const r=await sb.from('obituaries').delete().eq('id',id).select('id');
+  if(r.error){msg('err',r.error.message);render();return}
+  if(!r.data||!r.data.length){msg('err',L('মুছতে পারেনি — Supabase-এ obituaries টেবিলের Delete permission (RLS) চেক করুন।','Could not delete — check the Delete policy (RLS) on the obituaries table in Supabase.'));render();return}
+  if(S.obitEdit===id)S.obitEdit=null;
+  msg('ok',L('মুছে ফেলা হয়েছে','Deleted'));
+  await loadObit();
+  if(S.tab==='obitdetail')go('app','obitadmin');else render();
 }
 
 /* ---------- push notifications (all users, login not required) ---------- */
