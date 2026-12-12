@@ -1493,7 +1493,7 @@ async function saveProfile(e){
 }
 async function uploadPhoto(inp){
   const f=inp.files[0];inp.value='';if(!f)return;
-  if(f.size>20*1048576)return alert(L('ছবি ২০ MB-এর বেশি','Photo is over 20 MB'));
+  if(f.size>50*1048576)return alert(L('ছবির মূল ফাইল ৫০ MB-এর বেশি। ছোট করে আবার চেষ্টা করুন।','Original image is over 50 MB. Please resize it and try again.'));
   let img;try{img=await createImageBitmap(f)}catch(e){return alert(L('এই ছবিটি খোলা যাচ্ছে না','Cannot open this image'))}
   const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000e;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:16px';
   d.innerHTML=`<p>${L('ছবি টেনে সরান, নিচের দণ্ডে বড়-ছোট করুন','Drag to move, slide to zoom')}</p><canvas width="800" height="800" style="width:min(80vw,320px);height:min(80vw,320px);touch-action:none;border:3px solid #e6c66a"></canvas><input type="range" min="1" max="4" step="0.01" value="1" style="width:min(80vw,320px)"><button class="btn">${L('ছবি সেভ করুন','Save photo')}</button><button class="btn ghost">${L('বাতিল','Cancel')}</button>`;
@@ -1507,8 +1507,9 @@ async function uploadPhoto(inp){
   ok.onclick=async()=>{
     ok.disabled=true;
     try{
-      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),path=`avatars/${S.session.user.id}-${Date.now()}.jpg`;
-      const up=await sb.storage.from('public-media').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+      const cropped=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('Could not prepare image')),'image/jpeg',.88));
+      const blob=await compressImageFile(cropped),ext=blob.type==='image/webp'?'webp':'jpg',path=`avatars/${S.session.user.id}-${Date.now()}.${ext}`;
+      const up=await sb.storage.from('public-media').upload(path,blob,{contentType:blob.type});if(up.error)throw up.error;
       const url=sb.storage.from('public-media').getPublicUrl(path).data.publicUrl;
       const w=await sb.from('profiles').update({photo_url:url}).eq('id',S.session.user.id);if(w.error)throw w.error;
       S.profile.photo_url=url;
@@ -2436,12 +2437,41 @@ async function loadHome(){
   if(!st.error){const v={};(st.data||[]).forEach(r=>v[r.key]=r.value);S.donate=v.donate||{};S.homeConfig=v.home_config||null;S.theme=(v.theme&&v.theme.id)||'default';S.themeEffects=v.theme_effects?.enabled!==false;applyTheme.cur=null;S.ram=v.ramadan||null;S.zikir=Array.isArray(v.zikir&&v.zikir.list)&&v.zikir.list.length?v.zikir.list:DEFAULT_ZIKIR.map(x=>({...x}))}
   saveSnap();
 }
+/* Every image upload is normalized before reaching Supabase Storage. The hard per-image ceiling is 3 MiB. WebP keeps transparent logos transparent; JPEG is the compatibility fallback. */
+const IMAGE_UPLOAD_LIMIT=3000000;
+async function compressImageFile(file,maxBytes=IMAGE_UPLOAD_LIMIT){
+  if(!file||!file.type||!file.type.startsWith('image/'))throw new Error(L('শুধু ছবির ফাইল আপলোড করা যাবে','Only image files can be uploaded'));
+  let source,w,h,cleanup=null;
+  try{source=await createImageBitmap(file);w=source.width;h=source.height}
+  catch(e){
+    const url=URL.createObjectURL(file);cleanup=()=>URL.revokeObjectURL(url);
+    try{source=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url});w=source.naturalWidth;h=source.naturalHeight}
+    catch(err){cleanup?.();throw new Error(L('এই ছবিটি পড়া যাচ্ছে না। JPG, PNG বা WebP ছবি ব্যবহার করুন।','This image could not be decoded. Please use JPG, PNG or WebP.'))}
+  }
+  try{
+    let scale=Math.min(1,2560/Math.max(w,h)),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    const webpSupported=(()=>{try{return canvas.toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
+    const mime=webpSupported?'image/webp':'image/jpeg';
+    for(let pass=0;pass<12;pass++){
+      canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(mime==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);
+      for(const quality of [.88,.82,.76,.70,.64,.58,.52,.46]){
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image compression failed')),mime,quality));
+        if(blob.size<=maxBytes)return blob;
+      }
+      scale*=.82;
+    }
+    throw new Error(L('ছবিটি ৩ MB-এর মধ্যে আনা যায়নি। অন্য ছবি বা ছোট রেজোলিউশনের ছবি ব্যবহার করুন।','Could not compress this image below 3 MB. Try another or lower-resolution image.'));
+  }finally{if(source&&typeof source.close==='function')source.close();cleanup?.()}
+}
 function shrink(f,max=1280){return new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
 function fit169(f){return new Promise(res=>{const im=new Image();im.onload=()=>{const W=1280,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),r=im.width/im.height;
   if(Math.abs(r-16/9)<.03){g.drawImage(im,0,0,W,H)}
   else{const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;g.fillStyle='#06452f';g.fillRect(0,0,W,H);try{g.filter='blur(28px)'}catch(e){}g.drawImage(im,(W-w)/2,(H-h)/2,w,h);try{g.filter='none'}catch(e){}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,W,H);const q=Math.min(W/im.width,H/im.height),w2=im.width*q,h2=im.height*q;g.drawImage(im,(W-w2)/2,(H-h2)/2,w2,h2)}
   c.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
-async function upImg(f,folder){const b=await shrink(f),p=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;const r=await sb.storage.from('public-media').upload(p,b,{contentType:'image/jpeg'});if(r.error)throw r.error;return sb.storage.from('public-media').getPublicUrl(p).data.publicUrl}
+async function upImg(f,folder){const b=await compressImageFile(f),ext=b.type==='image/webp'?'webp':'jpg',p=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;const r=await sb.storage.from('public-media').upload(p,b,{contentType:b.type});if(r.error)throw r.error;return sb.storage.from('public-media').getPublicUrl(p).data.publicUrl}
 function card(m,r){const v=m.v(r);return `<div class="card" style="${r.is_active===false?'opacity:.55':''}">${m.big&&v.i?`<img src="${esc(v.i)}" style="width:100%;border-radius:12px;margin-bottom:8px;display:block">`:''}<div style="display:flex;gap:12px;align-items:flex-start">${!m.big&&v.i?`<img src="${esc(v.i)}" style="width:84px;height:84px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);flex:none">`:''}<div style="min-width:0"><b>${esc(v.t||'')}</b>${v.s?`<div style="color:var(--mut);font-size:14px">${esc(v.s)}</div>`:''}${v.b?`<p style="margin:6px 0 0;font-size:15px">${esc(v.b)}</p>`:''}</div></div></div>`}
 function vRead(k){
   const m=MOD[k],rows=(S.data[k]||[]).filter(r=>r.is_active!==false);
