@@ -1357,9 +1357,11 @@ window.addEventListener('appinstalled',()=>{localStorage.setItem('installChoice'
 /* ---------- helpers ---------- */
 function setLang(l){S.lang=l;localStorage.setItem('lang',l);document.documentElement.lang=l;if(S.profile&&S.session){sb.from('profiles').update({language:l}).eq('id',S.session.user.id).then(()=>{});}render()}
 const stObj=()=>({v:S.view,tab:S.tab,d:S.detail,mod:S.mod,menu:S.menu?1:0});
+function saveAppRoute(){try{if(S.view==='app')sessionStorage.setItem('madrasa:lastRoute',JSON.stringify({v:'app',tab:S.tab||'home',d:S.detail||null,mod:S.mod||null}));else if(['login','register','welcome','recover'].includes(S.view))sessionStorage.removeItem('madrasa:lastRoute')}catch(e){}}
+function readAppRoute(){try{const r=JSON.parse(sessionStorage.getItem('madrasa:lastRoute')||'null');return r&&r.v==='app'&&typeof r.tab==='string'?r:null}catch(e){return null}}
 function pushSt(){try{history.pushState(stObj(),'')}catch(e){}}
 function closeMenu(){S.menu=false;try{history.replaceState(stObj(),'')}catch(e){}}
-function go(v,tab,keep){if(tab!=='themes'&&S.themePrev)S.themePrev=null;if(tab==='islamic'&&S.tab!=='islamic'&&!S.keepIsl){S.libraryFilter='';S.islFrom=''}S.keepIsl=false;S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;S.menu=false;pushSt();render();window.scrollTo(0,0);if(v==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(v==='app'&&S.tab==='islamic')loadIslamic().then(render)}
+function go(v,tab,keep){if(tab!=='themes'&&S.themePrev)S.themePrev=null;if(tab==='islamic'&&S.tab!=='islamic'&&!S.keepIsl){S.libraryFilter='';S.islFrom=''}S.keepIsl=false;S.view=v;if(tab)S.tab=tab;if(!keep)S.msg=null;S.menu=false;saveAppRoute();pushSt();render();window.scrollTo(0,0);if(v==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(v==='app'&&S.tab==='islamic')loadIslamic().then(render)}
 window.addEventListener('popstate',e=>{const st=e.state;if(!st||st.base){S.view='app';S.tab='home';S.menu=false;S.detail=null;pushSt();render();return}S.view=st.v;S.tab=st.tab;S.detail=st.d;S.mod=st.mod;S.menu=!!st.menu;render();if(S.view==='app'&&MOD[S.tab])loadMod(S.tab).then(render);if(S.view==='app'&&S.tab==='islamic')loadIslamic().then(render)});
 function msg(type,text){S.msg={type,text}}
 function msgHtml(){return S.msg?`<div class="msg ${S.msg.type}">${esc(S.msg.text)}</div>`:''}
@@ -1426,9 +1428,10 @@ async function afterBoot(){
   }
   if(S.session&&S.profile){
     if(S.profile.status==='inactive'){await sb.auth.signOut();S.session=null;S.profile=null;msg('err',t('inactiveMsg'));go('login',null,true);return}
-    go('app','home');
+    const saved=readAppRoute();
+    if(saved){S.detail=saved.d||null;S.mod=saved.mod||null;go('app',saved.tab,true)}else go('app','home');
     await Promise.all([loadNotifs(),loadAdminData(),loadHome()]);render();
-  }else{go('app','home');loadHome().then(render).catch(()=>{})}
+  }else{const saved=readAppRoute();if(saved)go('app',saved.tab,true);else go('app','home');loadHome().then(render).catch(()=>{})}
 }
 async function doLogin(e){
   e.preventDefault();S.busy=true;
@@ -1455,7 +1458,7 @@ async function doReset(){
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
   msg(error?'err':'ok',error?error.message:t('resetSent'));render();
 }
-async function doLogout(){await sb.auth.signOut();S.session=null;S.profile=null;S.notifs=[];S.users=[];S.tab='home';go('app','home')}
+async function doLogout(){try{sessionStorage.removeItem('madrasa:lastRoute')}catch(e){}await sb.auth.signOut();S.session=null;S.profile=null;S.notifs=[];S.users=[];S.tab='home';go('app','home')}
 async function markRead(id){
   await sb.from('notifications').update({is_read:true}).eq('id',id);
   const n=S.notifs.find(x=>x.id===id);if(n)n.is_read=true;render();
@@ -1700,7 +1703,7 @@ function vServerControl(){
  return backB()+msgHtml()+`<div class="ad-hero"><div class="ad-hero-icon">🛡️</div><div><h2>${L('অ্যাপ সার্ভার কন্ট্রোল','App Server Control')}</h2><p>${L('Super Admin-এর নিয়ন্ত্রণগুলো আলাদা বিভাগে সাজানো হয়েছে।','Super Admin controls are organised into separate sections.')}</p></div></div>`
  +adSection('out','নিরাপত্তা ও অ্যাক্সেস','Security & access',adItem('toggleMasterLock()',S.lockOn?'🔓':'🔒',S.lockOn?'মাস্টার লক OFF করুন':'মাস্টার লক ON করুন',S.lockOn?'Turn Master Lock OFF':'Turn Master Lock ON',S.lockOn?'শুধু Super Admin অ্যাপ দেখতে পারবেন':'অ্যাপ সবার জন্য উন্মুক্ত',S.lockOn?'Only Super Admin can access':'App is open to everyone')+adItem(G('adminedit'),'🛡️','Admin ID ব্যবস্থাপনা','Admin ID management','Admin ID তৈরি ও নিয়ন্ত্রণ','Create and manage Admin IDs'))
  +adSection('view','থিম ও ভিজ্যুয়াল কন্ট্রোল','Theme & visual controls',adItem(G('themes'),'🎨','অ্যাপ থিম','App theme','সব Theme এক জায়গায় নির্বাচন ও Preview করুন','Choose and preview all app themes in one place')+toggle+title+adItem(G('logochange'),'🖼️','লোগো পরিবর্তন','Change logo','মাদ্রাসার মূল পরিচয় লোগো','Madrasa identity logo'))
- +adSection('out','Home Page ও Menu Bar Control','Home Page & Menu Bar Control',adItem(G('homesuper'),'🏠','Home Page Section ও Qibla Control','Home Page sections & Qibla control','সব Home Section Show/Hide, Order এবং Qibla Section নিয়ন্ত্রণ','Control visibility, order and Qibla section')+adItem(G('homesuper'),'☰','Menu Bar Edit — Admin / Visitor / Member','Menu Bar Edit — Admin / Visitor / Member','প্রতিটি ID-এর Menu Bar আলাদাভাবে Show/Hide করুন','Configure each ID type menu separately')+adItem(G('homesuper'),'✍️','থিমের শুভেচ্ছা লাইন','Theme greeting line','থিম চালু হলে দেখানো শুভেচ্ছা লেখা নিয়ন্ত্রণ','Control the greeting text shown when a theme is active'));
+ +adSection('out','Menu Bar Control','Menu Bar Control',adItem(G('homesuper'),'☰','Menu Bar Edit — Public / Admin / Visitor / Member','Menu Bar Edit — Public / Admin / Visitor / Member','Public View-সহ প্রতিটি ID-এর Menu Bar এক জায়গা থেকে নিয়ন্ত্রণ করুন','Control Public View and every ID menu from one place'));
 }
 function vAdminDash(){
   if(S.profile?.role!=='admin')return vHome();
@@ -3514,8 +3517,7 @@ loadHome=async function(){
   await Promise.all([_loadHome0(),loadObit()]);
   obitDeepLink();trackInstall();monCheckReminder();
 };
-const _vAdminDash0=vAdminDash;
-vAdminDash=function(){return _vAdminDash0()+obitAdminEntry()};
+/* Obituary management is listed once inside Admin Settings. */
 
 /* ---------- boot ---------- */
 function bootError(e){
