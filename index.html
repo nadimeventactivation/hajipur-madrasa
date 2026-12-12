@@ -3171,7 +3171,7 @@ const monErr=m=>`<div class="msg err">${esc(m)}</div>`;
 function monitorOpen(){
   if(!S.isSuper)return;
   if(S.mon.until>Date.now()){go('app','monitor');return}
-  monChoose();
+  monUnlock('logo'); // OTP ছাড়াই: লোগোতে চাপলেই সরাসরি প্যানেল (শুধু Super Admin সেশনে)
 }
 function monChoose(){
   monModal(`<h3>🔐 ${L('পরিচয় যাচাই','Verify identity')}</h3><p style="color:var(--mut)">${L('Installation Monitoring দেখতে যাচাই করুন।','Verify to open Installation Monitoring.')}</p>
@@ -3224,7 +3224,7 @@ async function monBio(){
 }
 async function monUnlock(method){
   const r=await sb.rpc('mon_unlock',{p_method:method});
-  if(r.error){monModal(monErr(r.error.message)+`<button class="btn ghost" onclick="monChoose()">←</button>`);return}
+  if(r.error){if(method==='logo'){msg('err',r.error.message);render()}else monModal(monErr(r.error.message)+`<button class="btn ghost" onclick="monChoose()">←</button>`);return}
   S.mon.until=Date.now()+10*60000;S.mon.loadedAt=0;S.mon.page=0;monClose();go('app','monitor');
 }
 
