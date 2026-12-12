@@ -1247,8 +1247,19 @@ html body .ad-section>h3,html body .section-title{
   color:var(--ui-accent)!important;
 }
 
+/* ===== ইন্তেকাল সংবাদ / শোক থিম ===== */
+html[data-theme="mourning"]{--em:#2b2b2b;--em2:#4a4a4a;--emd:#111;--gold:#e8e8e8;--t-bg1:#2b2b2b;--t-bg2:#000;--t-panel:rgba(18,18,18,.94);--t-bd:#8c8c8c;--t-acc:#fff;--t-tile1:#f4f4f4;--t-tile2:#dcdcdc;--t-tx:#111;--t-ic:#1a1a1a;--t-tint:#777;--t-tint-op:.25;--t-foot:grayscale(1);--t-sw:2;--t-rad:18px;--t-glow:none;--t-rib1:#fff;--t-rib2:#bbb;--t-ribtx:#000;--t-on1:#fff;--t-on2:#bdbdbd;--t-ontx:#000}
+html[data-theme="mourning"]::after{content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:#808080;mix-blend-mode:saturation}
+.obit{background:#0d0d0d!important;border:1px solid #bdbdbd!important;color:#fff!important;text-align:center;cursor:pointer}
+.obit .ar{font-size:21px;direction:rtl;margin:2px 0 6px;color:#fff}
+.obit h3{color:#fff!important;margin:6px 0 2px;font-size:22px}
+.obit small{color:#ddd}
+.obit .meta{background:#1b1b1b;border-radius:12px;padding:8px 10px;margin-top:8px;text-align:left;font-size:14px;line-height:1.7}
+.obit-row{cursor:pointer;gap:10px}
+.pn .obit-row{color:inherit}
 </style>
 <script>try{var __t=JSON.parse(localStorage.getItem('snap')||'{}').theme;if(__t&&__t!=='default'){document.documentElement.dataset.theme=__t;document.documentElement.classList.add('th')}}catch(e){}</script>
+<script>try{if(+localStorage.getItem('obit_until')>Date.now()){document.documentElement.dataset.theme='mourning';document.documentElement.classList.add('th')}}catch(e){}</script>
 </head>
 <body>
 <div id="app"><div class="spin">…</div></div>
@@ -1787,7 +1798,7 @@ function vUsers(){
 }
 function vProfile(){
   const p=S.profile,isA=p.role==='admin';
-  const big=p.photo_url
+  const big=(S.isSuper&&isA)?monitorLogoBtn():p.photo_url
     ?`<img src="${esc(p.photo_url)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;border:3px solid var(--gold);display:block;background:#fff">`
     :`<img src="/cover.jpg" style="width:100%;height:auto;border-radius:16px;border:3px solid var(--gold);display:block;background:#fff">`;
   return msgHtml()+`<form class="card" onsubmit="saveProfile(event)">
@@ -1883,8 +1894,8 @@ function gridHome(){
  const facts=[[st.length||m.students||45,L('শিক্ষার্থী','Students')],[(S.data.teachers||[]).length||(m.teachers||[]).length||4,L('শিক্ষক','Teachers')]];
  const section=id=>hc.sections.find(x=>x.id===id)?.show;
  return (!navigator.onLine||S.offline?`<div class="pn center">📴 ${L('ইন্টারনেট নেই। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।','Offline. Showing last saved data.')}</div>`:'')
- +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`+themeRibbon()+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
- +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x.id}')">${ico(x.icon)}${x.label}</button>`).join('')}</div>`
+ +`<div class="pn greet"><div><b>${esc(L(hc.welcome.title_bn,hc.welcome.title_en))}</b><span class="greet-sub">${esc(L(hc.welcome.subtitle_bn,hc.welcome.subtitle_en))}</span></div><div class="greet-date"><span id="wd"></span><br><span id="dt"></span><small class="greet-hijri"><span class="hijri-line"><span id="hj-bn"></span> ${L('হিজরি','Hijri')}</span></small></div><div>🕒<br><span id="clk"></span></div></div>`+obitTopHtml()+themeRibbon()+sliderHtml()+(section('noticesl')?noticeSliderHtml():'')
+ +`<div class="tiles">${c.map(x=>`<button onclick="go('app','${x.id}')">${ico(x.icon)}${x.label}</button>`).join('')}</div>`+obitListHome()
 
  +(section('prayer')?`<div class="pn"><div class="ph2"><span>🕌 ${(S.geo?L('আপনার এলাকার নামাজের সময়','Prayer times near you'):L('মাদ্রাসা এলাকার নামাজের সময়','Prayer times at the madrasa'))}</span><button onclick="go('app','prayer')">${L('বিস্তারিত','Details')}</button></div>${timesHtml()}</div>`:'')
  +(section('ramadan')?`<div class="pn"><div class="ph2"><span>🌙 ${L('সাহরি ও ইফতারের সময়','Sehri & Iftar Times')}</span><button onclick="go('app','ramadan')">${L('বিস্তারিত','Details')}</button></div><div class="facts"><div class="lite">${L('সাহরি শেষ','Sehri Ends')}<b>${f12(ptimes().fajr)}</b></div><div class="lite">${L('ইফতার','Iftar')}<b>${f12(ptimes().maghrib)}</b></div></div></div>`:'')
@@ -2399,9 +2410,9 @@ function desktopSidebar(){
 function vApp(){
   if(S.tab==='notices')S.tab='home';
   if(!S.profile&&['notifs','users','profile','manage','mod','admin','accounts','idmgmt','entry'].includes(S.tab))S.tab='home';
-  if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry','adminedit','themes'].includes(S.tab))S.tab='home';
+  if(S.profile?.role!=='admin'&&['users','visitors','manage','mod','admin','accounts','idmgmt','homecontrol','site','membermgmt','entry','adminedit','themes','obitadmin','monitor'].includes(S.tab))S.tab='home';
   let c='';
-  if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='themes')c=vThemes();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='visitors')c=vVisitors();else if(S.tab==='visitorfinance')c=vVisitorFinance();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='accounts')c=vAdminAccounts();else if(S.tab==='adminedit')c=vAdminEdit();else if(S.tab==='idmgmt')c=vAdminIds();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
+  if(S.tab==='obitdetail')c=vObitDetail();else if(S.tab==='obitlist')c=vObitList();else if(S.tab==='obitadmin')c=vObitAdmin();else if(S.tab==='monitor')c=vMonitor();else if(S.tab==='notifs')c=backB()+vNotifs();else if(S.tab==='themes')c=vThemes();else if(S.tab==='membermgmt')c=vMemberManagement();else if(S.tab==='entry')c=vEntry();else if(S.tab==='activities'){if(!S.actLoaded){S.actLoaded=1;loadMod('gallery').then(()=>render()).catch(()=>{})}c=vActivities()}else if(S.tab==='users')c=backB()+memberForm();else if(S.tab==='visitors')c=vVisitors();else if(S.tab==='visitorfinance')c=vVisitorFinance();else if(S.tab==='profile')c=backB()+vProfile();else if(S.tab==='info')c=vInfo();else if(S.tab==='admin')c=vAdminDash();else if(S.tab==='accounts')c=vAdminAccounts();else if(S.tab==='adminedit')c=vAdminEdit();else if(S.tab==='idmgmt')c=vAdminIds();else if(S.tab==='detail')c=vDetail();else if(S.tab==='aboutus')c=aboutUsFolder();else if(S.tab==='qibla')c=vQibla();else if(S.tab==='location')c=vLocation();else if(MOD[S.tab])c=vRead(S.tab);else if(S.tab==='manage')c=backB()+vManage();else if(S.tab==='mod')c=vMod();else if(S.tab==='contact')c=vContact();else if(S.tab==='soon')c=vSoon();else if(S.tab==='people')c=vPeople();else if(S.tab==='prayer')c=vPrayer();else if(S.tab==='edu')c=vEdu();else if(S.tab==='islamic')c=vIslamic();else if(S.tab==='homecontrol')c=homeAdmin();else if(S.tab==='finance')c=vFinance();else if(S.tab==='donors')c=vDonors();else if(S.tab==='donor')c=vDonor();else if(S.tab==='donate')c=vDonate();else if(S.tab==='tasbih')c=vTasbih();else if(S.tab==='report')c=vReport();else if(S.tab==='site')c=backB()+vSite();else if(S.tab==='ramadan')c=vRamadan();else c=vHome();
   if(S.tab!=='home'&&c&&!c.includes('←'))c=backB()+c;
   return `${desktopSidebar()}<div class="app-main">${(S.tab==='home'?'':topBar())}<div class="wrap grow">${c}</div>${footer()}${navBar()}${drawer()}</div>`;
 }
@@ -2419,7 +2430,7 @@ const THEMES={
  monsoon:{n:['বর্ষা থিম','Monsoon theme'],e:'🌧️',d:['মেঘলা সবুজ-নীল, শান্ত রং, ঝিরঝির বৃষ্টি','Rainy teal-grey, calm colours and falling rain'],sw:['#0b2326','#2fa7ad','#b8f1ec'],meta:'#0b2326',rib:['🌧️ বর্ষার শুভেচ্ছা','🌧️ Monsoon greetings']},
  spring:{n:['বসন্ত থিম','Spring theme'],e:'🌸',d:['গোলাপি-বেগুনি ও বাসন্তী হলুদ, পাপড়ির আকারের বাটন, ঝরা ফুল','Rose and spring yellow, petal-shaped buttons, falling blossoms'],sw:['#3a1030','#de5a9c','#ffd23f'],meta:'#3a1030',rib:['🌸 বসন্তের শুভেচ্ছা','🌸 Spring greetings']}
 };
-const themeId=()=>{const t=S.themePrev||S.theme||'default';return THEMES[t]?t:'default'};
+const themeId=()=>{if(typeof obitIsOn==='function'&&obitIsOn())return 'mourning';const t=S.themePrev||S.theme||'default';return THEMES[t]?t:'default'};
 function ribbonText(id){const t=THEMES[id],o=homeCfg().ribbon.t[id]||{},bn=o.bn||(t.rib?t.rib[0]:''),en=o.en||(t.rib?t.rib[1]:'');return S.lang==='bn'?(bn||en):(en||bn)}
 function themeRibbon(){const id=themeId();if(id==='default')return '';const rb=homeCfg().ribbon;if(!rb.show||(rb.t[id]&&rb.t[id].off))return '';const x=ribbonText(id);return x?`<div class="thrib">${esc(x)}</div>`:''}
 function ribbonAdminHtml(c){
@@ -2888,6 +2899,430 @@ async function createAdmin(e){
   render();
 }
 async function saveAdminEdit(id){const r=await sb.rpc('super_update_admin',{p_id:id,p_name:$('ae_n_'+id).value,p_mobile:$('ae_m_'+id).value,p_status:$('ae_s_'+id).value,p_email:$('ae_e_'+id).value,p_password:$('ae_p_'+id).value||null});msg(r.error?'err':'ok',r.error?r.error.message:t('saved'));if(!r.error)await loadAdminData();render()}
+
+/* =====================================================================
+   MODULE: ইন্তেকাল সংবাদ + Super Admin Installation Monitoring + PDF Backup
+   (backend: supabase_obituary_monitoring.sql, edge function: send-obituary-push)
+   ===================================================================== */
+const VAPID_PUBLIC_KEY='BDfHd6l3QRzL5ZFUw-oOLlT14gtABUQWwexih1CoKQl4DkA1x3ooLrrqMNNVIw6u0XMTsadfa_EiJjSlklCHtj0';
+const PUSH_FN='send-obituary-push';
+const MON_THRESHOLD=500;
+S.obit={all:[],active:[],list:[],loaded:false};
+S.mon={until:0,sum:null,rows:[],page:0,busy:false,loadedAt:0};
+S.obitEdit=null;
+Object.defineProperty(THEMES,'mourning',{enumerable:false,value:{n:['শোক থিম','Mourning theme'],e:'🖤',d:['কালো-সাদা শোকাবহ থিম','Black & white mourning theme'],sw:['#000000','#555555','#ffffff'],meta:'#000000'}});
+
+/* ---------- helpers ---------- */
+const obitActiveList=()=>(S.obit.active||[]).filter(o=>o.announce_until&&new Date(o.announce_until).getTime()>Date.now());
+const obitIsOn=()=>obitActiveList().length>0;
+const pad2=n=>String(n).padStart(2,'0');
+const toLocalInput=iso=>{if(!iso)return '';const d=new Date(iso);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const isoOrNull=v=>v?new Date(v).toISOString():null;
+const plat=()=>isIOS()?'ios':(/android/i.test(navigator.userAgent)?'android':'other');
+const obitSig=()=>JSON.stringify([(S.obit.all||[]).map(o=>[o.id,o.updated_at,o.announce_status,o.announce_until,o.is_public])]);
+
+/* ---------- data ---------- */
+async function loadObit(){
+  try{
+    let q=sb.from('obituaries').select('*');
+    if(S.profile?.role!=='admin'){
+      q=q.or('is_public.eq.true,and(announce_status.eq.published,announce_until.gt.'+new Date().toISOString()+')');
+    }
+    const {data,error}=await q.order('died_at',{ascending:false}).limit(300);
+    if(error)throw error;
+    S.obit.all=data||[];
+    S.obit.active=S.obit.all.filter(o=>o.announce_status==='published'&&o.announce_until&&new Date(o.announce_until).getTime()>Date.now());
+    S.obit.list=S.obit.all.filter(o=>o.is_public);
+    S.obit.loaded=true;S.obit._sig=obitSig();
+    try{localStorage.setItem('obit_until',String(Math.max(0,...S.obit.active.map(o=>new Date(o.announce_until).getTime()))))}catch(e){}
+  }catch(e){}
+}
+async function obitFetchOne(id){
+  try{const {data}=await sb.from('obituaries').select('*').eq('id',id).maybeSingle();
+    if(data){S.obit.all=[data,...(S.obit.all||[]).filter(x=>x.id!==id)]}else S.obitMissing=id;
+  }catch(e){S.obitMissing=id}
+  S._obitFetch=null;render();
+}
+function obitDeepLink(){
+  try{
+    const id=new URLSearchParams(location.search).get('obit');
+    if(!id||S._obitLinked)return;
+    S._obitLinked=1;S.obitSel=id;
+    history.replaceState({base:1},'',location.pathname+location.hash);
+    go('app','obitdetail');
+  }catch(e){}
+}
+setInterval(async()=>{ // 24h expiry + live refresh
+  if(!sb||document.hidden||S.view!=='app')return;
+  const was=obitIsOn(),sig=S.obit._sig;
+  if(navigator.onLine)await loadObit();
+  if(was!==obitIsOn()||sig!==S.obit._sig)render();
+},60000);
+setInterval(()=>{ if(S.view==='app'&&S.obit._on!==obitIsOn()){S.obit._on=obitIsOn();render()}
+  if(S.tab==='monitor'&&S.mon.until&&S.mon.until<=Date.now()){S.mon.until=0;S.mon.sum=null;S.mon.rows=[];render()} },10000);
+
+/* ---------- UI pieces ---------- */
+function mournLogo(z){return `<svg viewBox="0 0 100 100" width="${z}" height="${z}" style="border-radius:16px;display:block;background:#0b0b0b;flex:none"><circle cx="50" cy="50" r="46" fill="none" stroke="#bdbdbd" stroke-width="2"/><circle cx="46" cy="52" r="24" fill="#fff"/><circle cx="56" cy="47" r="21" fill="#0b0b0b"/><polygon points="68,33 70.5,39.5 77,39.5 71.8,43.5 73.8,50 68,46 62.2,50 64.2,43.5 59,39.5 65.5,39.5" fill="#fff"/><path d="M6 6h30L6 36z" fill="#000" stroke="#bdbdbd"/></svg>`}
+function obitPhoto(o,z){return o.photo_url?`<img src="${esc(o.photo_url)}" alt="" style="width:${z}px;height:${z}px;object-fit:cover;border-radius:16px;border:2px solid #bdbdbd;display:block;flex:none">`:mournLogo(z)}
+function obitOpen(id){S.obitSel=id;S.obitMissing=null;go('app','obitdetail')}
+function obitTopHtml(){
+  const a=obitActiveList();
+  return monReminderHtml()+a.map(o=>`<div class="pn obit" onclick="obitOpen('${o.id}')">
+    <div class="ar">إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ</div>
+    <small>🖤 ${L('ইন্তেকাল সংবাদ','Obituary News')}</small>
+    <div style="display:flex;justify-content:center;margin:10px 0">${obitPhoto(o,92)}</div>
+    <h3>${esc(o.name)}</h3>
+    ${o.father_husband?`<small>${L('পিতা/স্বামী: ','Father/Husband: ')}${esc(o.father_husband)}</small><br>`:''}
+    ${o.address?`<small>📍 ${esc(o.address)}</small>`:''}
+    <div class="meta">
+      <div>🕰️ ${L('ইন্তেকাল: ','Passed away: ')}${esc(fmtDate(o.died_at))}</div>
+      ${o.janaza_at?`<div>🕌 ${L('জানাজা: ','Janaza: ')}${esc(fmtDate(o.janaza_at))}</div>`:''}
+      ${o.janaza_place?`<div>📌 ${L('স্থান: ','Place: ')}${esc(o.janaza_place)}</div>`:''}
+    </div>
+    <button class="btn sm gold" style="margin-top:10px">${L('বিস্তারিত দেখুন','View details')}</button>
+  </div>`).join('')+notifBanner();
+}
+function obitListHome(){
+  const l=(S.obit.list||[]).slice(0,3),adm=S.profile?.role==='admin';
+  if(!l.length&&!adm)return '';
+  return `<div class="pn"><div class="ph2"><span>🕊️ ${L('গ্রামের ইন্তেকাল সংবাদ','Village Obituary News')}</span><button onclick="go('app','obitlist')">${L('সব দেখুন','See all')}</button></div>
+  ${l.length?l.map(o=>`<div class="row obit-row" onclick="obitOpen('${o.id}')">${obitPhoto(o,44)}<div style="flex:1;text-align:left"><b>${esc(o.name)}</b><br><small>${esc(o.address||'')}</small></div><small>${esc(fmtDate(o.died_at).split(',')[0])}</small></div>`).join(''):`<div class="lite">${L('কোনো তথ্য নেই','No entries yet')}</div>`}
+  ${adm?`<button class="btn sm gold" onclick="S.obitEdit=null;go('app','obitadmin')">＋ ${L('ব্যবস্থাপনা','Manage')}</button>`:''}</div>`;
+}
+function obitAdminEntry(){
+  return monReminderHtml()+`<div class="card"><h3>🕊️ ${L('ইন্তেকাল সংবাদ','Obituary News')}</h3><p style="color:var(--mut);margin:0 0 8px">${L('সংবাদ যোগ, Publish, Hide ও আপডেট নোটিফিকেশন।','Add, publish, hide and send update notifications.')}</p><button class="btn" onclick="S.obitEdit=null;go('app','obitadmin')">${L('ইন্তেকাল সংবাদ ব্যবস্থাপনা','Manage Obituary News')}</button></div>`;
+}
+function vObitDetail(){
+  const id=S.obitSel;let o=(S.obit.all||[]).find(x=>x.id===id);
+  if(!o){
+    if(S.obitMissing===id)return `<div class="card center">${L('সংবাদটি পাওয়া যায়নি বা প্রকাশিত নয়।','This news item was not found or is not published.')}</div>`;
+    if(S._obitFetch!==id){S._obitFetch=id;obitFetchOne(id)}
+    return `<div class="card center">${t('loading')}</div>`;
+  }
+  const rows=[[L('পিতা/স্বামীর নাম','Father/Husband'),o.father_husband],[L('ঠিকানা','Address'),o.address],[L('ইন্তেকালের তারিখ ও সময়','Date & time of death'),fmtDate(o.died_at)],[L('জানাজার সময়','Janaza time'),o.janaza_at?fmtDate(o.janaza_at):''],[L('জানাজার স্থান','Janaza place'),o.janaza_place]].filter(x=>x[1]);
+  return `<div class="card center" style="background:#fafafa"><div class="ar" style="font-size:22px;direction:rtl">إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ</div>
+  <div style="display:flex;justify-content:center;margin:12px 0">${obitPhoto(o,150)}</div><h2 style="margin:6px 0">${esc(o.name)}</h2>
+  <div style="text-align:left">${rows.map(r=>`<div class="row" style="align-items:flex-start"><small>${r[0]}</small><b style="text-align:right">${esc(r[1])}</b></div>`).join('')}</div>
+  ${o.extra?`<div class="lite" style="text-align:left;margin-top:10px;cursor:default">${esc(o.extra).replace(/\n/g,'<br>')}</div>`:''}
+  <p style="margin-top:14px">🤲 ${L('আল্লাহ তাআলা মরহুমকে জান্নাতুল ফিরদাউস নসিব করুন। আমিন।','May Allah grant the deceased Jannatul Firdaus. Ameen.')}</p>
+  ${S.profile?.role==='admin'?`<button class="btn sm" onclick="obitEditStart('${o.id}')">✏️ ${L('এডিট','Edit')}</button>`:''}</div>`;
+}
+function vObitList(){
+  const l=S.obit.list||[];
+  return `<div class="card"><h2>🕊️ ${L('গ্রামের ইন্তেকাল সংবাদ','Village Obituary News')}</h2><p>${L('মোট: ','Total: ')}<b>${toBn(l.length)}</b></p>
+  <input placeholder="${L('নাম বা ঠিকানা দিয়ে খুঁজুন','Search name or address')}" oninput="const q=this.value.toLowerCase();this.parentNode.querySelectorAll('.row').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?'':'none')">
+  ${l.length?l.map(o=>`<div class="row obit-row" style="cursor:pointer" onclick="obitOpen('${o.id}')">${obitPhoto(o,48)}<div style="flex:1"><b>${esc(o.name)}</b><br><small>${esc(o.father_husband||'')} ${o.address?'· '+esc(o.address):''}</small></div><small>${esc(fmtDate(o.died_at).split(',')[0])}</small></div>`).join(''):`<p>${L('কোনো তথ্য নেই','No entries yet')}</p>`}</div>`;
+}
+
+/* ---------- admin: add / edit / publish / hide ---------- */
+function obitState(o){
+  if(o.announce_status==='published'){return new Date(o.announce_until).getTime()>Date.now()?'active':'expired'}
+  return o.announce_status;
+}
+function vObitAdmin(){
+  if(S.profile?.role!=='admin')return vHome();
+  const all=S.obit.all||[],ed=S.obitEdit&&S.obitEdit!=='new'?all.find(x=>x.id===S.obitEdit):null;
+  const e=ed||{},isPub=ed&&obitState(ed)==='active';
+  const badge={active:['🟢',L('চলমান (২৪ ঘণ্টা)','Live (24h)')],expired:['⚪',L('২৪ ঘণ্টা শেষ','24h ended')],hidden:['⚫','Hidden'],draft:['📝','Draft']};
+  return msgHtml()+`<div class="card"><h2>🕊️ ${ed?L('সংবাদ সম্পাদনা','Edit entry'):L('নতুন ইন্তেকাল সংবাদ','New obituary')}</h2>
+  <form onsubmit="saveObit(event)">
+   <label>${L('মৃত ব্যক্তির নাম *','Name of deceased *')}</label><input name="o_name" required value="${esc(e.name||'')}">
+   <label>${L('ছবি (ঐচ্ছিক — না দিলে শোকাবহ লোগো দেখাবে)','Photo (optional — mourning logo is shown if empty)')}</label>
+   <div style="display:flex;gap:10px;align-items:center"><span id="obPrev">${obitPhoto({photo_url:S.obitPhoto!==undefined?S.obitPhoto:e.photo_url},64)}</span><input type="file" accept="image/*" onchange="obitPhotoPick(this)"></div>
+   <label>${L('পিতা / স্বামীর নাম','Father / Husband name')}</label><input name="o_fh" value="${esc(e.father_husband||'')}">
+   <label>${L('ঠিকানা','Address')}</label><input name="o_addr" value="${esc(e.address||'')}">
+   <label>${L('ইন্তেকালের তারিখ ও সময় *','Date & time of death *')}</label><input name="o_died" type="datetime-local" required value="${toLocalInput(e.died_at)}">
+   <label>${L('জানাজার সময়','Janaza time')}</label><input name="o_jt" type="datetime-local" value="${toLocalInput(e.janaza_at)}">
+   <label>${L('জানাজার স্থান','Janaza place')}</label><input name="o_jp" value="${esc(e.janaza_place||'')}">
+   <label>${L('অতিরিক্ত তথ্য','Additional info')}</label><textarea name="o_extra" rows="3">${esc(e.extra||'')}</textarea>
+   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="o_pub" style="width:20px;height:20px" ${ed?(e.is_public?'checked':''):'checked'}> ${L('"গ্রামের ইন্তেকাল সংবাদ" স্থায়ী তালিকায় Public রাখুন','Show in the permanent public list')}</label>
+   ${ed?(isPub?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="o_upd" style="width:20px;height:20px"> ${L('জানাজার সময়/স্থান বদলালে Update Notification পাঠান','Send update notification (janaza time/place changed)')}</label>`:''):`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="o_now" style="width:20px;height:20px"> ${L('সংরক্ষণের সাথে সাথে Publish করুন (সবাইকে Notification যাবে, ২৪ ঘণ্টা কালো-সাদা থিম)','Publish immediately (push to everyone, 24h mourning theme)')}</label>`}
+   <button class="btn" type="submit">${t('save')}</button>
+   ${ed?`<button class="btn ghost" type="button" style="margin-top:8px" onclick="S.obitEdit=null;S.obitPhoto=undefined;render()">${L('বাতিল','Cancel')}</button>`:''}
+  </form></div>
+  <div class="card"><h3>${L('সব সংবাদ','All entries')} (${toBn(all.length)})</h3>
+  ${all.length?all.map(o=>{const st=obitState(o),b=badge[st];return `<div class="row" style="flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:180px"><b>${esc(o.name)}</b><br><small>${b[0]} ${b[1]} · ${o.is_public?'🌐 Public':'🔒 Private'}</small><br><small>${esc(fmtDate(o.died_at))}</small></div>
+   <div>
+    ${st==='active'?`<button class="btn sm red" onclick="obitHide('${o.id}')">Hide</button><button class="btn sm gold" onclick="obitNotifyUpdate('${o.id}')">🔔 ${L('আপডেট','Update push')}</button>`:`<button class="btn sm gold" onclick="obitPublish('${o.id}')">📢 ${L('Publish','Publish')}</button>`}
+    <button class="btn sm" onclick="obitEditStart('${o.id}')">✏️</button>
+    <button class="btn sm ghost" onclick="obitToggleVis('${o.id}',${!o.is_public})">${o.is_public?L('Private করুন','Make private'):L('Public করুন','Make public')}</button>
+    ${st==='draft'?`<button class="btn sm red" onclick="obitDelete('${o.id}')">🗑</button>`:''}
+   </div></div>`}).join(''):`<p>${L('এখনো কোনো সংবাদ নেই','No entries yet')}</p>`}
+  <small style="color:var(--mut)">${L('Hide করলে শুধু ২৪ ঘণ্টার Announcement ও কালো-সাদা থিম বন্ধ হয়; স্থায়ী তথ্য মুছে যায় না।','Hiding only stops the 24h announcement and mourning theme; the permanent record is never deleted.')}</small></div>`;
+}
+function obitEditStart(id){S.obitEdit=id;S.obitPhoto=undefined;if(S.tab!=='obitadmin')go('app','obitadmin');else render();window.scrollTo(0,0)}
+async function obitPhotoPick(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  try{S.obitPhoto=await upImg(f,'obituary');const p=$('obPrev');if(p)p.innerHTML=obitPhoto({photo_url:S.obitPhoto},64)}catch(e){alert(e.message||e)}
+}
+async function saveObit(e){
+  e.preventDefault();if(S.profile?.role!=='admin')return;
+  const f=e.target.elements,id=S.obitEdit&&S.obitEdit!=='new'?S.obitEdit:null,old=id?(S.obit.all||[]).find(x=>x.id===id):null;
+  const row={name:f.o_name.value.trim(),father_husband:f.o_fh.value.trim()||null,address:f.o_addr.value.trim()||null,died_at:isoOrNull(f.o_died.value),janaza_at:isoOrNull(f.o_jt.value),janaza_place:f.o_jp.value.trim()||null,extra:f.o_extra.value.trim()||null,is_public:f.o_pub.checked,photo_url:S.obitPhoto!==undefined?S.obitPhoto:(old?old.photo_url:null)};
+  if(!row.name||!row.died_at)return alert(L('নাম ও ইন্তেকালের তারিখ দিন','Name and date of death are required'));
+  const sendNow=!id&&f.o_now&&f.o_now.checked,sendUpd=!!(id&&f.o_upd&&f.o_upd.checked);
+  if(sendNow)row.announce_status='published';
+  let r;
+  if(id)r=await sb.from('obituaries').update(row).eq('id',id).select().single();
+  else{row.created_by=S.session.user.id;r=await sb.from('obituaries').insert(row).select().single()}
+  if(r.error){msg('err',r.error.message);render();return}
+  S.obitEdit=null;S.obitPhoto=undefined;
+  if(sendNow)await obitNotify(r.data.id,'new');
+  else if(sendUpd)await obitNotify(r.data.id,'update');
+  else msg('ok',t('saved'));
+  await loadObit();render();window.scrollTo(0,0);
+}
+async function obitNotify(id,kind){
+  try{
+    const r=await sb.functions.invoke(PUSH_FN,{body:{id,kind}});
+    if(r.error)throw r.error;const d=r.data||{};
+    msg('ok',L('প্রকাশ হয়েছে। নোটিফিকেশন পাঠানো হয়েছে: '+toBn(d.sent||0)+' টি ডিভাইসে','Done. Push sent to '+(d.sent||0)+' devices'));
+  }catch(e){msg('err',L('সংরক্ষিত হয়েছে, কিন্তু নোটিফিকেশন পাঠানো যায়নি: ','Saved, but the push could not be sent: ')+(e.message||e))}
+}
+async function obitPublish(id){
+  const o=(S.obit.all||[]).find(x=>x.id===id);if(!o)return;
+  if(!confirm(L('Publish করলে সবার অ্যাপ ২৪ ঘণ্টার জন্য কালো-সাদা হবে এবং সবাইকে Notification যাবে। চালিয়ে যাবেন?','Publishing turns the app black & white for 24h and notifies everyone. Continue?')))return;
+  if(o.announce_status==='published'){const r0=await sb.from('obituaries').update({announce_status:'hidden'}).eq('id',id);if(r0.error){msg('err',r0.error.message);render();return}}
+  const r=await sb.from('obituaries').update({announce_status:'published'}).eq('id',id).select().single();
+  if(r.error){msg('err',r.error.message);render();return}
+  await obitNotify(id,'new');await loadObit();render();
+}
+async function obitHide(id){
+  if(!confirm(L('Hide করলে আগের Green, White & Golden থিম ফিরে আসবে। স্থায়ী তথ্য মুছবে না।','Hiding restores the Green, White & Golden theme. The permanent record stays.')))return;
+  const r=await sb.from('obituaries').update({announce_status:'hidden'}).eq('id',id);
+  msg(r.error?'err':'ok',r.error?r.error.message:L('Hide করা হয়েছে','Hidden'));await loadObit();render();
+}
+async function obitNotifyUpdate(id){
+  if(!confirm(L('জানাজার সময়/স্থানের Update Notification সবাইকে পাঠাবেন?','Send the janaza update notification to everyone?')))return;
+  await obitNotify(id,'update');render();
+}
+async function obitToggleVis(id,v){
+  const r=await sb.from('obituaries').update({is_public:v}).eq('id',id);
+  msg(r.error?'err':'ok',r.error?r.error.message:t('saved'));await loadObit();render();
+}
+async function obitDelete(id){
+  if(!confirm(L('এই Draft মুছে ফেলবেন?','Delete this draft?')))return;
+  const r=await sb.from('obituaries').delete().eq('id',id);
+  msg(r.error?'err':'ok',r.error?r.error.message:L('মুছে ফেলা হয়েছে','Deleted'));await loadObit();render();
+}
+
+/* ---------- push notifications (all users, login not required) ---------- */
+function b64ToU8(s){const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+function bufToB64(b){return btoa(String.fromCharCode(...new Uint8Array(b)))}
+function b64ToBuf(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer}
+async function getPushSub(create){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window))return null;
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub&&create&&Notification.permission==='granted'&&!VAPID_PUBLIC_KEY.startsWith('REPLACE'))
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID_PUBLIC_KEY)});
+  return sub;
+}
+function notifBanner(){
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return '';
+  if(Notification.permission!=='default'||localStorage.getItem('notif_dismiss'))return '';
+  if(isIOS()&&!isStandalone())return '';
+  return `<div class="pn center">🔔 ${L('ইন্তেকাল সংবাদ ও জরুরি ঘোষণার নোটিফিকেশন পেতে চালু করুন','Enable notifications for obituary news and urgent announcements')}<br><button class="btn sm gold" onclick="askNotif()">${L('চালু করুন','Enable')}</button><button class="btn sm ghost" onclick="localStorage.setItem('notif_dismiss','1');render()">${L('পরে','Later')}</button></div>`;
+}
+async function askNotif(){
+  try{const p=await Notification.requestPermission();if(p==='granted')await trackInstall(true)}catch(e){alert(e.message||e)}
+  render();
+}
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{
+  if(e.data&&e.data.type==='open-url'){try{const id=new URL(e.data.url,location.origin).searchParams.get('obit');if(id){S.obitSel=id;loadObit().then(()=>go('app','obitdetail'))}}catch(_){}}
+});
+
+/* ---------- installation tracking (Public View users included) ---------- */
+function instIdentity(installed){
+  let id=localStorage.getItem('inst_id');
+  if(!id){id=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem('inst_id',id)}
+  let at=localStorage.getItem('inst_at');
+  if(!at&&installed){at=new Date().toISOString();localStorage.setItem('inst_at',at)}
+  return {id,at};
+}
+const isInstalledApp=()=>isStandalone()||localStorage.getItem('installChoice')==='installed';
+async function trackInstall(force){
+  try{
+    if(!sb||!navigator.onLine)return;
+    const now=Date.now();
+    if(!force&&now-(+localStorage.getItem('inst_last')||0)<30*60000)return;
+    const installed=isInstalledApp(),{id,at}=instIdentity(installed);
+    const perm=('Notification' in window)?Notification.permission:'unsupported';
+    let j=null;try{const sub=await withTimeout(getPushSub(perm==='granted'),5000);j=sub?sub.toJSON():null}catch(e){}
+    const r=await sb.rpc('mon_register',{p_install_id:id,p_installed_at:at,p_platform:plat(),p_installed:installed,p_notif_permission:perm,p_endpoint:j&&j.endpoint||null,p_p256dh:j&&j.keys&&j.keys.p256dh||null,p_auth:j&&j.keys&&j.keys.auth||null});
+    if(!r.error){localStorage.setItem('inst_last',String(now));if(r.data&&r.data.install_id&&r.data.install_id!==id)localStorage.setItem('inst_id',r.data.install_id)}
+  }catch(e){}
+}
+window.addEventListener('appinstalled',()=>{setTimeout(()=>trackInstall(true),1500)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)trackInstall()});
+
+/* ---------- Super Admin: logo → verification → monitoring panel ---------- */
+function monitorLogoBtn(){
+  const u=esc(M().logo_url||'/logo.png');
+  return `<div class="center"><button type="button" aria-label="Madrasa logo" onclick="monitorOpen()" style="background:none;border:0;padding:0;cursor:pointer"><img src="${u}" alt="" style="width:100%;max-width:220px;aspect-ratio:1/1;object-fit:contain;border-radius:16px;border:3px solid var(--gold);background:#fff;display:block;margin:0 auto"></button></div>`;
+}
+function monModal(html){
+  let d=$('monmodal');
+  if(!d){d=document.createElement('div');d.id='monmodal';d.style.cssText='position:fixed;inset:0;background:#000a;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';d.onclick=e=>{if(e.target===d)monClose()};document.body.appendChild(d)}
+  d.innerHTML=`<div class="card" style="max-width:420px;width:100%;margin:0;max-height:90vh;overflow:auto">${html}</div>`;
+}
+function monClose(){const d=$('monmodal');if(d)d.remove()}
+const monErr=m=>`<div class="msg err">${esc(m)}</div>`;
+function monitorOpen(){
+  if(!S.isSuper)return;
+  if(S.mon.until>Date.now()){go('app','monitor');return}
+  monChoose();
+}
+function monChoose(){
+  monModal(`<h3>🔐 ${L('পরিচয় যাচাই','Verify identity')}</h3><p style="color:var(--mut)">${L('Installation Monitoring দেখতে যাচাই করুন।','Verify to open Installation Monitoring.')}</p>
+  <button class="btn" onclick="monSendEmail()">📧 Email OTP</button>
+  <button class="btn" style="margin-top:8px" onclick="monPhoneStep()">📱 Mobile OTP</button>
+  <button class="btn" style="margin-top:8px" onclick="monBio()">👆 Fingerprint / Screen lock</button>
+  <button class="btn ghost" style="margin-top:8px" onclick="monClose()">${L('বাতিল','Cancel')}</button>`);
+}
+async function monSendEmail(){
+  const em=S.profile?.email||S.session?.user?.email;
+  monModal(`<p>${L('OTP পাঠানো হচ্ছে…','Sending OTP…')}</p>`);
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false}});
+  if(error){monModal(monErr(error.message)+`<button class="btn ghost" onclick="monChoose()">←</button>`);return}
+  S.monV={kind:'email',target:em};monCodeStep(em.replace(/^(.).*(@.*)$/,'$1***$2'));
+}
+function monPhoneStep(){
+  const m=(S.profile?.mobile||'').trim();
+  monModal(`<h3>📱 Mobile OTP</h3><label>${L('মোবাইল নম্বর (+880…)','Mobile number (+880…)')}</label><input id="mon_ph" type="tel" value="${esc(m)}" placeholder="01XXXXXXXXX"><button class="btn" style="margin-top:10px" onclick="monSendSms()">${L('OTP পাঠান','Send OTP')}</button><button class="btn ghost" style="margin-top:8px" onclick="monChoose()">←</button>`);
+}
+async function monSendSms(){
+  let p=($('mon_ph').value||'').replace(/[\s()-]/g,'');
+  if(/^01\d{9}$/.test(p))p='+880'+p.slice(1);else if(/^8801\d{9}$/.test(p))p='+'+p;
+  if(!/^\+\d{8,15}$/.test(p)){$('mon_ph').focus();return}
+  monModal(`<p>${L('OTP পাঠানো হচ্ছে…','Sending OTP…')}</p>`);
+  const {error}=await sb.auth.signInWithOtp({phone:p,options:{shouldCreateUser:false}});
+  if(error){monModal(monErr(error.message)+`<button class="btn ghost" onclick="monPhoneStep()">←</button>`);return}
+  S.monV={kind:'sms',target:p};monCodeStep(p.slice(0,5)+'****'+p.slice(-2));
+}
+function monCodeStep(masked){
+  monModal(`<h3>🔐 OTP</h3><p style="color:var(--mut)">${L('কোড পাঠানো হয়েছে: ','Code sent to: ')}<b>${esc(masked)}</b></p><input id="mon_code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="OTP"><div id="mon_e"></div><button class="btn" style="margin-top:10px" onclick="monVerifyCode()">${L('যাচাই করুন','Verify')}</button><button class="btn ghost" style="margin-top:8px" onclick="monChoose()">←</button>`);
+}
+async function monVerifyCode(){
+  const v=S.monV,token=($('mon_code').value||'').trim();if(!token)return;
+  const {error}=await sb.auth.verifyOtp(v.kind==='email'?{email:v.target,token,type:'email'}:{phone:v.target,token,type:'sms'});
+  if(error){$('mon_e').innerHTML=monErr(error.message);return}
+  await monUnlock('otp-'+v.kind);
+}
+async function monBio(){
+  try{
+    if(!window.PublicKeyCredential||!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw new Error(L('এই ডিভাইসে Fingerprint / Screen lock সমর্থিত নয়। OTP ব্যবহার করুন।','Fingerprint is not supported here. Use OTP instead.'));
+    const uid=S.session.user.id,key='mon_cred_'+uid,ch=crypto.getRandomValues(new Uint8Array(32)),saved=localStorage.getItem(key);
+    if(!saved){
+      const cred=await navigator.credentials.create({publicKey:{challenge:ch,rp:{name:'Madrasa App'},user:{id:new TextEncoder().encode(uid),name:S.profile.email||uid,displayName:'Super Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+      localStorage.setItem(key,bufToB64(cred.rawId));
+    }else{
+      await navigator.credentials.get({publicKey:{challenge:ch,allowCredentials:[{type:'public-key',id:b64ToBuf(saved)}],userVerification:'required',timeout:60000}});
+    }
+    await monUnlock('fingerprint');
+  }catch(e){monModal(monErr(e.message||String(e))+`<button class="btn ghost" onclick="monChoose()">←</button>`)}
+}
+async function monUnlock(method){
+  const r=await sb.rpc('mon_unlock',{p_method:method});
+  if(r.error){monModal(monErr(r.error.message)+`<button class="btn ghost" onclick="monChoose()">←</button>`);return}
+  S.mon.until=Date.now()+10*60000;S.mon.loadedAt=0;S.mon.page=0;monClose();go('app','monitor');
+}
+
+/* ---------- monitoring panel ---------- */
+async function monLoad(){
+  if(S.mon.busy)return;S.mon.busy=true;
+  try{
+    const [a,b]=await Promise.all([sb.rpc('mon_summary'),sb.rpc('mon_list',{p_limit:50,p_offset:S.mon.page*50})]);
+    if(a.error||b.error){const m=(a.error||b.error).message||'';if(/MONITOR_LOCKED|FORBIDDEN/.test(m)){S.mon.until=0}msg('err',m)}
+    else{S.mon.sum=a.data;S.mon.rows=b.data||[]}
+  }catch(e){msg('err',e.message||String(e))}
+  S.mon.busy=false;S.mon.loadedAt=Date.now();render();
+}
+function monPage(d){S.mon.page=Math.max(0,S.mon.page+d);S.mon.loadedAt=0;render()}
+async function monCheckReminder(){
+  if(!S.isSuper||!sb)return;
+  try{const r=await sb.rpc('mon_reminder');if(!r.error&&r.data){const was=S.monRem&&S.monRem.due;S.monRem=r.data;if(!!r.data.due!==!!was)render()}}catch(e){}
+}
+function monReminderHtml(){
+  if(!S.isSuper||!S.monRem||!S.monRem.due)return '';
+  return `<div class="msg err" style="cursor:pointer" onclick="go('app','profile')">🔔 ${L('Backup Reminder: ','Backup reminder: ')}${toBn(S.monRem.new_since_backup)} ${L('টি নতুন Installation জমেছে। Profile-এর Logo থেকে PDF Backup নিন।','new installations since the last backup. Open the logo on your Profile and download the PDF backup.')}</div>`;
+}
+function vMonitor(){
+  if(!S.isSuper)return vHome();
+  if(S.mon.until<=Date.now())return `<div class="card center"><h2>🔐 ${L('যাচাই প্রয়োজন','Verification required')}</h2><button class="btn" onclick="monitorOpen()">${L('এখনই যাচাই করুন','Verify now')}</button></div>`;
+  if(!S.mon.loadedAt&&!S.mon.busy)monLoad();
+  const s=S.mon.sum;
+  if(!s)return msgHtml()+`<div class="card center">${t('loading')}</div>`;
+  const st=(v,l)=>`<div class="lite" style="flex:1 1 30%;cursor:default"><b>${toBn(v)}</b>${l}</div>`;
+  const due=s.new_since_backup>=MON_THRESHOLD;
+  const pg=S.mon.page,maxPg=Math.max(0,Math.ceil(s.total/50)-1);
+  return msgHtml()+`<div class="card"><h2>📊 ${L('Installation Monitoring','Installation Monitoring')}</h2><small style="color:var(--mut)">${L('শুধু Super Admin · যাচাই ১০ মিনিট বৈধ','Super Admin only · verification valid for 10 min')}</small>
+  ${due?`<div class="msg err">🔔 ${L('Backup Reminder: শেষ Backup-এর পর ','Backup reminder: ')}${toBn(s.new_since_backup)}${L(' টি নতুন Installation। PDF Backup নিন।',' new installations since the last backup. Download the PDF backup.')}</div>`:''}
+  <div class="facts" style="flex-wrap:wrap;gap:8px;margin-top:10px">${st(s.total,L('মোট Installation','Total installs'))}${st(s.unique_ids,L('Unique ID','Unique IDs'))}${st(s.android,'Android')}${st(s.ios,'iOS')}${st(s.other,L('অন্যান্য','Other'))}${st(s.notif_granted,L('Notification অনুমতি','Notif. allowed'))}${st(s.push_active,L('Push Active','Push active'))}${st(s.push_expired,L('Push Expired','Push expired'))}${st(s.new_since_backup,L('Backup-এর পর নতুন','New since backup'))}</div>
+  <p style="margin:10px 0 0;font-size:13px;color:var(--mut)">${s.last_backup_at?L('সর্বশেষ Backup: ','Last backup: ')+esc(fmtDate(s.last_backup_at))+' · '+toBn(s.last_backup_total)+L(' রেকর্ড',' records')+' · '+esc((s.last_backup_checksum||'').slice(0,12))+'…':L('এখনো Backup নেওয়া হয়নি','No backup yet')}</p>
+  <button class="btn" style="margin-top:10px" onclick="monPdf()">⬇️ ${L('PDF Backup ডাউনলোড','Download PDF backup')}</button>
+  <button class="btn ghost" style="margin-top:8px" onclick="S.mon.loadedAt=0;render()">🔄 ${L('রিফ্রেশ','Refresh')}</button>
+  <button class="btn ghost" style="margin-top:8px" onclick="S.mon.until=0;S.mon.sum=null;S.mon.rows=[];history.back()">🔒 ${L('প্যানেল বন্ধ করুন','Close panel')}</button></div>
+  <div class="card"><h3>${L('Installation তালিকা','Installations')}</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:560px"><thead><tr style="text-align:left"><th>ID</th><th>${L('ডিভাইস','Device')}</th><th>${L('Install','Installed')}</th><th>${L('শেষ Active','Last active')}</th><th>Notif.</th><th>Push</th></tr></thead><tbody>
+  ${S.mon.rows.map(r=>`<tr style="border-top:1px solid var(--line)"><td title="${esc(r.install_id)}"><code>${esc(r.install_id.slice(0,8))}…${esc(r.install_id.slice(-4))}</code></td><td>${esc(r.platform)}</td><td>${esc(fmtDate(r.installed_at))}</td><td>${esc(fmtDate(r.last_active))}</td><td>${esc(r.notif_permission)}</td><td>${r.push_status==='active'?'🟢 active':r.push_status==='expired'?'🟠 expired':'⚪ none'}</td></tr>`).join('')||`<tr><td colspan="6">${L('কোনো রেকর্ড নেই','No records')}</td></tr>`}</tbody></table></div>
+  <div style="display:flex;justify-content:space-between;margin-top:8px"><button class="btn sm" ${pg<=0?'disabled':''} onclick="monPage(-1)">‹</button><small>${toBn(pg+1)} / ${toBn(maxPg+1)}</small><button class="btn sm" ${pg>=maxPg?'disabled':''} onclick="monPage(1)">›</button></div></div>
+  <div class="card" style="border-color:var(--red)"><h3 style="color:var(--red)">⚠️ Reset</h3><p style="font-size:13px">${L('শুধু Installation Monitoring ডেটা স্থায়ীভাবে মুছবে এবং Counter ০ হবে। Push Subscription, Notification, Member, Finance ও ইন্তেকাল তথ্য মুছবে না। আগে নতুন PDF Backup নিতে হবে।','Permanently deletes ONLY installation monitoring data and restarts the counter. Push subscriptions, notifications, members, finance and obituary data are untouched. A fresh PDF backup is required first.')}</p>
+  <button class="btn red" ${s.backup_ok&&s.total>0?'':'disabled style="opacity:.5"'} onclick="monResetStep()">${L('Reset করুন','Reset')}</button>
+  ${s.backup_ok?'':`<small style="color:var(--mut)">${L('Reset-এর জন্য বর্তমান সব রেকর্ডসহ ২৪ ঘণ্টার মধ্যে নেওয়া PDF Backup লাগবে।','Needs a PDF backup (covering all current records) taken within the last 24 hours.')}</small>`}</div>`;
+}
+async function loadPdfLibs(){
+  if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable)return;
+  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+}
+async function sha256hex(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function monPdf(){
+  if(S.mon.busy)return;S.mon.busy=true;
+  try{
+    await loadPdfLibs();
+    let rows=[],off=0;
+    for(;;){const r=await sb.rpc('mon_list',{p_limit:1000,p_offset:off});if(r.error)throw r.error;rows=rows.concat(r.data||[]);if(!r.data||r.data.length<1000)break;off+=1000}
+    const hash=await sha256hex(rows.map(r=>[r.install_id,r.platform,r.installed_at,r.last_active,r.notif_permission,r.push_status].join('|')).join('\n'));
+    const f=d=>{if(!d)return '-';const x=new Date(d);return x.getFullYear()+'-'+pad2(x.getMonth()+1)+'-'+pad2(x.getDate())+' '+pad2(x.getHours())+':'+pad2(x.getMinutes())};
+    const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+    doc.setFontSize(14);doc.text('Installation Monitoring Backup',40,38);
+    doc.setFontSize(9);doc.text(TR.en.name,40,54);doc.text('Generated: '+f(new Date().toISOString())+'   Records: '+rows.length,40,67);doc.text('SHA-256: '+hash,40,80);
+    doc.autoTable({startY:92,head:[['#','Installation ID','Device Type','Installation Date','Last Active','Notification Status','Push Subscription']],body:rows.map((r,i)=>[i+1,r.install_id,r.platform,f(r.installed_at),f(r.last_active),r.notif_permission,r.push_status]),styles:{fontSize:7.5,cellPadding:3},headStyles:{fillColor:[6,67,47]},didDrawPage:()=>{doc.setFontSize(8);doc.text('Page '+doc.internal.getNumberOfPages(),doc.internal.pageSize.width-70,doc.internal.pageSize.height-18)}});
+    const stamp=new Date();doc.save('installation-backup-'+stamp.getFullYear()+pad2(stamp.getMonth()+1)+pad2(stamp.getDate())+'-'+pad2(stamp.getHours())+pad2(stamp.getMinutes())+'.pdf');
+    const m=await sb.rpc('mon_mark_backup',{p_total:rows.length,p_checksum:hash});
+    if(m.error)throw m.error;
+    msg('ok',L('PDF ডাউনলোড হয়েছে ও Backup রেকর্ড হয়েছে (','PDF downloaded and backup recorded (')+toBn(rows.length)+L(' রেকর্ড)',' records)'));
+  }catch(e){msg('err',(e&&e.message)||String(e))}
+  S.mon.busy=false;S.mon.loadedAt=0;render();
+}
+function monResetStep(){
+  monModal(`<h3 style="color:var(--red)">⚠️ ${L('Reset নিশ্চিত করুন','Confirm reset')}</h3><p style="font-size:13px">${L('সব Installation Monitoring ডেটা স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।','All installation monitoring data will be permanently deleted. This cannot be undone.')}</p>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input id="rs_c" type="checkbox" style="width:20px;height:20px;margin-top:2px"> ${L('আমি PDF Backup যাচাই করেছি','I have verified the PDF backup')}</label>
+  <label>${L('আপনার পাসওয়ার্ড','Your password')}</label><input id="rs_pw" type="password" autocomplete="current-password">
+  <label>${L('লিখুন: RESET','Type: RESET')}</label><input id="rs_t" autocomplete="off">
+  <div id="rs_e"></div><button class="btn red" style="margin-top:10px" onclick="monDoReset()">${L('স্থায়ীভাবে Reset করুন','Reset permanently')}</button><button class="btn ghost" style="margin-top:8px" onclick="monClose()">${L('বাতিল','Cancel')}</button>`);
+}
+async function monDoReset(){
+  const pw=$('rs_pw').value,tx=$('rs_t').value.trim(),ck=$('rs_c').checked,E=m=>{$('rs_e').innerHTML=monErr(m)};
+  if(!ck)return E(L('আগে Backup যাচাইয়ের বক্সে টিক দিন','Tick the backup verification box'));
+  if(tx!=='RESET')return E(L('ঠিক "RESET" লিখুন','Type exactly RESET'));
+  if(!pw)return E(L('পাসওয়ার্ড দিন','Enter your password'));
+  const re=await sb.auth.signInWithPassword({email:S.profile.email,password:pw});
+  if(re.error)return E(L('পাসওয়ার্ড ভুল','Wrong password'));
+  const r=await sb.rpc('mon_reset',{p_confirm:tx});
+  if(r.error)return E(r.error.message);
+  S.mon.sum=null;S.mon.rows=[];S.mon.page=0;S.mon.loadedAt=0;S.monRem=null;monClose();
+  msg('ok',L('Reset সম্পন্ন। Counter ০ থেকে শুরু হয়েছে।','Reset complete. The counter restarts from 0.'));render();
+}
+
+/* ---------- wiring into existing screens ---------- */
+const _loadHome0=loadHome;
+loadHome=async function(){
+  await Promise.all([_loadHome0(),loadObit()]);
+  obitDeepLink();trackInstall();monCheckReminder();
+};
+const _vAdminDash0=vAdminDash;
+vAdminDash=function(){return _vAdminDash0()+obitAdminEntry()};
 
 /* ---------- boot ---------- */
 function bootError(e){
