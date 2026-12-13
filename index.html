@@ -1309,11 +1309,27 @@ html[data-theme="mourning"]::after{content:"";position:fixed;inset:0;z-index:214
 .gx-info{padding:10px 16px calc(16px + env(safe-area-inset-bottom));font-size:15px;max-height:32vh;overflow:auto;background:#000}
 .gx-info small{color:#cfd8d3}
 
-/* Doodle madrasa name on home banner: palette follows the active theme (--t-*), no animation of its own */
-html body .home-arch .hd .home-identity{left:15%!important;right:auto!important;width:70%!important;top:52%!important;padding:0!important;font-size:inherit!important;line-height:0!important;text-shadow:none!important;pointer-events:none!important;--dn-fill:var(--t-tile1,#f5fff1);--dn-sub:var(--t-acc,#e6c85e);--dn-sh:var(--t-rib2,var(--t-acc,#e6c85e));--dn-ln:color-mix(in srgb,var(--emd,#06432f) 55%,#000);}
-html body .home-arch .hd .home-identity svg{display:block;width:100%;height:auto;overflow:visible}
+/* Doodle madrasa name on home banner: exactly 2 colors per theme (same color family as the theme), dark outline, no animation */
+html body .home-arch .hd .home-identity{left:14%!important;right:auto!important;width:72%!important;top:52%!important;padding:0!important;font-size:inherit!important;line-height:0!important;text-shadow:none!important;pointer-events:none!important;--dn-a:#A4F3BC;--dn-b:#4BD16E;--dn-ln:color-mix(in srgb,var(--emd,#06432f) 40%,#000);}
+html body .home-arch .hd .home-identity svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
 .dn-t{paint-order:stroke;stroke-linejoin:round;stroke-linecap:round}
 @media(min-width:1024px){html body .home-arch .hd .home-identity{left:24%!important;width:52%!important;top:52%!important}}
+html[data-theme="default"] body .home-arch .hd .home-identity{--dn-a:#A4F3BC;--dn-b:#4BD16E}
+html[data-theme="eid"] body .home-arch .hd .home-identity{--dn-a:#A8F2E0;--dn-b:#2CD5B8}
+html[data-theme="ramadan"] body .home-arch .hd .home-identity{--dn-a:#D2C4FF;--dn-b:#A78BFA}
+html[data-theme="hijri"] body .home-arch .hd .home-identity{--dn-a:#9DE6FF;--dn-b:#38BDF8}
+html[data-theme="winter"] body .home-arch .hd .home-identity{--dn-a:#BFE4FF;--dn-b:#5AB4FF}
+html[data-theme="victory"] body .home-arch .hd .home-identity{--dn-a:#B2F5D6;--dn-b:#19C58A}
+html[data-theme="royal"] body .home-arch .hd .home-identity{--dn-a:#FFE29A;--dn-b:#E8B341}
+html[data-theme="desert"] body .home-arch .hd .home-identity{--dn-a:#FFD9A0;--dn-b:#F59E3A}
+html[data-theme="monsoon"] body .home-arch .hd .home-identity{--dn-a:#A6F1EE;--dn-b:#2CC5C9}
+html[data-theme="spring"] body .home-arch .hd .home-identity{--dn-a:#FFC2E0;--dn-b:#FF6FB0}
+html[data-theme="qadr"] body .home-arch .hd .home-identity{--dn-a:#C3D0FF;--dn-b:#7C9BFF}
+html[data-theme="adha"] body .home-arch .hd .home-identity{--dn-a:#FFC7BD;--dn-b:#FF7A6A}
+html[data-theme="madina"] body .home-arch .hd .home-identity{--dn-a:#E3F5A6;--dn-b:#B5DB3F}
+html[data-theme="quran"] body .home-arch .hd .home-identity{--dn-a:#EBC8F2;--dn-b:#D07BE0}
+html[data-theme="mono"] body .home-arch .hd .home-identity{--dn-a:#E6E6E6;--dn-b:#9A9A9A}
+html[data-theme="mourning"] body .home-arch .hd .home-identity{--dn-a:#E6E6E6;--dn-b:#9A9A9A}
 </style>
 </head>
 <body>
@@ -1963,9 +1979,9 @@ function noticeSliderHtml(){
 function dnSplit(n){n=String(n||'').trim();const m=n.search(/মাদ্রাসা|মাদরাসা|Madras/i);return m>0?[n.slice(0,m).trim(),n.slice(m).trim()]:[n,'']}
 function dnSvg(name){
   const bn=S.lang==='bn',f=bn?"'Baloo Da 2','Hind Siliguri',sans-serif":"'Fredoka','Lilita One',system-ui,sans-serif";
-  const p=dnSplit(name),a=p[0],b=p[1],sa=bn?27:25,sb=bn?16:15,y1=b?30:42,y2=58,w=bn?700:600;
-  const tx=(s,y,sz,fillV,max)=>`<text class="dn-t" data-max="${max}" x="150" y="${y+1.4}" text-anchor="middle" transform="translate(1.1 0)" style="font-family:${f};font-size:${sz}px;font-weight:${w};fill:var(--dn-sh);stroke:var(--dn-sh);stroke-width:3.2px">${esc(s)}</text><text class="dn-t" data-max="${max}" x="150" y="${y}" text-anchor="middle" style="font-family:${f};font-size:${sz}px;font-weight:${w};fill:${fillV};stroke:var(--dn-ln);stroke-width:2.6px">${esc(s)}</text>`;
-  return `<svg viewBox="0 0 300 70" role="img" aria-label="${esc(name)}">${tx(a,y1,sa,'var(--dn-fill)',280)}${b?tx(b,y2,sb,'var(--dn-sub)',250):''}</svg>`;
+  const p=dnSplit(name),a=p[0],b=p[1],sa=bn?28:26,sb=bn?17:16,y1=b?30:42,y2=58,w=bn?700:600;
+  const tx=(s,y,sz,fillV,max)=>`<text class="dn-t" data-max="${max}" x="150" y="${y+1.3}" text-anchor="middle" style="font-family:${f};font-size:${sz}px;font-weight:${w};fill:var(--dn-ln);stroke:var(--dn-ln);stroke-width:4px">${esc(s)}</text><text class="dn-t" data-max="${max}" x="150" y="${y}" text-anchor="middle" style="font-family:${f};font-size:${sz}px;font-weight:${w};fill:${fillV};stroke:var(--dn-ln);stroke-width:3.2px">${esc(s)}</text>`;
+  return `<svg viewBox="0 0 300 70" role="img" aria-label="${esc(name)}">${tx(a,y1,sa,'var(--dn-a)',280)}${b?tx(b,y2,sb,'var(--dn-b)',250):''}</svg>`;
 }
 function dnFit(){document.querySelectorAll('.dn-t').forEach(e=>{try{e.removeAttribute('textLength');const w=e.getBBox().width,m=+e.getAttribute('data-max');if(w>m){e.setAttribute('textLength',m);e.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(x){}})}
 function homeTop(){
