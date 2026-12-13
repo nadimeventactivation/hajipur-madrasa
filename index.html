@@ -2488,7 +2488,7 @@ async function compressImageFile(file,maxBytes=IMAGE_UPLOAD_LIMIT){
     catch(err){cleanup?.();throw new Error(L('এই ছবিটি পড়া যাচ্ছে না। JPG, PNG বা WebP ছবি ব্যবহার করুন।','This image could not be decoded. Please use JPG, PNG or WebP.'))}
   }
   try{
-    let scale=Math.min(1,2560/Math.max(w,h)),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    let scale=Math.min(1,1920/Math.max(w,h)),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     const webpSupported=(()=>{try{return canvas.toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
     const mime=webpSupported?'image/webp':'image/jpeg';
     for(let pass=0;pass<12;pass++){
@@ -2496,7 +2496,7 @@ async function compressImageFile(file,maxBytes=IMAGE_UPLOAD_LIMIT){
       ctx.clearRect(0,0,canvas.width,canvas.height);
       if(mime==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}
       ctx.drawImage(source,0,0,canvas.width,canvas.height);
-      for(const quality of [.88,.82,.76,.70,.64,.58,.52,.46]){
+      for(const quality of [.82,.76,.70,.64,.58,.52,.46]){
         const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image compression failed')),mime,quality));
         if(blob.size<=maxBytes)return blob;
       }
@@ -2518,14 +2518,17 @@ function vRead(k){
   if(k==='teachers'&&!rows.length&&(M().teachers||[]).length)return h+`<div class="card">${M().teachers.map(x=>`<div class="row"><b>${esc(x.name)}</b><span class="pill">${esc(x.role)}</span></div>`).join('')}</div>`;
   return h+(rows.length?rows.map(r=>`<div ${['teachers','students','hafez'].includes(k)?`onclick="openDetail('${k}','${r.id}')" style="cursor:pointer"`:''}>${card(m,r)}</div>`).join(''):`<div class="card center">${L('এখনো কিছু যোগ হয়নি।','Nothing added yet.')}</div>`);
 }
+const GALLERY_MAX_PHOTOS=10;   // একবারে/এক পোস্টে সর্বোচ্চ কতটি ছবি আপলোড করা যাবে (বদলাতে এই সংখ্যা বদলান)
 async function bulkUp(inp,slide){
   const fs=[...inp.files];if(!fs.length)return;
-  if(fs.length>20){inp.value='';return alert(L('একবারে সর্বোচ্চ ২০টি ছবি','Maximum 20 photos at once'))}
+  if(fs.length>GALLERY_MAX_PHOTOS){inp.value='';return alert(L('একবারে সর্বোচ্চ '+toBn(GALLERY_MAX_PHOTOS)+'টি ছবি দেওয়া যায়','Maximum '+GALLERY_MAX_PHOTOS+' photos at once'))}
   const title=$('bk_t').value.trim()||null,year=+$('bk_y').value||null;let ok=0,err='';inp.disabled=true;
-  for(const f of fs){try{const url=await upImg(slide?await fit169(f):f,'media/gallery_items');const r=await sb.from('gallery_items').insert({url,title,item_year:year,is_slide:slide,created_by:S.session.user.id});if(r.error)throw r.error;ok++}catch(e){err=e.message}$('bk_s').textContent=toBn(ok)+' / '+toBn(fs.length)}
+  let nxt=0;
+  const work=async()=>{while(nxt<fs.length){const f=fs[nxt++];try{const url=await upImg(slide?await fit169(f):f,'media/gallery_items');const r=await sb.from('gallery_items').insert({url,title,item_year:year,is_slide:slide,created_by:S.session.user.id});if(r.error)throw r.error;ok++}catch(e){err=e.message}$('bk_s').textContent=toBn(ok)+' / '+toBn(fs.length)}};
+  await Promise.all([work(),work(),work()]);   // একসঙ্গে ৩টি করে আপলোড
   await loadMod('gallery');await loadHome();msg(err?'err':'ok',toBn(ok)+' / '+toBn(fs.length)+L('টি ছবি আপলোড হয়েছে. ',' uploaded. ')+err);render();
 }
-function bulkHtml(){return `<div class="card"><label>${L('শিরোনাম (না দিলেও চলবে)','Title (optional)')}</label><input id="bk_t"><label>${L('সাল','Year')}</label><input id="bk_y" type="number">${[[false,L('গ্যালারির ছবি (১–২০টি)','Gallery photos (1–20)')],[true,L('হোম স্লাইডারের ছবি (১–২০টি, ১৬:৯ মাপের ছবি সবচেয়ে ভালো, যেমন ১২৮০×৭২০)','Home slider photos (1–20, 16:9 works best, e.g. 1280×720)')]].map(x=>`<label>${x[1]}</label><input type="file" accept="image/*" multiple onchange="bulkUp(this,${x[0]})">`).join('')}<div id="bk_s"></div></div>`}
+function bulkHtml(){return `<div class="card"><label>${L('শিরোনাম (না দিলেও চলবে)','Title (optional)')}</label><input id="bk_t"><label>${L('সাল','Year')}</label><input id="bk_y" type="number">${[[false,L('গ্যালারির ছবি (১–'+toBn(GALLERY_MAX_PHOTOS)+'টি)','Gallery photos (1–'+GALLERY_MAX_PHOTOS+')')],[true,L('হোম স্লাইডারের ছবি (১–'+toBn(GALLERY_MAX_PHOTOS)+'টি, ১৬:৯ মাপের ছবি সবচেয়ে ভালো, যেমন ১২৮০×৭২০)','Home slider photos (1–'+GALLERY_MAX_PHOTOS+', 16:9 works best, e.g. 1280×720)')]].map(x=>`<label>${x[1]}</label><input type="file" accept="image/*" multiple onchange="bulkUp(this,${x[0]})">`).join('')}<div id="bk_s"></div></div>`}
 function vManage(){return `<h2>${t('manage')}</h2>`+msgHtml()+Object.keys(MOD).map(k=>`<button class="btn ghost" onclick="openMod('${k}')">${L(...MOD[k].lab)}</button>`).join('')}
 function openMod(k){S.mod=k;S.edit=null;S.files={};loadMod(k).then(()=>go('app','mod'))}
 function addNew(){S.files={};S.edit=S.mod==='notices'?{published_on:new Date().toISOString().slice(0,10)}:{};render()}
@@ -3704,8 +3707,8 @@ function galTab(x){galSync();Object.assign(S.gal,{tab:x,mark:false,view:null,men
 function galPick(inp){
   galSync();
   const add=[...inp.files];inp.value='';
-  const room=Math.max(0,20-S.gal.files.length);
-  if(add.length>room)alert(L('একটি পোস্টে সর্বোচ্চ ২০টি ছবি দেওয়া যায়।','A post can have at most 20 photos.'));
+  const room=Math.max(0,GALLERY_MAX_PHOTOS-S.gal.files.length);
+  if(add.length>room)alert(L('একটি পোস্টে সর্বোচ্চ '+toBn(GALLERY_MAX_PHOTOS)+'টি ছবি দেওয়া যায়।','A post can have at most '+GALLERY_MAX_PHOTOS+' photos.'));
   add.slice(0,room).forEach(f=>S.gal.files.push({f,u:URL.createObjectURL(f)}));
   render();
 }
@@ -3780,7 +3783,7 @@ function galComposerHtml(){
   return `<div class="card gx-post"><div class="gx-who"><span class="gx-av">🕌</span><div><b>${L('নতুন পোস্ট','New post')}</b><br><small class="muted">${L('এখানে শুধু নতুন ছবি যোগ হবে। আগের ছবি "ছবি এডিট" ট্যাবে।','Only new photos here. Older photos are in "Edit Photos".')}</small></div></div>`
   +`<textarea id="gp_cap" rows="3" placeholder="${L('ছবি সম্পর্কে কিছু লিখুন… (না লিখলেও চলবে)','Write something about the photos… (optional)')}">${esc(G.cap)}</textarea>`
   +`<label style="margin-top:8px">${L('সাল (বছরভিত্তিক কার্যক্রমে দেখাবে)','Year (for the annual activities page)')}</label><input id="gp_year" type="number" value="${esc(G.year)}">`
-  +`<label class="gx-add" for="gp_file">📷 ${L('ছবি যোগ করুন','Add photos')} <small>(${toBn(G.files.length)}/${toBn(20)})</small></label><input id="gp_file" type="file" accept="image/*" multiple hidden onchange="galPick(this)">`
+  +`<label class="gx-add" for="gp_file">📷 ${L('ছবি যোগ করুন','Add photos')} <small>(${toBn(G.files.length)}/${toBn(GALLERY_MAX_PHOTOS)})</small></label><input id="gp_file" type="file" accept="image/*" multiple hidden onchange="galPick(this)">`
   +(G.files.length?`<div class="gx-prev">${G.files.map((x,i)=>`<div class="it"><img src="${x.u}" alt=""><button type="button" class="x" onclick="galDrop(${i})">✕</button></div>`).join('')}</div>`:'')
   +`<button class="btn" id="gp_btn" onclick="galPost()" ${(G.busy||!G.files.length)?'disabled':''}>🚀 ${L('পোস্ট করুন','Post')}</button><small id="gp_prog" style="display:block;margin-top:6px">${esc(G.prog||'')}</small></div>`;
 }
