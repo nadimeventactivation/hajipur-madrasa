@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hazipur Madrasa">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@800&family=Lilita+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700&family=Fredoka:wght@600&family=Lilita+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1309,14 +1309,11 @@ html[data-theme="mourning"]::after{content:"";position:fixed;inset:0;z-index:214
 .gx-info{padding:10px 16px calc(16px + env(safe-area-inset-bottom));font-size:15px;max-height:32vh;overflow:auto;background:#000}
 .gx-info small{color:#cfd8d3}
 
-/* Doodle madrasa name on home banner: colors follow the active theme (--ui-*) */
-html body .home-arch .hd .home-identity{left:11%!important;right:auto!important;width:78%!important;top:36%!important;padding:0!important;font-size:inherit!important;line-height:0!important;text-shadow:none!important;pointer-events:none!important;}
+/* Doodle madrasa name on home banner: palette follows the active theme (--t-*), no animation of its own */
+html body .home-arch .hd .home-identity{left:15%!important;right:auto!important;width:70%!important;top:52%!important;padding:0!important;font-size:inherit!important;line-height:0!important;text-shadow:none!important;pointer-events:none!important;--dn-fill:var(--t-tile1,#f5fff1);--dn-sub:var(--t-acc,#e6c85e);--dn-sh:var(--t-rib2,var(--t-acc,#e6c85e));--dn-ln:color-mix(in srgb,var(--emd,#06432f) 55%,#000);}
 html body .home-arch .hd .home-identity svg{display:block;width:100%;height:auto;overflow:visible}
 .dn-t{paint-order:stroke;stroke-linejoin:round;stroke-linecap:round}
-.dn-s{animation:dnTw 2.6s ease-in-out infinite}
-@keyframes dnTw{0%,100%{opacity:1}50%{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.dn-s{animation:none}}
-@media(min-width:1024px){html body .home-arch .hd .home-identity{left:25%!important;width:50%!important;top:40%!important}}
+@media(min-width:1024px){html body .home-arch .hd .home-identity{left:24%!important;width:52%!important;top:52%!important}}
 </style>
 </head>
 <body>
@@ -1965,11 +1962,10 @@ function noticeSliderHtml(){
 }
 function dnSplit(n){n=String(n||'').trim();const m=n.search(/মাদ্রাসা|মাদরাসা|Madras/i);return m>0?[n.slice(0,m).trim(),n.slice(m).trim()]:[n,'']}
 function dnSvg(name){
-  const bn=S.lang==='bn',f=bn?"'Baloo Da 2','Hind Siliguri',sans-serif":"'Lilita One','Baloo Da 2',system-ui,sans-serif";
-  const p=dnSplit(name),a=p[0],b=p[1],sa=bn?27:25,sb=17,y1=b?36:48,y2=66;
-  const tx=(s,y,sz,fillV,max)=>`<text class="dn-t" data-max="${max}" x="150" y="${y+2}" text-anchor="middle" transform="translate(1.8 1.8)" style="font-family:${f};font-size:${sz}px;font-weight:800;fill:var(--ui-accent);stroke:var(--ui-accent);stroke-width:5.5px">${esc(s)}</text><text class="dn-t" data-max="${max}" x="150" y="${y}" text-anchor="middle" style="font-family:${f};font-size:${sz}px;font-weight:800;fill:${fillV};stroke:var(--ui-page);stroke-width:4.5px">${esc(s)}</text>`;
-  const st=(x,y,k,d)=>`<g transform="translate(${x} ${y}) scale(${k})"><path class="dn-s" style="animation-delay:${d}s;fill:var(--ui-accent);stroke:var(--ui-page);stroke-width:1px" d="M0,-9 Q1.4,-1.4 9,0 Q1.4,1.4 0,9 Q-1.4,1.4 -9,0 Q-1.4,-1.4 0,-9z"/></g>`;
-  return `<svg viewBox="0 0 300 78" role="img" aria-label="${esc(name)}">${tx(a,y1,sa,'var(--ui-text)',280)}${b?tx(b,y2,sb,'var(--ui-accent)',250):''}${st(8,14,1,0)}${st(292,12,1.2,.8)}${st(150,8,.8,1.5)}${st(10,68,.9,.4)}${st(290,70,1,1.1)}</svg>`;
+  const bn=S.lang==='bn',f=bn?"'Baloo Da 2','Hind Siliguri',sans-serif":"'Fredoka','Lilita One',system-ui,sans-serif";
+  const p=dnSplit(name),a=p[0],b=p[1],sa=bn?27:25,sb=bn?16:15,y1=b?30:42,y2=58,w=bn?700:600;
+  const tx=(s,y,sz,fillV,max)=>`<text class="dn-t" data-max="${max}" x="150" y="${y+1.4}" text-anchor="middle" transform="translate(1.1 0)" style="font-family:${f};font-size:${sz}px;font-weight:${w};fill:var(--dn-sh);stroke:var(--dn-sh);stroke-width:3.2px">${esc(s)}</text><text class="dn-t" data-max="${max}" x="150" y="${y}" text-anchor="middle" style="font-family:${f};font-size:${sz}px;font-weight:${w};fill:${fillV};stroke:var(--dn-ln);stroke-width:2.6px">${esc(s)}</text>`;
+  return `<svg viewBox="0 0 300 70" role="img" aria-label="${esc(name)}">${tx(a,y1,sa,'var(--dn-fill)',280)}${b?tx(b,y2,sb,'var(--dn-sub)',250):''}</svg>`;
 }
 function dnFit(){document.querySelectorAll('.dn-t').forEach(e=>{try{e.removeAttribute('textLength');const w=e.getBBox().width,m=+e.getAttribute('data-max');if(w>m){e.setAttribute('textLength',m);e.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(x){}})}
 function homeTop(){
