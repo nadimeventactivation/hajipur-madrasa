@@ -10,8 +10,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hajipur Madrasa">
+<meta name="apple-mobile-web-app-title" content="Hazipur Madrasa">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@800&family=Lilita+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1307,6 +1308,15 @@ html[data-theme="mourning"]::after{content:"";position:fixed;inset:0;z-index:214
 .gx-nav.l{left:8px}.gx-nav.r{right:8px}
 .gx-info{padding:10px 16px calc(16px + env(safe-area-inset-bottom));font-size:15px;max-height:32vh;overflow:auto;background:#000}
 .gx-info small{color:#cfd8d3}
+
+/* Doodle madrasa name on home banner: colors follow the active theme (--ui-*) */
+html body .home-arch .hd .home-identity{left:11%!important;right:auto!important;width:78%!important;top:36%!important;padding:0!important;font-size:inherit!important;line-height:0!important;text-shadow:none!important;pointer-events:none!important;}
+html body .home-arch .hd .home-identity svg{display:block;width:100%;height:auto;overflow:visible}
+.dn-t{paint-order:stroke;stroke-linejoin:round;stroke-linecap:round}
+.dn-s{animation:dnTw 2.6s ease-in-out infinite}
+@keyframes dnTw{0%,100%{opacity:1}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dn-s{animation:none}}
+@media(min-width:1024px){html body .home-arch .hd .home-identity{left:25%!important;width:50%!important;top:40%!important}}
 </style>
 </head>
 <body>
@@ -1356,7 +1366,7 @@ badLogin:'ইমেইল বা পাসওয়ার্ড ভুল।',in
 photo:'ছবি পরিবর্তন',newpw:'নতুন পাসওয়ার্ড দিন',uploading:'আপলোড হচ্ছে…'
 },
 en:{
-name:'Hajipur Noore Madina Madrasah & Orphanage',addr:'Hajipur, Nabinagar, Brahmanbaria',
+name:'Hazipur Noore Madina Madrasah & Orphanage',addr:'Hazipur, Nabinagar, Brahmanbaria',
 welcome:'Welcome',intro:'An institution devoted to Islamic education, Hifz and the care of orphans.',
 install:'Install App',cont:'Continue to Web App',lang:'Language',
 iosGuide:'To install on iPhone:',ios1:'Open this link in Safari',ios2:'Tap the Share (⬆️) button at the bottom',ios3:'Choose "Add to Home Screen"',ios4:'Tap Add',
@@ -1953,12 +1963,22 @@ function noticeSliderHtml(){
   const a=nSl();if(!a)return '';const n=a.length,i=(S.nsl||0)%n,x=a[i],ph=(x.contact_phone||'').trim();
   return `<div class="nsl" id="nsl" ontouchstart="S.tx2=event.touches[0].clientX" ontouchend="const d=event.changedTouches[0].clientX-S.tx2;if(Math.abs(d)>40){S.nslT=Date.now();nslBy(d<0?1:-1)}"><div class="nsl-h"><span>📢 ${L('নোটিশ','Notice')}</span>${n>1?`<small>${toBn(i+1)} / ${toBn(n)}</small>`:''}</div><div class="nsl-b"><div class="nsl-im">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.title||'')}">`:`<div class="nsl-no">📄</div>`}${n>1?`<button class="sa l" aria-label="prev" onclick="S.nslT=Date.now();nslBy(-1)">‹</button><button class="sa r" aria-label="next" onclick="S.nslT=Date.now();nslBy(1)">›</button>`:''}</div><div class="nsl-tx"><h3>${esc(x.title||'')}</h3>${x.published_on?`<small>${esc(fmtDate(x.published_on))}</small>`:''}${x.body?`<p>${esc(x.body)}</p>`:''}${x.contact_name||ph?`<div class="nsl-ct">${x.contact_name?`<span>👤 ${esc(x.contact_name)}</span>`:''}${ph?`<a href="tel:${esc(ph.replace(/[^\d+]/g,''))}">📞 ${esc(ph)}</a>`:''}</div>`:''}</div></div>${n>1?`<div class="nsl-d">${a.map((_,j)=>`<i class="${j===i?'on':''}" onclick="S.nslT=Date.now();nslGo(${j})"></i>`).join('')}</div>`:''}</div>`;
 }
+function dnSplit(n){n=String(n||'').trim();const m=n.search(/মাদ্রাসা|মাদরাসা|Madras/i);return m>0?[n.slice(0,m).trim(),n.slice(m).trim()]:[n,'']}
+function dnSvg(name){
+  const bn=S.lang==='bn',f=bn?"'Baloo Da 2','Hind Siliguri',sans-serif":"'Lilita One','Baloo Da 2',system-ui,sans-serif";
+  const p=dnSplit(name),a=p[0],b=p[1],sa=bn?27:25,sb=17,y1=b?36:48,y2=66;
+  const tx=(s,y,sz,fillV,max)=>`<text class="dn-t" data-max="${max}" x="150" y="${y+2}" text-anchor="middle" transform="translate(1.8 1.8)" style="font-family:${f};font-size:${sz}px;font-weight:800;fill:var(--ui-accent);stroke:var(--ui-accent);stroke-width:5.5px">${esc(s)}</text><text class="dn-t" data-max="${max}" x="150" y="${y}" text-anchor="middle" style="font-family:${f};font-size:${sz}px;font-weight:800;fill:${fillV};stroke:var(--ui-page);stroke-width:4.5px">${esc(s)}</text>`;
+  const st=(x,y,k,d)=>`<g transform="translate(${x} ${y}) scale(${k})"><path class="dn-s" style="animation-delay:${d}s;fill:var(--ui-accent);stroke:var(--ui-page);stroke-width:1px" d="M0,-9 Q1.4,-1.4 9,0 Q1.4,1.4 0,9 Q-1.4,1.4 -9,0 Q-1.4,-1.4 0,-9z"/></g>`;
+  return `<svg viewBox="0 0 300 78" role="img" aria-label="${esc(name)}">${tx(a,y1,sa,'var(--ui-text)',280)}${b?tx(b,y2,sb,'var(--ui-accent)',250):''}${st(8,14,1,0)}${st(292,12,1.2,.8)}${st(150,8,.8,1.5)}${st(10,68,.9,.4)}${st(290,70,1,1.1)}</svg>`;
+}
+function dnFit(){document.querySelectorAll('.dn-t').forEach(e=>{try{e.removeAttribute('textLength');const w=e.getBBox().width,m=+e.getAttribute('data-max');if(w>m){e.setAttribute('textLength',m);e.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(x){}})}
 function homeTop(){
   const name=mName();
+  setTimeout(dnFit,0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(dnFit);
   return `<section class="home-arch" aria-label="Madrasa header">
     <div class="hd">
       <img src="${esc(mLogo())}" alt="Madrasa logo">
-      <div class="home-identity"><strong>${esc(name)}</strong></div>
+      <div class="home-identity">${dnSvg(name)}</div>
       <button type="button" class="home-menu-toggle" aria-label="Open menu" onclick="openMenu()">☰</button>
     </div>
   </section>`;
