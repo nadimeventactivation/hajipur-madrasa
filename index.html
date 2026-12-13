@@ -1268,6 +1268,45 @@ html[data-theme="mourning"]::after{content:"";position:fixed;inset:0;z-index:214
 </style>
 <script>try{var __t=JSON.parse(localStorage.getItem('snap')||'{}').theme;if(__t&&__t!=='default'){document.documentElement.dataset.theme=__t;document.documentElement.classList.add('th')}}catch(e){}</script>
 <script>try{if(+localStorage.getItem('obit_until')>Date.now()){document.documentElement.dataset.theme='mourning';document.documentElement.classList.add('th')}}catch(e){}</script>
+<style id="phase1-css">
+/* ---- home slider: any photo shape fits 16:9 (blurred backdrop + full photo) ---- */
+.slider>img.sbg{position:absolute!important;left:-12%!important;top:-12%!important;width:124%!important;height:124%!important;object-fit:cover!important;filter:blur(22px) brightness(.7)!important;z-index:0;pointer-events:none}
+.slider>img.sfg{position:relative!important;z-index:1;object-fit:contain!important;background:transparent!important}
+.slider .sa,.slider .sd{z-index:3}
+/* ---- gallery admin (Facebook style) ---- */
+.gx-tabs{display:flex;gap:8px;margin:10px 0}
+.gx-tabs button{flex:1;padding:11px 8px;border:1.5px solid var(--em);border-radius:12px;background:#fff;color:var(--em);font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.gx-tabs button.on{background:var(--em);color:#fff}
+.gx-who{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.gx-av{width:42px;height:42px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.gx-post textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;resize:vertical;background:#fff}
+.gx-add{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:12px;border:1.5px dashed var(--em);border-radius:12px;color:var(--em);font-weight:600;cursor:pointer;background:var(--bg)}
+.gx-prev{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.gx-prev .it{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.gx-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.gx-prev .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:#000b;color:#fff;border:0;font-size:15px;line-height:26px;padding:0;cursor:pointer}
+.gx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:8px}
+.gx-grid .it{position:relative;aspect-ratio:1;overflow:hidden;background:#e5ece8;cursor:pointer}
+.gx-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.gx-grid .bd{position:absolute;left:4px;top:4px;background:var(--gold);color:#2b2100;border-radius:8px;font-size:11px;font-weight:700;padding:1px 6px}
+.gx-grid .hid{position:absolute;inset:0;background:#ffffffb0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#333}
+.gx-grid .ck{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#0006;color:#fff;font-size:15px;line-height:20px;text-align:center;font-weight:700}
+.gx-grid .ck.on{background:var(--em);border-color:#fff}
+/* ---- photo viewer with 3-dot menu ---- */
+.gx-view{position:fixed;inset:0;z-index:120;background:#000;display:flex;flex-direction:column;color:#fff;padding-top:env(safe-area-inset-top)}
+.gx-top{display:flex;align-items:center;padding:8px 10px;position:relative}
+.gx-sp{flex:1}
+.gx-ic{width:42px;height:42px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0}
+.gx-menu{position:absolute;right:10px;top:56px;background:#fff;color:var(--tx);border-radius:14px;box-shadow:0 8px 28px #0007;min-width:240px;overflow:hidden;z-index:5}
+.gx-menu button{display:block;width:100%;text-align:left;padding:13px 16px;border:0;border-bottom:1px solid var(--line);background:#fff;font-weight:600;font-size:15px;font-family:inherit;color:var(--tx);cursor:pointer}
+.gx-menu button.red{color:var(--red)}
+.gx-img{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+.gx-img img{max-width:100%;max-height:100%;object-fit:contain}
+.gx-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:#ffffff30;color:#fff;font-size:24px;line-height:1;padding:0;cursor:pointer}
+.gx-nav.l{left:8px}.gx-nav.r{right:8px}
+.gx-info{padding:10px 16px calc(16px + env(safe-area-inset-bottom));font-size:15px;max-height:32vh;overflow:auto;background:#000}
+.gx-info small{color:#cfd8d3}
+</style>
 </head>
 <body>
 <div id="app"><div class="spin">…</div></div>
@@ -1925,7 +1964,7 @@ function homeTop(){
 }
 function sliderHtml(){
   const sl=slides(),n=sl?sl.length:1,i=(S.slide||0)%n;
-  return `<div class="slider" id="sl" ontouchstart="S.tx=event.touches[0].clientX" ontouchend="const d=event.changedTouches[0].clientX-S.tx;if(Math.abs(d)>40)slideBy(d<0?1:-1)"><img src="${sl?esc(sl[i].url):esc(M().banner_url||'/hero.jpg')}" alt="">${n>1?`<button class="sa l" onclick="slideBy(-1)">‹</button><button class="sa r" onclick="slideBy(1)">›</button><div class="sd">${sl.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`:''}</div>`;
+  return `<div class="slider" id="sl" ontouchstart="S.tx=event.touches[0].clientX" ontouchend="const d=event.changedTouches[0].clientX-S.tx;if(Math.abs(d)>40)slideBy(d<0?1:-1)">${sl?`<img class="sbg" src="${esc(sl[i].url)}" alt="" aria-hidden="true">`:''}<img ${sl?'class="sfg" ':''}src="${sl?esc(sl[i].url):esc(M().banner_url||'/hero.jpg')}" alt="">${n>1?`<button class="sa l" onclick="slideBy(-1)">‹</button><button class="sa r" onclick="slideBy(1)">›</button><div class="sd">${sl.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`:''}</div>`;
 }
 Object.assign(IC,{book:'<path d="M12 7C9 4 5 4 2 5v13c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2zv13"/>',horn:'<path d="M3 10v4h4l11 5V5L7 10zM7 14l2 6h3l-2-5M21 9v6"/>',cal:'<path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 15l3 3 5-5"/>',books:'<path d="M4 4h16v4H4zM5 10h15v4H5zM3 16h17v4H3z"/>',gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',compass:'<circle cx="12" cy="12" r="10"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/>'});
 function adminGo(){const p=S.profile;if(!p)go('login');else go('app',p.role==='admin'?'admin':'profile')}
@@ -2832,15 +2871,16 @@ const tk=n=>'৳ '+toBn(Number(n||0).toLocaleString('en-IN'));
 const MT=['method',['মাধ্যম','Method'],[['cash','নগদ'],['bank','ব্যাংক'],['mobile','মোবাইল ব্যাংকিং'],['other','অন্যান্য']]];
 const RM=['remarks',['মন্তব্য','Remarks'],'text'],AM=['amount',['টাকার পরিমাণ','Amount'],'number',1],DN=['donor_name',['দাতার নাম (খালি রাখা যাবে)','Donor (optional)'],'text'];
 const FUNDS=[['general','সাধারণ ফান্ড','General Fund'],['zakat','যাকাত ফান্ড','Zakat Fund']];
+const MEMO=['memo_url',['ক্যাশ মেমোর ছবি (বাধ্যতামূলক)','Cash memo photo (required)'],'memo',1];
 const FIN={
  in_kind_donations:{n:['মালামাল পাওয়া (দান)','In-kind received'],d:'donated_on',f:[DN,['item',['কী জিনিস (যেমন চাল)','Item'],'text',1],['qty',['পরিমাণ (সংখ্যা)','Quantity'],'number',1],['unit',['একক (কেজি / পিস / বস্তা)','Unit'],'text',1],['estimated_value',['মোট আনুমানিক দাম (টাকা)','Total value (Tk)'],'number'],['donated_on',['তারিখ','Date'],'date',1],RM]},
  in_kind_usage:{n:['মালামাল কাজে লাগানো','In-kind used'],d:'used_on',f:[['item',['কোন জিনিস','Item'],'kitem',1],['qty',['কত লাগল','Quantity used'],'number',1],['used_on',['তারিখ','Date'],'date',1],['purpose',['কী কাজে লাগল','Used for'],'text',1],RM]},
  regular_members:{n:['দাতা সদস্য','Donor Members'],d:'registered_on',f:[['member_code',['দাতা সদস্যের আইডি নম্বর','Donor Member ID'],'text',1],['show_code',['আইডি সবাইকে দেখাবে','Show ID publicly'],'bool'],['full_name',['নাম','Name'],'text',1],['mobile',['মোবাইল','Mobile'],'tel'],['address',['ঠিকানা','Address'],'text'],['city',['বর্তমান শহর','City'],'text'],['country',['দেশ','Country'],'text'],['monthly_amount',['মাসিক টাকা','Monthly amount'],'number',1],['first_payment_date',['প্রথম অনুদানের তারিখ','First donation date'],'date',1]]},
  contribution_payments:{n:['মাসিক অনুদান','Monthly donations'],d:'paid_on',f:[['member_id',['সদস্য','Member'],'member',1],AM,['paid_on',['অনুদানের তারিখ','Donated on'],'date',1],['period_start',['কোন মাসের অনুদান','For month'],'month',1],MT,RM]},
  extra_donations:{n:['অতিরিক্ত দান','Donations'],d:'donated_on',f:[DN,AM,['donated_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],MT,RM]},
- expenses:{n:['খরচ','Expenses'],d:'expense_date',f:[['title',['খরচের বিবরণ','Title'],'text',1],['category_id',['খাত','Category'],'cat',1],AM,['expense_date',['তারিখ','Date'],'date',1],['memo_number',['মেমো নম্বর','Memo no.'],'text'],MT,RM]},
+ expenses:{n:['খরচ','Expenses'],d:'expense_date',f:[['title',['খরচের বিবরণ','Title'],'text',1],['category_id',['খাত','Category'],'cat',1],AM,['expense_date',['তারিখ','Date'],'date',1],['memo_number',['মেমো নম্বর','Memo no.'],'text'],MEMO,MT,RM]},
  zakat_receipts:{n:['যাকাত গ্রহণ','Zakat received'],d:'received_on',f:[DN,AM,['received_on',['তারিখ','Date'],'date',1],MT,RM]},
- zakat_expenses:{n:['যাকাত ব্যয়','Zakat spent'],d:'spent_on',f:[['beneficiary',['কাকে দেওয়া হলো','Beneficiary'],'text',1],['category',['যাকাতের খাত','Category'],'text',1],AM,['spent_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],RM]}
+ zakat_expenses:{n:['যাকাত ব্যয়','Zakat spent'],d:'spent_on',f:[['beneficiary',['কাকে দেওয়া হলো','Beneficiary'],'text',1],['category',['যাকাতের খাত','Category'],'text',1],AM,['spent_on',['তারিখ','Date'],'date',1],['purpose',['উদ্দেশ্য','Purpose'],'text'],MEMO,RM]}
 };
 const isAdm=()=>S.profile?.role==='admin',canFin=()=>['admin','member'].includes(S.profile?.role);
 async function allRows(tb,col){let out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tb).select('*').order(col,{ascending:false}).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
@@ -2894,6 +2934,7 @@ function monthPaid(memberId){const ym=today().slice(0,7);return (S.fin.pays||[])
 function monthDue(m){const ym=today().slice(0,7),start=String(m.first_payment_date||m.registered_on||today()).slice(0,7);if(m.status!=='active'||start>ym)return 0;const required=Number(m.monthly_amount||0);if(!Number.isFinite(required)||required<=0)return 0;return Math.max(0,required-monthPaid(m.id))}
 function pickById(i){/* by admin-given ID */const m=S.fin.members.find(x=>String(code(x)).toLowerCase()===i.value.trim().toLowerCase()&&x.status==='active'),f=i.form;f.member_id.value=m?m.id:'';f.amount.value=m?m.monthly_amount:'';$('pk').textContent=m?m.full_name+' · '+L('মাসিক ','Monthly ')+tk(m.monthly_amount):L('এই আইডি নেই','ID not found')}
 function finField([k,lb,ty,rq]){
+  if(ty==='memo')return `<label>${Array.isArray(lb)?L(...lb):lb}</label><input name="memo_file" type="file" accept="image/*" required><small style="display:block;margin:4px 0 8px">${L('ক্যাশ মেমোর পরিষ্কার ছবি তুলুন বা গ্যালারি থেকে দিন। মেমো ছাড়া খরচ সেভ হবে না।','Take a clear photo of the cash memo or pick one. Expense cannot be saved without it.')}</small>`;
   let o=Array.isArray(ty)?ty:ty==='member'?S.fin.members.filter(m=>m.status==='active').map(m=>[m.id,code(m)+' · '+m.full_name]):ty==='kitem'?[['','—'],...stock(S.fin.rec,[]).filter(x=>x.rq>0).map(x=>[x.item+'|'+x.unit,x.item+' ('+x.unit+') — '+L('আছে ','left ')+toBn(+(x.rq-stock(S.fin.rec,S.fin.use).find(y=>y.item===x.item&&y.unit===x.unit).uq).toFixed(2))])]:ty==='cat'?S.fin.cats.map(c=>[c.id,L(c.name_bn,c.name_en||c.name_bn)]):null;
   const lab=`<label>${Array.isArray(lb)?L(...lb):lb}</label>`;
   if(ty==='bool')return `<label><input type="checkbox" name="${k}" ${S.fin.edit&&S.fin.edit[k]===false?'':'checked'} style="width:auto"> ${Array.isArray(lb)?L(...lb):lb}</label>`;
@@ -2949,10 +2990,13 @@ async function saveFin(e){
   if(!navigator.onLine)return alert(L('ইন্টারনেট নেই। এন্ট্রি দিতে নেট লাগবে','No internet. Entries need a connection'));
   if(o.period_start)o.period_start=o.period_start.slice(0,7)+'-01';
   if(k==='in_kind_usage'){const [it,un]=o.item.split('|'),st=stock(S.fin.rec,S.fin.use).find(x=>x.item===it&&x.unit===un);o.item=it;o.unit=un;if(st&&+o.qty>st.left&&!confirm(L('সতর্কতা: মজুতের চেয়ে বেশি ব্যবহার দেখানো হচ্ছে!','Warning: more than the stock in hand!')))return}
+  const memoFile=MEMO_REQ.includes(k)?(e.target.querySelector('[name=memo_file]')||{files:[]}).files[0]:null;
+  if(MEMO_REQ.includes(k)){if(!(+o.amount>0))return alert(L('টাকার পরিমাণ দিন','Enter the amount'));if(!memoFile)return alert(L('ক্যাশ মেমোর ছবি ছাড়া খরচ এন্ট্রি হবে না','No expense entry without a cash memo photo'))}
   const fk=k==='expenses'?'general':k==='zakat_expenses'?'zakat':null;
   const low=fk&&+o.amount>+S.fin.sum['bal_'+fk];
   if(!confirm((low?L('সতর্কতা: এই তহবিলে এত টাকা নেই!\n','Warning: not enough money in this fund!\n'):'')+L('তথ্য ঠিক আছে? সেভ করব?','Save this entry?')))return;
   b.disabled=true;const ed=S.fin.edit;
+  if(memoFile){const bt0=b.textContent;b.textContent=L('মেমো Google Drive-এ যাচ্ছে…','Uploading memo to Google Drive…');try{o.memo_url=await upImg(memoFile,'media/memos',{private:true})}catch(er){b.disabled=false;b.textContent=bt0;return alert(L('মেমো আপলোড হয়নি, এন্ট্রি সেভ হয়নি: ','Memo upload failed, entry not saved: ')+(er.message||er))}}
   if(ed){delete o.created_by;FIN[k].f.forEach(x=>{if(!(x[0] in o))o[x[0]]=null})}
   const {error}=ed?await sb.from(k).update(o).eq('id',ed.id):await sb.from(k).insert(o);
   if(error){b.disabled=false;return alert(error.message)}
@@ -3076,7 +3120,7 @@ function vFinance(){
     const total=data.filter(x=>!['in_kind_donations','in_kind_usage'].includes(x._table)).reduce((a,x)=>a+Math.abs(Number(x.amount)||0),0);
     return bk+`<h2>📋 ${L('সব লেনদেন','All Transactions')}</h2><div style="margin-bottom:6px">${chip('all','সব','All')}${chip('in','জমা / আয়','Income')}${chip('out','খরচ','Expenses')}${chip('stock','মালামাল','Stock')}</div>
       <div class="card"><div class="row"><span>${L('মোট রেকর্ড','Total records')}</span><b>${toBn(data.length)}</b></div><div class="row"><span>${L('টাকার মোট পরিমাণ (মালামাল বাদে)','Total amount (excluding stock)')}</span><b>${tk(total)}</b></div></div>
-      <div class="card">${data.map(x=>`<div class="row" style="align-items:flex-start"><span><b>${esc(labels[x._table]||x._table)}</b><br><small>${esc(fmtDate(x._date))} · ${esc(details(x))}</small></span><b style="text-align:right">${value(x)}${x.status==='reversed'?`<br><small>${L('বাতিল','Reversed')}</small>`:''}</b></div>`).join('')||L('এখনো কোনো রেকর্ড নেই','No records yet')}</div>`;
+      <div class="card">${data.map(x=>`<div class="row" style="align-items:flex-start"><span><b>${esc(labels[x._table]||x._table)}</b><br><small>${esc(fmtDate(x._date))} · ${esc(details(x))}${x.memo_url?` · <a href="#" onclick="showMemo('${esc(x.memo_url)}');return false">🧾 ${L('মেমো','Memo')}</a>`:''}</small></span><b style="text-align:right">${value(x)}${x.status==='reversed'?`<br><small>${L('বাতিল','Reversed')}</small>`:''}</b></div>`).join('')||L('এখনো কোনো রেকর্ড নেই','No records yet')}</div>`;
   }
   if(!k&&S.fv==='member_status'){
     const activeMembers=(S.fin.members||[]).filter(m=>m.status==='active');
@@ -3113,7 +3157,7 @@ function vFinance(){
   const showEntryForm=showMemberEdit;
   return `<button class="btn sm" onclick="go('app',isAdm()?(k==='regular_members'?'idmgmt':'accounts'):'finance')">← ${L(k==='regular_members'?'সদস্য':'হিসাব',k==='regular_members'?'Members':'Accounts')}</button><h2>${L(...f.n)}</h2>`
     +(showEntryForm?`<form class="card" onsubmit="saveFin(event)">${showMemberEdit?`<h2>${L('সদস্য সম্পাদনা','Edit member')}: ${esc(S.fin.edit.full_name)}</h2><button type="button" class="btn sm ghost" onclick="editMember()">${L('বাতিল','Cancel')}</button>`:''}${k==='contribution_payments'?`<label>${L('দাতা সদস্যের আইডি নম্বর','Donor Member ID no.')}</label><input type="text" oninput="pickById(this)"><b id="pk"></b>`:''}${f.f.map(finField).join('')}<button class="btn" style="margin-top:12px">${L('সেভ করুন','Save')}</button></form>`:'')
-    +`<div class="card">${mem?`<div class="row"><b>${L('দাতা সদস্য তালিকা','Donor Member List')}</b><small>${rows.length} ${L('জন','members')}</small></div>`:''}${(mem?rows:rows.slice(0,100)).map(r=>{const mp=mem?monthPaid(r.id):0,md=mem?monthDue(r):0;return `<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+(isAdm()?(()=>{const e=((S.users||[]).find(u=>u.id===r.user_id)||{}).email;return e?' · ✉ '+esc(e):''})():'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))+(r.fund?' · '+esc((FUNDS.find(x=>x[0]===r.fund)||[])[1]):'')}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(md>0?L('বকেয়া','Due'):L('পরিশোধিত','Paid'))):(k==='in_kind_donations'||k==='in_kind_usage'?esc(toBn(r.qty||'')+' '+(r.unit||'')+(r.estimated_value?' · '+tk(r.estimated_value):'')):tk(r.amount))}</b>${mem&&isAdm()?`<br><small>${L('এই মাসে জমা','Paid this month')}: ${tk(mp)} · ${L('বাকি','Due')}: ${tk(md)}</small><br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button>${r.user_id?`<button class="btn sm ghost" onclick="openLogin('${r.user_id}')">${L('লগইন','Login')}</button>`:''}<button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`}).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
+    +`<div class="card">${mem?`<div class="row"><b>${L('দাতা সদস্য তালিকা','Donor Member List')}</b><small>${rows.length} ${L('জন','members')}</small></div>`:''}${(mem?rows:rows.slice(0,100)).map(r=>{const mp=mem?monthPaid(r.id):0,md=mem?monthDue(r):0;return `<div class="row" style="${r.status==='reversed'?'opacity:.5;text-decoration:line-through':''}"><span>${esc(name(r))}<br><small>${mem?esc(r.mobile||'')+(isAdm()?(()=>{const e=((S.users||[]).find(u=>u.id===r.user_id)||{}).email;return e?' · ✉ '+esc(e):''})():'')+' · '+L('মাসিক ','Monthly ')+tk(r.monthly_amount):esc(fmtDate(r[f.d]))+(r.fund?' · '+esc((FUNDS.find(x=>x[0]===r.fund)||[])[1]):'')}${r.memo_url?` · <a href="#" onclick="showMemo('${esc(r.memo_url)}');return false">🧾 ${L('মেমো','Memo')}</a>`:''}</small></span><span style="text-align:right"><b>${mem?(r.status==='inactive'?L('বন্ধ','Inactive'):(md>0?L('বকেয়া','Due'):L('পরিশোধিত','Paid'))):(k==='in_kind_donations'||k==='in_kind_usage'?esc(toBn(r.qty||'')+' '+(r.unit||'')+(r.estimated_value?' · '+tk(r.estimated_value):'')):tk(r.amount))}</b>${mem&&isAdm()?`<br><small>${L('এই মাসে জমা','Paid this month')}: ${tk(mp)} · ${L('বাকি','Due')}: ${tk(md)}</small><br><button class="btn sm" onclick="editMember('${r.id}')">${L('এডিট','Edit')}</button>${r.user_id?`<button class="btn sm ghost" onclick="openLogin('${r.user_id}')">${L('লগইন','Login')}</button>`:''}<button class="btn sm ghost" onclick="toggleMember('${r.id}')">${r.status==='active'?L('বন্ধ করুন','Deactivate'):L('চালু করুন','Activate')}</button>`:''}${isAdm()&&r.status==='valid'?`<br><button class="btn sm red" onclick="reverseFin('${r.id}')">${L('বাতিল','Reverse')}</button>`:''}</span></div>`}).join('')||L('এখনো কোনো তথ্য নেই','No records yet')}</div>`;
 }
 
 
@@ -3588,7 +3632,7 @@ loadHome=async function(){
    - অ্যাপে ছবি দেখায় Edge Function-এর মাধ্যমে, ব্যবহারকারীকে Drive-এ যেতে হয় না
    ===================================================================== */
 const DRIVE_FN=SUPABASE_URL+'/functions/v1/drive-image';
-const DRIVE_FALLBACK=true;            // Drive না চললে আপাতত পুরোনো Supabase Storage-এ রাখবে (false দিলে শুধু Drive)
+const DRIVE_FALLBACK=false;            // Drive না চললে আপাতত পুরোনো Supabase Storage-এ রাখবে (false দিলে শুধু Drive)
 const DRIVE_PRIVATE_FOLDERS=[];       // Private রাখতে চাইলে ফোল্ডার লিখুন, যেমন ['media/students']
 function isDriveUrl(u){return typeof u==='string'&&u.startsWith(DRIVE_FN+'?')}
 function driveFileId(u){try{return new URL(u).searchParams.get('id')}catch(e){return null}}
@@ -3645,6 +3689,188 @@ async function drivePrivHydrate(){          // Private ছবির জন্য
 }
 const _render0=render;
 render=function(){const r=_render0.apply(this,arguments);try{drivePrivHydrate()}catch(e){}return r};
+
+/* =====================================================================
+   PHASE 1 — Facebook-style Photo Gallery · Cash Memo · পুরোনো ছবি → Google Drive
+   - নতুন ছবি শুধু Google Drive-এ যায় (Supabase Storage-এ নয়)
+   - ক্যাশ মেমো ছাড়া কোনো খরচ এন্ট্রি হয় না
+   ===================================================================== */
+S.gal={tab:'post',files:[],cap:'',year:String(new Date().getFullYear()),mark:false,view:null,menu:false,busy:false,prog:'',tx:0};
+
+/* ---------- Gallery admin: post / upload ---------- */
+function galSync(){const c=$('gp_cap'),y=$('gp_year');if(c)S.gal.cap=c.value;if(y)S.gal.year=y.value}
+function galTab(x){galSync();Object.assign(S.gal,{tab:x,mark:false,view:null,menu:false});render()}
+function galPick(inp){
+  galSync();
+  const add=[...inp.files];inp.value='';
+  const room=Math.max(0,20-S.gal.files.length);
+  if(add.length>room)alert(L('একটি পোস্টে সর্বোচ্চ ২০টি ছবি দেওয়া যায়।','A post can have at most 20 photos.'));
+  add.slice(0,room).forEach(f=>S.gal.files.push({f,u:URL.createObjectURL(f)}));
+  render();
+}
+function galDrop(i){galSync();const x=S.gal.files[i];if(x)URL.revokeObjectURL(x.u);S.gal.files.splice(i,1);render()}
+async function galPost(){
+  galSync();const G=S.gal;if(G.busy)return;
+  if(!G.files.length)return alert(L('আগে কমপক্ষে একটি ছবি বাছাই করুন','Choose at least one photo first'));
+  if(!navigator.onLine)return alert(L('ইন্টারনেট নেই','No internet'));
+  G.busy=true;const bt=$('gp_btn');if(bt)bt.disabled=true;
+  const cap=(G.cap||'').trim()||null,year=+G.year||null,total=G.files.length,todo=[...G.files];let ok=0,err='';
+  for(const x of todo){
+    const p=$('gp_prog');if(p)p.textContent=toBn(ok+1)+' / '+toBn(total)+' '+L('টি ছবি Google Drive-এ যাচ্ছে… অপেক্ষা করুন','photos going to Google Drive… please wait');
+    try{
+      const url=await upImg(x.f,'media/gallery_items');
+      const r=await sb.from('gallery_items').insert({url,caption:cap,item_year:year,is_slide:false,created_by:S.session.user.id});
+      if(r.error){driveCleanup(url);throw r.error}
+      ok++;URL.revokeObjectURL(x.u);G.files=G.files.filter(y=>y!==x);
+    }catch(e){err=(e&&e.message)||String(e);break}
+  }
+  G.busy=false;G.prog='';
+  if(!err){G.cap='';G.files=[]}
+  if(ok){try{await loadMod('gallery');await loadHome()}catch(e){}}
+  msg(err?'err':'ok',err?(toBn(ok)+' / '+toBn(total)+L('টি পোস্ট হয়েছে। বাকিগুলো হয়নি: ',' posted. The rest failed: ')+err):(toBn(ok)+L('টি ছবি পোস্ট হয়েছে ✅ — হোম স্লাইডারে দিতে "ছবি এডিট" ট্যাবে যান',' photos posted ✅ — to use one in the home slider, open the "Edit Photos" tab')));
+  render();window.scrollTo(0,0);
+}
+
+/* ---------- Gallery admin: all photos (edit / slider mark) ---------- */
+function galOpen(id){S.gal.view=id;S.gal.menu=false;render()}
+function galClose(){S.gal.view=null;S.gal.menu=false;render()}
+function galMenu(){S.gal.menu=!S.gal.menu;render()}
+function galStep(d){const rows=S.data.gallery||[],i=rows.findIndex(r=>r.id===S.gal.view);if(i<0||rows.length<2)return;S.gal.view=rows[(i+d+rows.length)%rows.length].id;S.gal.menu=false;render()}
+function galSwipe(ev){const d=ev.changedTouches[0].clientX-(S.gal.tx||0);if(Math.abs(d)>50)galStep(d<0?1:-1)}
+function galToggleMark(){S.gal.mark=!S.gal.mark;S.gal.view=null;render()}
+async function galMark(id){
+  const r=(S.data.gallery||[]).find(x=>x.id===id);if(!r)return;
+  const v=!r.is_slide;r.is_slide=v;render();
+  const {error}=await sb.from('gallery_items').update({is_slide:v}).eq('id',id);
+  if(error){r.is_slide=!v;msg('err',error.message);render();return}
+  clearTimeout(S.gal.t);S.gal.t=setTimeout(()=>{loadHome().catch(()=>{})},1500);
+}
+async function galSlide(id,v){
+  S.gal.menu=false;
+  const {error}=await sb.from('gallery_items').update({is_slide:v}).eq('id',id);
+  if(error){msg('err',error.message);return render()}
+  const r=(S.data.gallery||[]).find(x=>x.id===id);if(r)r.is_slide=v;
+  await loadHome();msg('ok',v?L('হোম স্লাইডারে যোগ হয়েছে 🏠','Added to the home slider 🏠'):L('হোম স্লাইডার থেকে সরানো হয়েছে','Removed from the home slider'));render();
+}
+function galEdit(id){S.gal.view=null;S.gal.menu=false;editRow(id)}
+function galHide(id,show){S.gal.menu=false;toggleRow(id,show)}
+async function galDel(id){
+  S.gal.menu=false;if(!confirm(L('এই ছবিটি মুছে ফেলবেন? এটা ফেরানো যাবে না।','Delete this photo? This cannot be undone.')))return render();
+  const rows=S.data.gallery||[],i=rows.findIndex(r=>r.id===id),r0=rows[i];
+  const {error}=await sb.from('gallery_items').delete().eq('id',id);
+  if(error){msg('err',error.message);return render()}
+  if(r0)driveCleanup(r0.url);
+  await loadMod('gallery');await loadHome();
+  const nx=(S.data.gallery||[])[Math.min(i,(S.data.gallery||[]).length-1)];S.gal.view=nx?nx.id:null;
+  msg('ok',L('ছবি মুছে ফেলা হয়েছে','Photo deleted'));render();
+}
+
+function galViewerHtml(){
+  const G=S.gal,rows=S.data.gallery||[],i=rows.findIndex(r=>r.id===G.view);if(i<0)return '';
+  const r=rows[i],off=r.is_active===false;
+  return `<div class="gx-view"><div class="gx-top"><button class="gx-ic" onclick="galClose()" aria-label="back">←</button><div class="gx-sp"></div><button class="gx-ic" onclick="galMenu()" aria-label="menu">⋯</button>`
+  +(G.menu?`<div class="gx-menu"><button onclick="galEdit('${r.id}')">✏️ ${L('এডিট করুন','Edit')}</button><button onclick="galSlide('${r.id}',${!r.is_slide})">🏠 ${r.is_slide?L('হোম স্লাইডার থেকে সরান','Remove from home slider'):L('হোম স্লাইডারে যোগ করুন','Add to home slider')}</button><button onclick="galHide('${r.id}',${off})">${off?'👁 '+L('আবার দেখান','Show again'):'🙈 '+L('লুকিয়ে রাখুন','Hide')}</button><button class="red" onclick="galDel('${r.id}')">🗑 ${L('মুছে ফেলুন','Delete')}</button></div>`:'')
+  +`</div><div class="gx-img" onclick="if(S.gal.menu){S.gal.menu=false;render()}" ontouchstart="S.gal.tx=event.touches[0].clientX" ontouchend="galSwipe(event)"><img src="${esc(r.url)}" alt="">`
+  +(rows.length>1?`<button class="gx-nav l" onclick="event.stopPropagation();galStep(-1)">‹</button><button class="gx-nav r" onclick="event.stopPropagation();galStep(1)">›</button>`:'')
+  +`</div><div class="gx-info">${r.title?`<b>${esc(r.title)}</b><br>`:''}${r.caption?`<div style="white-space:pre-wrap">${esc(r.caption)}</div>`:''}<small>${[r.activity,r.item_year?toBn(r.item_year):''].filter(Boolean).map(esc).join(' · ')}${r.is_slide?' · 🏠 '+L('হোম স্লাইডারে আছে','In home slider'):''}${off?' · 🙈 '+L('লুকানো','Hidden'):''} · ${toBn(i+1)}/${toBn(rows.length)}</small></div></div>`;
+}
+function galComposerHtml(){
+  const G=S.gal;
+  return `<div class="card gx-post"><div class="gx-who"><span class="gx-av">🕌</span><div><b>${L('নতুন পোস্ট','New post')}</b><br><small class="muted">${L('এখানে শুধু নতুন ছবি যোগ হবে। আগের ছবি "ছবি এডিট" ট্যাবে।','Only new photos here. Older photos are in "Edit Photos".')}</small></div></div>`
+  +`<textarea id="gp_cap" rows="3" placeholder="${L('ছবি সম্পর্কে কিছু লিখুন… (না লিখলেও চলবে)','Write something about the photos… (optional)')}">${esc(G.cap)}</textarea>`
+  +`<label style="margin-top:8px">${L('সাল (বছরভিত্তিক কার্যক্রমে দেখাবে)','Year (for the annual activities page)')}</label><input id="gp_year" type="number" value="${esc(G.year)}">`
+  +`<label class="gx-add" for="gp_file">📷 ${L('ছবি যোগ করুন','Add photos')} <small>(${toBn(G.files.length)}/${toBn(20)})</small></label><input id="gp_file" type="file" accept="image/*" multiple hidden onchange="galPick(this)">`
+  +(G.files.length?`<div class="gx-prev">${G.files.map((x,i)=>`<div class="it"><img src="${x.u}" alt=""><button type="button" class="x" onclick="galDrop(${i})">✕</button></div>`).join('')}</div>`:'')
+  +`<button class="btn" id="gp_btn" onclick="galPost()" ${(G.busy||!G.files.length)?'disabled':''}>🚀 ${L('পোস্ট করুন','Post')}</button><small id="gp_prog" style="display:block;margin-top:6px">${esc(G.prog||'')}</small></div>`;
+}
+function galPhotosHtml(){
+  const G=S.gal,rows=S.data.gallery||[],ns=rows.filter(r=>r.is_slide&&r.is_active!==false).length;
+  return `<div class="card"><div class="row"><b>${L('মোট ছবি','Total photos')}: ${toBn(rows.length)}</b><span class="pill">🏠 ${L('স্লাইডারে','In slider')}: ${toBn(ns)}</span></div>`
+  +`<button class="btn ${G.mark?'gold':'ghost'}" onclick="galToggleMark()">${G.mark?'✅ '+L('মার্ক করা শেষ','Done marking'):'🏠 '+L('হোম স্লাইডারে কোন ছবি যাবে মার্ক করুন','Mark photos for the home slider')}</button>`
+  +`<small style="display:block;margin-top:6px">${G.mark?L('ছবিতে ট্যাপ করলে হোম স্লাইডারে যোগ / বাদ হবে (স্লাইডারে সর্বোচ্চ ২০টি দেখায়)।','Tap a photo to add / remove it from the home slider (max 20 shown).'):L('ছবিতে ট্যাপ করে খুলুন, তারপর ডানদিকের ⋯ চাপলে এডিট অপশন আসবে।','Tap a photo to open it, then use ⋯ at the top right for edit options.')}</small></div>`
+  +(rows.length?`<div class="gx-grid">${rows.map(r=>`<div class="it" onclick="${G.mark?`galMark('${r.id}')`:`galOpen('${r.id}')`}"><img loading="lazy" src="${esc(r.url)}" alt="">${r.is_slide?'<span class="bd">🏠</span>':''}${r.is_active===false?`<span class="hid">${L('লুকানো','Hidden')}</span>`:''}${G.mark?`<span class="ck ${r.is_slide?'on':''}">${r.is_slide?'✓':''}</span>`:''}</div>`).join('')}</div>`:`<div class="card center">${L('এখনো কোনো ছবি নেই। "পোস্ট" ট্যাবে গিয়ে ছবি দিন।','No photos yet. Use the Post tab.')}</div>`);
+}
+function galMigHtml(){
+  const m=S.mig;
+  return `<div class="card"><b>☁️ ${L('পুরোনো ছবি → Google Drive','Old photos → Google Drive')}</b><small style="display:block;margin:6px 0">${L('আগে Supabase-এ রাখা ছবিগুলো অ্যাডমিন লগইন করলে নিজে নিজেই Google Drive-এ চলে যায়।','Photos that were stored in Supabase move to Google Drive automatically when an admin is signed in.')}</small>`
+  +`<div class="row"><span>${L('সরানো হয়েছে','Moved')}</span><b>${toBn(m.done)}</b></div><div class="row"><span>${L('সরানো যায়নি','Failed')}</span><b style="color:${m.fail?'var(--red)':'inherit'}">${toBn(m.fail)}</b></div>`
+  +(m.last?`<small style="display:block;color:var(--red)">${esc(m.last)}</small>`:'')
+  +`<button class="btn ghost sm" ${m.run?'disabled':''} onclick="driveMigrateAll(true)">${m.run?L('চলছে…','Running…'):L('এখনই চালান','Run now')}</button></div>`;
+}
+function galAdminHtml(){
+  const G=S.gal;
+  return `<button class="link" onclick="go('app','manage')">← ${t('manage')}</button><h2>🖼️ ${L('ফটো গ্যালারি','Photo Gallery')}</h2>`+msgHtml()
+  +`<div class="gx-tabs"><button class="${G.tab==='post'?'on':''}" onclick="galTab('post')">✍️ ${L('পোস্ট / আপলোড','Post / Upload')}</button><button class="${G.tab==='photos'?'on':''}" onclick="galTab('photos')">🖼️ ${L('ছবি এডিট','Edit Photos')}</button></div>`
+  +(G.tab==='post'?galComposerHtml():galPhotosHtml())+galMigHtml()+galViewerHtml();
+}
+const _vMod0=vMod;
+vMod=function(){if(S.mod==='gallery'&&!S.edit)return galAdminHtml();return _vMod0.apply(this,arguments)};
+const _openMod0=openMod;
+openMod=function(k){if(k==='gallery'){Object.assign(S.gal,{view:null,menu:false,mark:false})}return _openMod0.apply(this,arguments)};
+
+/* ---------- Cash memo (ক্যাশ মেমো) ---------- */
+const MEMO_REQ=['expenses','zakat_expenses'];
+function showMemo(u){
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000e;z-index:150;display:flex;align-items:center;justify-content:center';
+  d.innerHTML=`<img src="${esc(u)}" alt="" style="max-width:100%;max-height:100%">`;d.onclick=()=>d.remove();document.body.appendChild(d);
+  try{drivePrivHydrate()}catch(e){}
+}
+
+/* ---------- পুরোনো (Supabase Storage) ছবি → Google Drive ---------- */
+S.mig={run:false,done:0,fail:0,last:''};
+const SB_MARK='/storage/v1/object/public/public-media/';
+const isSbUrl=u=>typeof u==='string'&&u.includes(SB_MARK);
+const MIG_TARGETS=[['gallery_items','url','media/gallery_items'],['teacher_profiles','photo_url','media/teacher_profiles'],['student_profiles','photo_url','media/student_profiles'],['hafez_profiles','photo_url','media/hafez_profiles'],['notices','image_url','media/notices'],['about_sections','image_url','media/about'],['obituaries','photo_url','obituary'],['regular_members','photo_url','media/members'],['profiles','photo_url','avatars']];
+async function migCopy(old,folder){
+  const res=await fetch(old,{cache:'no-store'});if(!res.ok)throw new Error('old file '+res.status);
+  const blob=await res.blob();if(!blob.size||!/^image\//.test(blob.type||''))throw new Error('not an image');
+  const j=await driveUpload(blob,folder,false);if(!j||!j.url)throw new Error('Drive did not return a link');return j;
+}
+async function migSettings(){
+  const r=await sb.from('app_settings').select('value').eq('key','madrasa').maybeSingle();
+  const v=r&&r.data&&r.data.value;if(!v)return;
+  const nv={...v},made=[];
+  for(const k of ['logo_url','banner_url']){if(!isSbUrl(v[k]))continue;
+    try{const j=await migCopy(v[k],'media/branding');nv[k]=j.url;made.push(j.url)}catch(e){S.mig.fail++;S.mig.last=(e&&e.message)||String(e)}}
+  if(!made.length)return;
+  const w=await sb.from('app_settings').update({value:nv,updated_by:S.session.user.id}).eq('key','madrasa').select('key');
+  if(w.error||!w.data||!w.data.length){made.forEach(driveCleanup);S.mig.fail+=made.length;return}
+  S.mig.done+=made.length;S.settings={...M(),...nv};
+}
+async function driveMigrateAll(manual){
+  if(!isAdm()||S.mig.run||!navigator.onLine)return;
+  S.mig.run=true;S.mig.done=0;S.mig.fail=0;S.mig.last='';if(manual)render();
+  try{
+    for(const [tb,col,folder] of MIG_TARGETS){
+      let rows=[];
+      try{const r=await sb.from(tb).select('id,'+col).like(col,'%'+SB_MARK+'%').limit(300);if(r.error)continue;rows=r.data||[]}catch(e){continue}
+      for(const row of rows){
+        const old=row[col];if(!isSbUrl(old))continue;
+        let j=null;
+        try{
+          j=await migCopy(old,folder);
+          const u=await sb.from(tb).update({[col]:j.url}).eq('id',row.id).select('id');
+          if(u.error||!u.data||!u.data.length)throw new Error(tb+': '+((u.error&&u.error.message)||'update not allowed'));
+          S.mig.done++;
+        }catch(e){
+          if(j&&j.url)driveCleanup(j.url);
+          S.mig.fail++;S.mig.last=(e&&e.message)||String(e);
+          if(e&&[401,403].includes(e.status))throw e;
+        }
+      }
+    }
+    try{await migSettings()}catch(e){}
+  }catch(e){S.mig.last=(e&&e.message)||String(e)}
+  S.mig.run=false;
+  if(S.mig.done){try{await loadMod('gallery')}catch(e){}}
+  if(manual||S.mig.done)render();
+}
+const _loadHome1=loadHome;
+loadHome=async function(){
+  const r=await _loadHome1.apply(this,arguments);
+  try{if(isAdm()&&!S._migTimer){S._migTimer=setTimeout(()=>{driveMigrateAll(false)},6000)}}catch(e){}
+  return r;
+};
 
 /* ---------- boot ---------- */
 function bootError(e){
