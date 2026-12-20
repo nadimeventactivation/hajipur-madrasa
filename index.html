@@ -4087,7 +4087,17 @@ function mxActBtns(type,id,dl){
    +(dl?`<button class="mxb" onclick="mxDownload('${type}','${id}')"><span class="i">⬇</span><span class="n">${L('সেভ','Save')}</span></button>`:'');
 }
 function mxReelSlide(r,dl){
-  return `<section class="mxr-s" data-id="${r.id}" data-fid="${esc(r.drive_file_id)}"><video playsinline loop preload="none" poster="${esc(r.thumb_url||'')}" onclick="mxTogglePlay(this)" onplay="mxPP(this,0)" onpause="mxPP(this,1)"></video><div class="mxr-pp">▶</div><div class="mxr-side">${mxActBtns('reel',r.id,dl)}</div><div class="mxr-cap">${esc(r.caption||'')}</div><div class="mxr-load">${L('লোড হচ্ছে…','Loading…')}</div></section>`;
+  return `<section class="mxr-s" data-id="${r.id}" data-fid="${esc(r.drive_file_id)}"><video playsinline loop preload="none" poster="${esc(r.thumb_url||'')}" onclick="mxTogglePlay(this)" onplay="mxPP(this,0)" onpause="mxPP(this,1)" onerror="mxVidErr(this)"></video><div class="mxr-pp">▶</div><div class="mxr-side">${mxActBtns('reel',r.id,dl)}</div><div class="mxr-cap">${esc(r.caption||'')}</div><div class="mxr-load">${L('লোড হচ্ছে…','Loading…')}</div></section>`;
+}
+function mxVidErr(v){
+  const c=v.error?v.error.code:0;
+  const t=c===4?L('এই ভিডিও ফরম্যাট এই ডিভাইসে চলছে না (H.265 হতে পারে) অথবা লিংক ঠিক নেই [কোড ৪]','This video format is not supported here (maybe H.265) or the link is bad [code 4]')
+   :c===3?L('ভিডিও ডিকোড করা যায়নি [কোড ৩]','The video could not be decoded [code 3]')
+   :c===2?L('নেটওয়ার্ক/সার্ভার সমস্যা: ভিডিও আনা যায়নি [কোড ২]','Network/server problem while loading the video [code 2]')
+   :L('ভিডিও চালানো যায়নি','Could not play the video');
+  const box=v.closest('.mxr-s,.mxv-box');const l=box&&box.querySelector('.mxr-load');
+  if(l){l.style.display='block';l.textContent=t}
+  try{console.warn('mx video error',c,v.error&&v.error.message,v.currentSrc)}catch(e){}
 }
 function mxPP(v,show){const p=v.parentNode&&v.parentNode.querySelector('.mxr-pp');if(p)p.style.display=show?'flex':'none'}
 function mxTogglePlay(v){if(v.paused)v.play().catch(()=>{});else v.pause()}
@@ -4110,7 +4120,7 @@ async function mxActivate(sl){
   }catch(e){ld.style.display='block';ld.textContent=(e&&e.message)||'error';return}
   if(S.mx.cur!==sl)return;
   v.muted=!!S.mx.muted;
-  try{await v.play()}catch(err){v.muted=true;S.mx.muted=true;mxMuteIcon();try{await v.play()}catch(e2){mxPP(v,1)}}
+  try{await v.play()}catch(err){v.muted=true;S.mx.muted=true;mxMuteIcon();try{await v.play()}catch(e2){mxPP(v,1);if(e2&&e2.name!=='NotAllowedError'&&!v.error){ld.style.display='block';ld.textContent=(e2.name||'error')+': '+(e2.message||'').slice(0,90)}}}
   if(!sl.dataset.v){sl.dataset.v='1';const r=S.mx.list.reel.find(x=>String(x.id)===sl.dataset.id);mxTrack('reel',sl.dataset.id,'view',r?r.size_bytes:0)}
   mxPrefetch(sl);
 }
@@ -4125,7 +4135,7 @@ async function mxPrefetch(sl){
 async function mxOpenVideo(id){
   const r=(S.mx.list.video||[]).find(x=>String(x.id)===String(id));if(!r)return;
   const dl=mf().download!==false;
-  mxOv(`<button class="mxo-x" onclick="mxClose()" aria-label="close">✕</button><div class="mxv"><div class="mxv-box"><video id="mxvv" controls playsinline controlsList="nodownload" poster="${esc(r.thumb_url||'')}"></video><div class="mxr-load" id="mxvl" style="display:block">${L('লোড হচ্ছে…','Loading…')}</div></div><div class="mxv-info"><div class="mxv-cap">${esc(r.caption||'')}</div><div class="mxv-act">${mxActBtns('video',r.id,dl)}</div></div></div>`,'video');
+  mxOv(`<button class="mxo-x" onclick="mxClose()" aria-label="close">✕</button><div class="mxv"><div class="mxv-box"><video id="mxvv" controls playsinline controlsList="nodownload" onerror="mxVidErr(this)" poster="${esc(r.thumb_url||'')}"></video><div class="mxr-load" id="mxvl" style="display:block">${L('লোড হচ্ছে…','Loading…')}</div></div><div class="mxv-info"><div class="mxv-cap">${esc(r.caption||'')}</div><div class="mxv-act">${mxActBtns('video',r.id,dl)}</div></div></div>`,'video');
   try{
     const u=await mxUrl(r.drive_file_id,'video'),v=$('mxvv');if(!v)return;
     v.src=u;const l=$('mxvl');if(l)l.style.display='none';
