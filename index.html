@@ -4098,6 +4098,14 @@ function mxVidErr(v){
   const box=v.closest('.mxr-s,.mxv-box');const l=box&&box.querySelector('.mxr-load');
   if(l){l.style.display='block';l.textContent=t}
   try{console.warn('mx video error',c,v.error&&v.error.message,v.currentSrc)}catch(e){}
+  const src=v.currentSrc||v.src;
+  if(l&&src&&/^https?:/.test(src)&&c!==3){
+    fetch(src,{headers:{Range:'bytes=0-1'}}).then(async r=>{
+      const ct=r.headers.get('content-type')||'';
+      const tx=/video|audio/i.test(ct)?'':(' '+(await r.text().catch(()=>'')).slice(0,70));
+      l.textContent+='\n'+L('সার্ভারের উত্তর','Server replied')+': '+r.status+' '+ct+tx;
+    }).catch(e=>{l.textContent+='\n'+L('সার্ভারে পৌঁছানো যায়নি','Could not reach server')+': '+(e&&e.message||'')});
+  }
 }
 function mxPP(v,show){const p=v.parentNode&&v.parentNode.querySelector('.mxr-pp');if(p)p.style.display=show?'flex':'none'}
 function mxTogglePlay(v){if(v.paused)v.play().catch(()=>{});else v.pause()}
@@ -4215,7 +4223,7 @@ function mxProbe(file){
     v.src=u;
   });
 }
-function mxaTab(t){mxaSync();Object.assign(S.mxa,{tab:t,file:null,info:null,thumb:null});if(t==='list')S.mxa.list=null;render()}
+function mxaTab(t){mxaSync();Object.assign(S.mxa,{tab:t,file:null,info:null,thumb:null,needConv:false});if(t==='list')S.mxa.list=null;render()}
 function mxaSync(){const c=$('mxa_cap');if(c)S.mxa.cap=c.value}
 async function mxaPick(inp){
   const f=inp.files&&inp.files[0];inp.value='';if(!f)return;mxaSync();const A=S.mxa,reel=A.tab==='reel';
@@ -4228,9 +4236,47 @@ async function mxaPick(inp){
       if(p.w<=p.h)throw new Error(L('ভিডিও শোয়ানো (১৬:৯) হতে হবে। এই ভিডিওটি লম্বা। "রিল" অপশনে দিন।','A video must be landscape (16:9). This one is vertical — use the "Reel" option.'));
       if(p.dur>300.5)throw new Error(L('ভিডিও সর্বোচ্চ ৫ মিনিটের হতে পারে। এই ভিডিও '+mxDur(p.dur)+' মিনিটের।','A video can be at most 5 minutes.'));
     }
-    A.file=f;A.thumb=p.thumb;A.info={name:f.name,size:f.size,dur:p.dur,w:p.w,h:p.h};S.msg=null;
+    A.file=f;A.thumb=p.thumb;A.info={name:f.name,size:f.size,dur:p.dur,w:p.w,h:p.h};A.needConv=await mxSniffHevc(f);S.msg=null;
   }catch(e){A.file=null;A.info=null;A.thumb=null;msg('err',(e&&e.message)||String(e))}
   render();
+}
+async function mxSniffHevc(file){
+  try{
+    const n=file.size,M=1048576,parts=[file.slice(0,Math.min(n,3*M))];
+    if(n>3*M)parts.push(file.slice(Math.max(3*M,n-10*M)));
+    for(const pt of parts){
+      const u=new Uint8Array(await pt.arrayBuffer()),s=new TextDecoder('latin1').decode(u);
+      if(/hvc1|hev1|hvcC/.test(s))return true;
+    }
+  }catch(e){}
+  return false;
+}
+function mxConvert(file,dur,onp){
+  return new Promise(async(res,rej)=>{
+    let wl=null,ac=null,url=null,done=false;
+    const clean=()=>{try{if(wl)wl.release()}catch(e){}try{if(ac)ac.close()}catch(e){}try{if(url)URL.revokeObjectURL(url)}catch(e){}};
+    const fail=m=>{if(done)return;done=true;clean();rej(new Error(m))};
+    try{
+      if(!window.MediaRecorder)return fail(L('এই ব্রাউজারে ভিডিও রূপান্তর হয় না। Chrome ব্যবহার করুন।','This browser cannot convert video. Please use Chrome.'));
+      try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+      const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');
+      url=URL.createObjectURL(file);v.src=url;
+      await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('decode'));setTimeout(()=>no(new Error('timeout')),20000)});
+      if(!v.captureStream)return fail(L('এই ব্রাউজারে ভিডিও রূপান্তর হয় না। Chrome ব্যবহার করুন।','This browser cannot convert video. Please use Chrome.'));
+      const vs=v.captureStream();let tracks=vs.getVideoTracks();
+      try{ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);tracks=tracks.concat(dst.stream.getAudioTracks());if(ac.state==='suspended')await ac.resume()}catch(e){}
+      const mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+      const hh=v.videoHeight||720,rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime||undefined,videoBitsPerSecond:hh>=1000?4e6:2.5e6,audioBitsPerSecond:128000});
+      const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+      rec.onerror=()=>fail(L('রূপান্তর ব্যর্থ হয়েছে','Conversion failed'));
+      rec.onstop=()=>{if(done)return;done=true;clean();const base=(rec.mimeType||mime||'video/webm').split(';')[0];const out=new Blob(ch,{type:base});out.size>1000?res({blob:out,mime:base}):rej(new Error(L('রূপান্তর ব্যর্থ হয়েছে','Conversion failed')))};
+      v.onended=()=>{try{rec.stop()}catch(e){}};
+      v.onerror=()=>fail(L('ভিডিও পড়া যায়নি','Could not read the video'));
+      const tm=setInterval(()=>{if(done){clearInterval(tm);return}onp(Math.min(.99,(v.currentTime||0)/Math.max(1,dur)))},500);
+      rec.start(1000);
+      await v.play();
+    }catch(e){fail((e&&e.message)||String(e))}
+  });
 }
 function mxPut(url,file,mime,onp){
   return new Promise((res,rej)=>{
@@ -4249,12 +4295,17 @@ async function mxFn(body){
 async function mxaPost(){
   const A=S.mxa;if(A.busy||!A.file)return;mxaSync();
   if(!navigator.onLine)return alert(L('ইন্টারনেট নেই','No internet'));
-  const kind=A.tab,f=A.file,p=A.info;let fid=null,thumb=null;
+  const kind=A.tab,p=A.info;let f=A.file,fid=null,thumb=null,cmime=null;
   A.busy=true;A.prog=0;A.txt='';render();
   const setT=t=>{const e=$('mxa_txt');if(e)e.textContent=t},setP=x=>{const b=$('mxa_bar');if(b)b.style.width=x+'%'};
   try{
     if(A.thumb){setT(L('থাম্বনেইল যাচ্ছে…','Uploading thumbnail…'));const j=await driveUpload(A.thumb,'media/thumbs',false);thumb=j.url}
-    const mime=(f.type&&f.type.startsWith('video/'))?f.type:'video/mp4',folder=kind==='reel'?'media/reels':'media/videos';
+    if(A.needConv){
+      setT(L('ভিডিও সব ডিভাইসের উপযোগী করা হচ্ছে… অ্যাপ বন্ধ করবেন না','Converting the video for all devices… keep the app open'));
+      const cv=await mxConvert(f,p.dur,x=>{setP(Math.round(x*100));setT(L('রূপান্তর হচ্ছে… ','Converting… ')+toBn(Math.round(x*100))+'%')});
+      f=cv.blob;cmime=cv.mime;setP(0);
+    }
+    const mime=cmime||((f.type&&f.type.startsWith('video/'))?f.type:'video/mp4'),folder=kind==='reel'?'media/reels':'media/videos';
     setT(L('ভিডিও Google Drive-এ যাচ্ছে… অ্যাপ বন্ধ করবেন না','Uploading to Google Drive… keep the app open'));
     const s=await mxFn({action:'video_session',folder,mime,size:f.size});
     if(!s.session_url)throw new Error('session');
@@ -4263,7 +4314,7 @@ async function mxaPost(){
     setP(100);setT(L('সংরক্ষণ হচ্ছে…','Saving…'));
     const ins=await sb.from('media_videos').insert({kind,drive_file_id:fid,thumb_url:thumb,caption:(A.cap||'').trim()||null,duration_sec:Math.round(p.dur),width:p.w,height:p.h,size_bytes:f.size,created_by:S.session.user.id});
     if(ins.error){try{await mxFn({action:'video_delete',file_id:fid})}catch(e){}throw ins.error}
-    Object.assign(A,{file:null,info:null,thumb:null,cap:'',busy:false,list:null});S.mx.ts={};
+    Object.assign(A,{file:null,info:null,thumb:null,needConv:false,cap:'',busy:false,list:null});S.mx.ts={};
     msg('ok',kind==='reel'?L('রিল পোস্ট হয়েছে ✅','Reel posted ✅'):L('ভিডিও পোস্ট হয়েছে ✅','Video posted ✅'));render();window.scrollTo(0,0);
   }catch(e){A.busy=false;msg('err',(e&&e.message)||String(e));if(thumb)driveCleanup(thumb);render()}
 }
@@ -4273,7 +4324,7 @@ function mxaComposer(){
   return `<div class="card gx-post"><b>${reel?L('নতুন রিল','New reel'):L('নতুন ভিডিও','New video')}</b><small class="muted" style="display:block;margin:4px 0 8px">${reel?L('লম্বা (৯:১৬) ভিডিও, সর্বোচ্চ ১ মিনিট','Vertical (9:16), up to 1 minute'):L('শোয়ানো (১৬:৯) ভিডিও, সর্বোচ্চ ৫ মিনিট','Landscape (16:9), up to 5 minutes')}</small>`
    +`<textarea id="mxa_cap" rows="3" placeholder="${L('ক্যাপশন (না লিখলেও চলবে)','Caption (optional)')}">${esc(A.cap)}</textarea>`
    +`<label class="gx-add" for="mxa_file">🎬 ${L('ভিডিও বাছাই করুন','Choose a video')}</label><input id="mxa_file" type="file" accept="video/*" hidden onchange="mxaPick(this)">`
-   +(A.info?`<div class="mx-info">${mxInfoHtml(A.info)}</div>`:'')
+   +(A.info?`<div class="mx-info">${mxInfoHtml(A.info)}${A.needConv?`<div style="margin-top:6px;color:#b45309">⚠ ${L('এই ভিডিও H.265 ফরম্যাটে, সব ফোন/কম্পিউটারে চলে না। পোস্টের সময় অ্যাপ নিজেই সব ডিভাইসের উপযোগী করে নেবে (ভিডিওর সমান সময় লাগবে, অ্যাপ খোলা ও স্ক্রিন চালু রাখুন)।','This video is H.265 and will not play everywhere. The app will convert it while posting (takes about as long as the video; keep the app open and the screen on).')}</div>`:''}</div>`:'')
    +`<button class="btn" id="mxa_btn" onclick="mxaPost()" ${(A.busy||!A.file)?'disabled':''}>🚀 ${L('পোস্ট করুন','Post')}</button>`
    +`<div class="mx-bar" ${A.busy?'':'style="display:none"'}><i id="mxa_bar" style="width:${A.prog}%"></i></div><small id="mxa_txt" style="display:block;margin-top:6px">${esc(A.txt||'')}</small></div>`;
 }
