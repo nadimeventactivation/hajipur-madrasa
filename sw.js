@@ -1,4 +1,4 @@
-const CACHE='hmd-v8';
+const CACHE='hmd-v9';
 const SHELL=['/','/logo.png','/cover.jpg','/hero.jpg','/manifest.webmanifest','/icon-192.png'];
 const CDN=/cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
